@@ -95,8 +95,8 @@
         "loc-1795423168081",
         "loc-1795358570791"
       ],
-      "totalSpins": 19,
-      "totalPrizesWon": 9,
+      "totalSpins": 25,
+      "totalPrizesWon": 12,
       "gifts": [
         {
           "id": "gift-1795423383295-1",
@@ -117,7 +117,7 @@
           "color": "#00173D",
           "imageUrl": "/uploads/1795424500438-367234957.jpg",
           "totalInventory": 20,
-          "remainingInventory": 18,
+          "remainingInventory": 17,
           "isPrize": true,
           "slices": 1,
           "isEnabled": true
@@ -141,7 +141,7 @@
           "color": "#00509E",
           "imageUrl": "/uploads/1795424509750-512757517.jpg",
           "totalInventory": 20,
-          "remainingInventory": 18,
+          "remainingInventory": 17,
           "isPrize": true,
           "slices": 1,
           "isEnabled": true
@@ -177,7 +177,7 @@
           "color": "#FF6B00",
           "imageUrl": "/uploads/1795424520766-74295827.jpg",
           "totalInventory": 20,
-          "remainingInventory": 19,
+          "remainingInventory": 18,
           "isPrize": true,
           "slices": 1,
           "isEnabled": true
@@ -219,11 +219,107 @@
           "isEnabled": true
         }
       ],
-      "lastPrizeWonTime": "2026-11-23T09:30:20.191Z",
-      "nextPrizeEligibleTime": "2026-11-23T09:31:00.630Z"
+      "lastPrizeWonTime": "2026-11-23T09:37:04.145Z",
+      "nextPrizeEligibleTime": "2026-11-23T09:37:22.734Z"
     }
   ],
   "spinLogs": [
+    {
+      "id": "spin-1795426624145-202",
+      "campaignId": "camp-1795423383282",
+      "campaignName": "Double Money",
+      "locationId": "Admin Station",
+      "locationName": "Direct Terminal",
+      "operatorId": "usr-admin",
+      "operatorName": "System Administrator",
+      "giftId": "gift-1795423569497-852",
+      "giftName": "x 0.5",
+      "giftImage": "/uploads/1795424520766-74295827.jpg",
+      "isPrize": true,
+      "slotNumber": 7,
+      "timestamp": "2026-11-23T09:37:04.145Z",
+      "remainingAfter": 18
+    },
+    {
+      "id": "spin-1795426580087-161",
+      "campaignId": "camp-1795423383282",
+      "campaignName": "Double Money",
+      "locationId": "Admin Station",
+      "locationName": "Direct Terminal",
+      "operatorId": "usr-admin",
+      "operatorName": "System Administrator",
+      "giftId": "gift-1795423383295-2",
+      "giftName": "x 0.5",
+      "giftImage": "/uploads/1795424500438-367234957.jpg",
+      "isPrize": true,
+      "slotNumber": 2,
+      "timestamp": "2026-11-23T09:36:20.087Z",
+      "remainingAfter": 17
+    },
+    {
+      "id": "spin-1795426566703-313",
+      "campaignId": "camp-1795423383282",
+      "campaignName": "Double Money",
+      "locationId": "Admin Station",
+      "locationName": "Direct Terminal",
+      "operatorId": "usr-admin",
+      "operatorName": "System Administrator",
+      "giftId": "gift-1795424405715-197",
+      "giftName": "Try Again",
+      "giftImage": "/uploads/1795424566034-388200808.jpg",
+      "isPrize": false,
+      "slotNumber": 10,
+      "timestamp": "2026-11-23T09:36:06.703Z",
+      "remainingAfter": 20
+    },
+    {
+      "id": "spin-1795426554270-933",
+      "campaignId": "camp-1795423383282",
+      "campaignName": "Double Money",
+      "locationId": "Admin Station",
+      "locationName": "Direct Terminal",
+      "operatorId": "usr-admin",
+      "operatorName": "System Administrator",
+      "giftId": "gift-1795424405715-197",
+      "giftName": "Try Again",
+      "giftImage": "/uploads/1795424566034-388200808.jpg",
+      "isPrize": false,
+      "slotNumber": 10,
+      "timestamp": "2026-11-23T09:35:54.270Z",
+      "remainingAfter": 20
+    },
+    {
+      "id": "spin-1795426542470-905",
+      "campaignId": "camp-1795423383282",
+      "campaignName": "Double Money",
+      "locationId": "Admin Station",
+      "locationName": "Direct Terminal",
+      "operatorId": "usr-admin",
+      "operatorName": "System Administrator",
+      "giftId": "gift-1795424405715-197",
+      "giftName": "Try Again",
+      "giftImage": "/uploads/1795424566034-388200808.jpg",
+      "isPrize": false,
+      "slotNumber": 10,
+      "timestamp": "2026-11-23T09:35:42.470Z",
+      "remainingAfter": 20
+    },
+    {
+      "id": "spin-1795426533126-138",
+      "campaignId": "camp-1795423383282",
+      "campaignName": "Double Money",
+      "locationId": "Admin Station",
+      "locationName": "Direct Terminal",
+      "operatorId": "usr-admin",
+      "operatorName": "System Administrator",
+      "giftId": "gift-1795423527458-531",
+      "giftName": "x 2",
+      "giftImage": "/uploads/1795424509750-512757517.jpg",
+      "isPrize": true,
+      "slotNumber": 4,
+      "timestamp": "2026-11-23T09:35:33.126Z",
+      "remainingAfter": 17
+    },
     {
       "id": "spin-1795426238863-214",
       "campaignId": "camp-1795423383282",
