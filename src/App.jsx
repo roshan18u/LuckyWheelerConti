@@ -1,0 +1,130 @@
+import React, { useState, useEffect } from 'react';
+import LoginPage from './pages/LoginPage';
+import OperatorPage from './pages/OperatorPage';
+import GamePage from './pages/GamePage';
+import AdminLayout from './pages/Admin/AdminLayout';
+import Dashboard from './pages/Admin/Dashboard';
+import Campaigns from './pages/Admin/Campaigns';
+import Locations from './pages/Admin/Locations';
+import Users from './pages/Admin/Users';
+import ThemeSettings from './pages/Admin/ThemeSettings';
+import AudioSettings from './pages/Admin/AudioSettings';
+import SpinLogs from './pages/Admin/SpinLogs';
+import { api } from './services/api';
+
+export default function App() {
+  const [user, setUser] = useState(null);
+  const [currentView, setCurrentView] = useState('login');
+  const [adminTab, setAdminTab] = useState('dashboard');
+  
+  // Game session parameters
+  const [activeCampaignId, setActiveCampaignId] = useState('');
+  const [activeLocationName, setActiveLocationName] = useState('');
+
+  // Auto-restore session from localStorage
+  useEffect(() => {
+    const savedUser = localStorage.getItem('user');
+    const token = localStorage.getItem('token');
+    if (savedUser && token) {
+      try {
+        const parsed = JSON.parse(savedUser);
+        setUser(parsed);
+        if (parsed.role === 'admin') {
+          setCurrentView('admin');
+        } else {
+          setCurrentView('operator');
+        }
+      } catch (e) {
+        localStorage.clear();
+      }
+    }
+  }, []);
+
+  const handleLoginSuccess = (loggedInUser) => {
+    setUser(loggedInUser);
+    if (loggedInUser.role === 'admin') {
+      setCurrentView('admin');
+    } else {
+      setCurrentView('operator');
+    }
+  };
+
+  const handleLogout = () => {
+    localStorage.removeItem('user');
+    localStorage.removeItem('token');
+    setUser(null);
+    setCurrentView('login');
+  };
+
+  const handleStartGame = (campaignId, locationName) => {
+    setActiveCampaignId(campaignId);
+    setActiveLocationName(locationName);
+    setCurrentView('game');
+  };
+
+  const handleExitGame = () => {
+    if (user?.role === 'admin') {
+      setCurrentView('admin');
+    } else {
+      setCurrentView('operator');
+    }
+  };
+
+  // 1. Unauthenticated Login Screen
+  if (!user || currentView === 'login') {
+    return <LoginPage onLoginSuccess={handleLoginSuccess} />;
+  }
+
+  // 2. Full-Screen Interactive Game Station
+  if (currentView === 'game') {
+    return (
+      <GamePage
+        campaignId={activeCampaignId || 'camp-anchor-fest-2026'}
+        locationId={activeLocationName || 'Port City'}
+        user={user}
+        onExit={handleExitGame}
+        onNavigateAdmin={() => setCurrentView('admin')}
+      />
+    );
+  }
+
+  // 3. Operator Portal
+  if (currentView === 'operator') {
+    return (
+      <OperatorPage
+        user={user}
+        onStartGame={handleStartGame}
+        onNavigateAdmin={() => setCurrentView('admin')}
+        onLogout={handleLogout}
+      />
+    );
+  }
+
+  // 4. Admin Management Console
+  if (currentView === 'admin') {
+    return (
+      <AdminLayout
+        activeTab={adminTab}
+        onSelectTab={setAdminTab}
+        onLaunchGame={() => handleStartGame(activeCampaignId || 'camp-anchor-fest-2026', 'Admin Station')}
+        onLogout={handleLogout}
+        user={user}
+      >
+        {adminTab === 'dashboard' && (
+          <Dashboard
+            onNavigateTab={setAdminTab}
+            onSelectCampaign={() => setAdminTab('campaigns')}
+          />
+        )}
+        {adminTab === 'campaigns' && <Campaigns />}
+        {adminTab === 'locations' && <Locations />}
+        {adminTab === 'users' && <Users />}
+        {adminTab === 'theme' && <ThemeSettings />}
+        {adminTab === 'audio' && <AudioSettings />}
+        {adminTab === 'logs' && <SpinLogs />}
+      </AdminLayout>
+    );
+  }
+
+  return null;
+}
