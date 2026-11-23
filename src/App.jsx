@@ -17,9 +17,22 @@ export default function App() {
   const [currentView, setCurrentView] = useState('login');
   const [adminTab, setAdminTab] = useState('dashboard');
   
-  // Game session parameters
+  // Campaigns list and active game selection
+  const [campaigns, setCampaigns] = useState([]);
   const [activeCampaignId, setActiveCampaignId] = useState('');
   const [activeLocationName, setActiveLocationName] = useState('');
+
+  const loadCampaigns = async () => {
+    try {
+      const camps = await api.getCampaigns();
+      setCampaigns(camps);
+      if (camps.length > 0) {
+        setActiveCampaignId(prev => prev || camps[0].id);
+      }
+    } catch (e) {
+      console.error('Failed to load campaigns:', e);
+    }
+  };
 
   // Auto-restore session from localStorage
   useEffect(() => {
@@ -38,10 +51,12 @@ export default function App() {
         localStorage.clear();
       }
     }
+    loadCampaigns();
   }, []);
 
   const handleLoginSuccess = (loggedInUser) => {
     setUser(loggedInUser);
+    loadCampaigns();
     if (loggedInUser.role === 'admin') {
       setCurrentView('admin');
     } else {
@@ -57,8 +72,9 @@ export default function App() {
   };
 
   const handleStartGame = (campaignId, locationName) => {
-    setActiveCampaignId(campaignId);
-    setActiveLocationName(locationName);
+    const targetCampId = campaignId || activeCampaignId || campaigns[0]?.id || 'camp-anchor-fest-2026';
+    setActiveCampaignId(targetCampId);
+    setActiveLocationName(locationName || 'Direct Terminal');
     setCurrentView('game');
   };
 
@@ -79,7 +95,7 @@ export default function App() {
   if (currentView === 'game') {
     return (
       <GamePage
-        campaignId={activeCampaignId || 'camp-anchor-fest-2026'}
+        campaignId={activeCampaignId || campaigns[0]?.id || 'camp-anchor-fest-2026'}
         locationId={activeLocationName || 'Port City'}
         user={user}
         onExit={handleExitGame}
@@ -106,17 +122,30 @@ export default function App() {
       <AdminLayout
         activeTab={adminTab}
         onSelectTab={setAdminTab}
-        onLaunchGame={() => handleStartGame(activeCampaignId || 'camp-anchor-fest-2026', 'Admin Station')}
+        campaigns={campaigns}
+        selectedCampaignId={activeCampaignId || campaigns[0]?.id || ''}
+        onSelectCampaignId={setActiveCampaignId}
+        onLaunchGame={(campId) => handleStartGame(campId || activeCampaignId, 'Admin Station')}
         onLogout={handleLogout}
         user={user}
       >
         {adminTab === 'dashboard' && (
           <Dashboard
             onNavigateTab={setAdminTab}
-            onSelectCampaign={() => setAdminTab('campaigns')}
+            onSelectCampaign={(campId) => {
+              if (campId) setActiveCampaignId(campId);
+              setAdminTab('campaigns');
+            }}
           />
         )}
-        {adminTab === 'campaigns' && <Campaigns />}
+        {adminTab === 'campaigns' && (
+          <Campaigns
+            initialCampaignId={activeCampaignId || campaigns[0]?.id}
+            onSelectCampaignId={setActiveCampaignId}
+            onLaunchCampaign={(campId, locName) => handleStartGame(campId, locName || 'Admin Station')}
+            onCampaignUpdated={loadCampaigns}
+          />
+        )}
         {adminTab === 'locations' && <Locations />}
         {adminTab === 'users' && <Users />}
         {adminTab === 'theme' && <ThemeSettings />}

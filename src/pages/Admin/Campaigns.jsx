@@ -11,7 +11,8 @@ import {
   Upload,
   AlertTriangle,
   CheckCircle2,
-  Image as ImageIcon
+  Image as ImageIcon,
+  Play
 } from 'lucide-react';
 
 const PRESET_COLORS = [
@@ -25,9 +26,9 @@ const PRESET_COLORS = [
   '#002F6C'  // Midnight Blue
 ];
 
-export default function Campaigns({ onCampaignUpdated }) {
+export default function Campaigns({ onCampaignUpdated, onLaunchCampaign, onSelectCampaignId, initialCampaignId }) {
   const [campaigns, setCampaigns] = useState([]);
-  const [selectedId, setSelectedId] = useState('');
+  const [selectedId, setSelectedId] = useState(initialCampaignId || '');
   const [locations, setLocations] = useState([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -52,9 +53,10 @@ export default function Campaigns({ onCampaignUpdated }) {
       setCampaigns(allCamps);
       setLocations(allLocs);
 
-      const target = allCamps.find(c => c.id === selectedId) || allCamps[0];
+      const target = allCamps.find(c => c.id === (initialCampaignId || selectedId)) || allCamps[0];
       if (target) {
         selectCampaign(target);
+        if (onSelectCampaignId) onSelectCampaignId(target.id);
       }
     } catch (err) {
       console.error('Failed to load campaigns:', err);
@@ -66,6 +68,13 @@ export default function Campaigns({ onCampaignUpdated }) {
   useEffect(() => {
     loadData();
   }, []);
+
+  useEffect(() => {
+    if (initialCampaignId && initialCampaignId !== selectedId && campaigns.length > 0) {
+      const target = campaigns.find(c => c.id === initialCampaignId);
+      if (target) selectCampaign(target);
+    }
+  }, [initialCampaignId]);
 
   const selectCampaign = (camp) => {
     setSelectedId(camp.id);
@@ -82,7 +91,10 @@ export default function Campaigns({ onCampaignUpdated }) {
 
   const handleSelectChange = (id) => {
     const target = campaigns.find(c => c.id === id);
-    if (target) selectCampaign(target);
+    if (target) {
+      selectCampaign(target);
+      if (onSelectCampaignId) onSelectCampaignId(target.id);
+    }
   };
 
   const handleCreateNew = async () => {
@@ -271,7 +283,25 @@ export default function Campaigns({ onCampaignUpdated }) {
           </p>
         </div>
 
-        <div style={{ display: 'flex', gap: '10px' }}>
+        <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
+          <button
+            onClick={() => onLaunchCampaign && onLaunchCampaign(selectedId, assignedLocations[0] || 'Main Station')}
+            className="admin-btn"
+            style={{
+              background: 'linear-gradient(135deg, #10B981 0%, #059669 100%)',
+              color: '#FFFFFF',
+              border: '1px solid #10B981',
+              boxShadow: '0 4px 14px rgba(16, 185, 129, 0.4)',
+              fontWeight: '800',
+              padding: '8px 16px',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '8px'
+            }}
+            title="Execute and spin wheel immediately with this campaign"
+          >
+            <Play size={16} fill="#FFFFFF" /> Launch & Execute Wheel
+          </button>
           <button onClick={handleCreateNew} disabled={saving} className="admin-btn admin-btn-gold">
             <Plus size={16} /> New Campaign
           </button>

@@ -19,9 +19,18 @@ export default function OperatorPage({ user, onStartGame, onNavigateAdmin, onLog
 
       // Filter campaigns assigned to this user (admins see all)
       let userCamps = allCamps;
-      if (user?.role !== 'admin' && user?.assignedCampaigns?.length > 0) {
-        const filtered = allCamps.filter(c => user.assignedCampaigns.includes(c.id));
-        if (filtered.length > 0) userCamps = filtered;
+      if (user?.role !== 'admin') {
+        const hasDirectCamps = user?.assignedCampaigns && user.assignedCampaigns.length > 0;
+        const hasLocations = user?.assignedLocations && user.assignedLocations.length > 0;
+
+        if (hasDirectCamps || hasLocations) {
+          const filtered = allCamps.filter(c => {
+            const directlyAssigned = hasDirectCamps && user.assignedCampaigns.includes(c.id);
+            const locationAssigned = hasLocations && c.assignedLocations?.some(locId => user.assignedLocations.includes(locId));
+            return directlyAssigned || locationAssigned;
+          });
+          if (filtered.length > 0) userCamps = filtered;
+        }
       }
 
       // Filter locations assigned to this user (admins see all)

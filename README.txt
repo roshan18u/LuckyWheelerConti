@@ -18,7 +18,9 @@ TABLE OF CONTENTS
 7. Step 6: Fullscreen Kiosk Mode for Booth Tablets / Touchscreens
 8. Step 7: Multi-Device / LAN Booth Access (Allow through Windows Firewall)
 9. Default Login Credentials
-10. Common Troubleshooting on Windows 11
+10. Cloud Deployment Guide (Render.com & Shared Hosting)
+11. Multi-Campaign Execution & Location Allocation
+12. Common Troubleshooting on Windows 11
 
 ================================================================================
 1. SYSTEM REQUIREMENTS
@@ -157,7 +159,42 @@ tablets, or laptops at different booths across the retail outlet simultaneously.
 *(One-click demo login buttons are also available on the login screen).*
 
 ================================================================================
-10. COMMON TROUBLESHOOTING ON WINDOWS 11
+10. CLOUD DEPLOYMENT GUIDE (RENDER.COM & SHARED HOSTING)
+================================================================================
+For Render.com:
+Option A - Full-Stack Web Service (Recommended):
+- Service Type: "Web Service"
+- Environment: Node
+- Build Command: npm install && npm run build
+- Start Command: node server/index.js
+- Port: 5000 (or leave default PORT environment variable)
+
+Option B - Static Site (Frontend Only):
+- Service Type: "Static Site"
+- Build Command: npm install && npm run build
+- Publish Directory: dist  (Note: Vite outputs to "dist", NOT "build")
+
+================================================================================
+11. MULTI-CAMPAIGN EXECUTION & LOCATION ALLOCATION
+================================================================================
+1. Executing / Playing a Specific Campaign:
+   - In the Admin Panel -> Promotion Campaigns, select your campaign (e.g., "Double Money").
+   - Click the green "Launch & Execute Wheel" button in the top-right header.
+   - Alternatively, use the "Station Campaign" dropdown in the left sidebar from any
+     admin screen and click "Launch Wheel Station".
+   - The wheel slices, colors, gifts, and inventories automatically load for the
+     selected campaign.
+
+2. Allocating Locations to Staff Accounts:
+   - In Admin Panel -> "Users & Operator Staff", click "Add Staff Account" or click
+     the pencil Edit icon next to any existing staff member.
+   - Check the boxes for "Allocate Location(s)" to choose which store booths that
+     operator is authorized to manage.
+   - Check the boxes for "Assign Allowed Campaign(s)" to authorize specific campaigns.
+   - Click "Save Changes" / "Create User".
+
+================================================================================
+12. COMMON TROUBLESHOOTING ON WINDOWS 11
 ================================================================================
 
 Q1: "npm : File ... cannot be loaded because running scripts is disabled on this system."

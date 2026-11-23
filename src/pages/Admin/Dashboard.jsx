@@ -14,6 +14,7 @@ import {
 
 export default function Dashboard({ onNavigateTab, onSelectCampaign }) {
   const [campaigns, setCampaigns] = useState([]);
+  const [selectedCampId, setSelectedCampId] = useState('');
   const [locations, setLocations] = useState([]);
   const [logs, setLogs] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -42,7 +43,9 @@ export default function Dashboard({ onNavigateTab, onSelectCampaign }) {
     return () => clearInterval(interval);
   }, []);
 
-  const activeCampaign = campaigns.find(c => c.status === 'active') || campaigns[0];
+  const activeCampaign = (selectedCampId ? campaigns.find(c => c.id === selectedCampId) : null)
+    || campaigns.find(c => c.status === 'active') 
+    || campaigns[0];
 
   const totalSpins = campaigns.reduce((s, c) => s + (c.totalSpins || 0), 0);
   const totalWins = campaigns.reduce((s, c) => s + (c.totalPrizesWon || 0), 0);
@@ -138,17 +141,32 @@ export default function Dashboard({ onNavigateTab, onSelectCampaign }) {
               TIME-BASED GIFT DISTRIBUTION PACING ENGINE
             </h3>
           </div>
-          <span style={{
-            fontSize: '0.8rem',
-            padding: '4px 12px',
-            borderRadius: '999px',
-            background: 'rgba(255, 184, 0, 0.15)',
-            border: '1px solid #FFB800',
-            color: '#FFB800',
-            fontWeight: '700'
-          }}>
-            Active Campaign: {activeCampaign?.name}
-          </span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <span style={{ fontSize: '0.8rem', color: '#94A3B8' }}>Pacing For:</span>
+            <select
+              value={activeCampaign?.id || ''}
+              onChange={(e) => {
+                setSelectedCampId(e.target.value);
+                if (onSelectCampaign) onSelectCampaign(e.target.value);
+              }}
+              className="admin-select"
+              style={{
+                fontSize: '0.8rem',
+                padding: '4px 10px',
+                borderRadius: '8px',
+                background: 'rgba(255, 184, 0, 0.15)',
+                border: '1px solid #FFB800',
+                color: '#FFB800',
+                fontWeight: '700'
+              }}
+            >
+              {campaigns.map(c => (
+                <option key={c.id} value={c.id}>
+                  {c.name} {c.status === 'active' ? '●' : '(inactive)'}
+                </option>
+              ))}
+            </select>
+          </div>
         </div>
 
         {/* Progress bar */}

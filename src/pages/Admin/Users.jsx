@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { api } from '../../services/api';
-import { Users as UsersIcon, Plus, Trash2, Key, Shield, UserCheck } from 'lucide-react';
+import { Users as UsersIcon, Plus, Trash2, Edit2, Shield, MapPin, Gift, CheckSquare, Square } from 'lucide-react';
 
 export default function Users() {
   const [users, setUsers] = useState([]);
@@ -8,6 +8,7 @@ export default function Users() {
   const [campaigns, setCampaigns] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showModal, setShowModal] = useState(false);
+  const [editingUserId, setEditingUserId] = useState(null);
 
   // Form state
   const [username, setUsername] = useState('');
@@ -39,29 +40,91 @@ export default function Users() {
     loadData();
   }, []);
 
-  const handleCreateUser = async (e) => {
+  const openAddModal = () => {
+    setEditingUserId(null);
+    setName('');
+    setUsername('');
+    setPassword('');
+    setRole('operator');
+    // Default: assign all active locations to make onboarding easy
+    setAssignedLocations(locations.map(l => l.id));
+    setAssignedCampaigns(campaigns.map(c => c.id));
+    setShowModal(true);
+  };
+
+  const openEditModal = (u) => {
+    setEditingUserId(u.id);
+    setName(u.name || '');
+    setUsername(u.username || '');
+    setPassword(''); // leave blank if unchanged
+    setRole(u.role || 'operator');
+    setAssignedLocations(u.assignedLocations || []);
+    setAssignedCampaigns(u.assignedCampaigns || []);
+    setShowModal(true);
+  };
+
+  const toggleLocation = (locId) => {
+    setAssignedLocations(prev =>
+      prev.includes(locId) ? prev.filter(id => id !== locId) : [...prev, locId]
+    );
+  };
+
+  const toggleAllLocations = () => {
+    if (assignedLocations.length === locations.length) {
+      setAssignedLocations([]);
+    } else {
+      setAssignedLocations(locations.map(l => l.id));
+    }
+  };
+
+  const toggleCampaign = (campId) => {
+    setAssignedCampaigns(prev =>
+      prev.includes(campId) ? prev.filter(id => id !== campId) : [...prev, campId]
+    );
+  };
+
+  const toggleAllCampaigns = () => {
+    if (assignedCampaigns.length === campaigns.length) {
+      setAssignedCampaigns([]);
+    } else {
+      setAssignedCampaigns(campaigns.map(c => c.id));
+    }
+  };
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
     try {
-      await api.createUser({
-        username,
-        password,
+      const payload = {
         name,
+        username,
         role,
         assignedLocations,
         assignedCampaigns
-      });
+      };
+
+      if (password) {
+        payload.password = password;
+      }
+
+      if (editingUserId) {
+        await api.updateUser(editingUserId, payload);
+      } else {
+        if (!password) {
+          alert('Password is required for new accounts');
+          return;
+        }
+        await api.createUser(payload);
+      }
+
       setShowModal(false);
-      setUsername('');
-      setPassword('');
-      setName('');
       loadData();
     } catch (err) {
-      alert(`Failed to create user: ${err.message}`);
+      alert(`Operation failed: ${err.message}`);
     }
   };
 
   const handleDelete = async (id) => {
-    if (!confirm('Are you sure you want to remove this user account?')) return;
+    if (!confirm('Are you sure you want to remove this staff account?')) return;
     try {
       await api.deleteUser(id);
       loadData();
@@ -80,11 +143,11 @@ export default function Users() {
         <div>
           <h1 className="admin-page-title">Users & Operator Staff</h1>
           <p style={{ color: '#94A3B8', fontSize: '0.9rem' }}>
-            Configure location operators, access credentials & assign campaign responsibilities
+            Configure location operators, access credentials & allocate booth locations & campaigns
           </p>
         </div>
 
-        <button onClick={() => setShowModal(true)} className="admin-btn admin-btn-gold">
+        <button onClick={openAddModal} className="admin-btn admin-btn-gold">
           <Plus size={16} /> Add Staff Account
         </button>
       </div>
@@ -96,9 +159,9 @@ export default function Users() {
               <th>Staff Member</th>
               <th>Username</th>
               <th>System Role</th>
-              <th>Assigned Locations</th>
-              <th>Assigned Campaigns</th>
-              <th>Actions</th>
+              <th>Allocated Location(s)</th>
+              <th>Assigned Campaign(s)</th>
+              <th style={{ textAlign: 'center' }}>Actions</th>
             </tr>
           </thead>
           <tbody>
@@ -125,39 +188,57 @@ export default function Users() {
                 </td>
                 <td>
                   <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px' }}>
-                    {u.assignedLocations?.map(locId => {
-                      const loc = locations.find(l => l.id === locId);
-                      return (
-                        <span key={locId} style={{ fontSize: '0.75rem', background: 'rgba(255,255,255,0.08)', padding: '2px 8px', borderRadius: '4px' }}>
-                          {loc?.name || locId}
-                        </span>
-                      );
-                    })}
+                    {(!u.assignedLocations || u.assignedLocations.length === 0) ? (
+                      <span style={{ fontSize: '0.75rem', color: '#EF4444' }}>None Allocated</span>
+                    ) : (
+                      u.assignedLocations.map(locId => {
+                        const loc = locations.find(l => l.id === locId);
+                        return (
+                          <span key={locId} style={{ fontSize: '0.75rem', background: 'rgba(255,255,255,0.08)', padding: '2px 8px', borderRadius: '4px', border: '1px solid rgba(255,255,255,0.1)' }}>
+                            📍 {loc?.name || locId}
+                          </span>
+                        );
+                      })
+                    )}
                   </div>
                 </td>
                 <td>
                   <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px' }}>
-                    {u.assignedCampaigns?.map(campId => {
-                      const camp = campaigns.find(c => c.id === campId);
-                      return (
-                        <span key={campId} style={{ fontSize: '0.75rem', background: 'rgba(29, 72, 181, 0.3)', color: '#FFB800', padding: '2px 8px', borderRadius: '4px' }}>
-                          {camp?.name || campId}
-                        </span>
-                      );
-                    })}
+                    {(!u.assignedCampaigns || u.assignedCampaigns.length === 0) ? (
+                      <span style={{ fontSize: '0.75rem', color: '#94A3B8' }}>All Active</span>
+                    ) : (
+                      u.assignedCampaigns.map(campId => {
+                        const camp = campaigns.find(c => c.id === campId);
+                        return (
+                          <span key={campId} style={{ fontSize: '0.75rem', background: 'rgba(29, 72, 181, 0.35)', color: '#FFB800', padding: '2px 8px', borderRadius: '4px', border: '1px solid rgba(255, 184, 0, 0.3)' }}>
+                            🎁 {camp?.name || campId}
+                          </span>
+                        );
+                      })
+                    )}
                   </div>
                 </td>
-                <td>
-                  {u.role !== 'admin' && (
+                <td style={{ textAlign: 'center' }}>
+                  <div style={{ display: 'flex', justifyContent: 'center', gap: '8px' }}>
                     <button
-                      onClick={() => handleDelete(u.id)}
-                      className="admin-btn admin-btn-danger"
+                      onClick={() => openEditModal(u)}
+                      className="admin-btn admin-btn-primary"
                       style={{ padding: '6px 10px' }}
-                      title="Delete User"
+                      title="Edit Staff Member & Allocated Locations"
                     >
-                      <Trash2 size={14} />
+                      <Edit2 size={14} />
                     </button>
-                  )}
+                    {u.role !== 'admin' && (
+                      <button
+                        onClick={() => handleDelete(u.id)}
+                        className="admin-btn admin-btn-danger"
+                        style={{ padding: '6px 10px' }}
+                        title="Delete User"
+                      >
+                        <Trash2 size={14} />
+                      </button>
+                    )}
+                  </div>
                 </td>
               </tr>
             ))}
@@ -165,60 +246,182 @@ export default function Users() {
         </table>
       </div>
 
-      {/* Add User Modal */}
+      {/* Add / Edit User Modal */}
       {showModal && (
         <div className="modal-backdrop">
-          <div className="winner-modal-card animate-scale-up" style={{ maxWidth: '480px', padding: '30px' }}>
-            <h3 style={{ fontFamily: 'var(--font-heading)', fontSize: '1.4rem', color: '#FFB800', marginBottom: '16px' }}>
-              Add Staff / Operator Account
+          <div className="winner-modal-card animate-scale-up" style={{ maxWidth: '560px', padding: '28px', maxHeight: '90vh', overflowY: 'auto' }}>
+            <h3 style={{ fontFamily: 'var(--font-heading)', fontSize: '1.35rem', color: '#FFB800', marginBottom: '16px' }}>
+              {editingUserId ? 'Edit Staff Account & Allocations' : 'Add Staff / Operator Account'}
             </h3>
 
-            <form onSubmit={handleCreateUser} style={{ display: 'flex', flexDirection: 'column', gap: '14px', textAlign: 'left' }}>
-              <div>
-                <label style={{ display: 'block', fontSize: '0.8rem', color: '#CBD5E1', marginBottom: '4px' }}>Full Name</label>
-                <input
-                  type="text"
-                  required
-                  placeholder="e.g. Kasun Perera"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  className="admin-input"
-                />
+            <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '14px', textAlign: 'left' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+                <div>
+                  <label style={{ display: 'block', fontSize: '0.8rem', color: '#CBD5E1', marginBottom: '4px' }}>Full Name *</label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="e.g. Kasun Perera"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    className="admin-input"
+                  />
+                </div>
+
+                <div>
+                  <label style={{ display: 'block', fontSize: '0.8rem', color: '#CBD5E1', marginBottom: '4px' }}>Login Username *</label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="e.g. operator_kandy"
+                    value={username}
+                    onChange={(e) => setUsername(e.target.value)}
+                    className="admin-input"
+                  />
+                </div>
               </div>
 
-              <div>
-                <label style={{ display: 'block', fontSize: '0.8rem', color: '#CBD5E1', marginBottom: '4px' }}>Login Username</label>
-                <input
-                  type="text"
-                  required
-                  placeholder="e.g. operator_kandy"
-                  value={username}
-                  onChange={(e) => setUsername(e.target.value)}
-                  className="admin-input"
-                />
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+                <div>
+                  <label style={{ display: 'block', fontSize: '0.8rem', color: '#CBD5E1', marginBottom: '4px' }}>
+                    Password {editingUserId && <span style={{ color: '#94A3B8', fontSize: '0.72rem' }}>(leave blank to keep)</span>}
+                  </label>
+                  <input
+                    type="password"
+                    required={!editingUserId}
+                    placeholder={editingUserId ? '••••••••' : 'Enter password'}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    className="admin-input"
+                  />
+                </div>
+
+                <div>
+                  <label style={{ display: 'block', fontSize: '0.8rem', color: '#CBD5E1', marginBottom: '4px' }}>Role</label>
+                  <select value={role} onChange={(e) => setRole(e.target.value)} className="admin-select">
+                    <option value="operator">Location Operator (Runs customer spins at booth)</option>
+                    <option value="admin">Administrator (Full system management)</option>
+                  </select>
+                </div>
               </div>
 
-              <div>
-                <label style={{ display: 'block', fontSize: '0.8rem', color: '#CBD5E1', marginBottom: '4px' }}>Password</label>
-                <input
-                  type="password"
-                  required
-                  placeholder="Password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="admin-input"
-                />
+              {/* Allocate Locations Section */}
+              <div style={{
+                background: 'rgba(0, 23, 61, 0.6)',
+                border: '1px solid rgba(0, 80, 158, 0.4)',
+                borderRadius: '8px',
+                padding: '12px'
+              }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+                  <label style={{ fontSize: '0.85rem', fontWeight: '700', color: '#FFB800', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                    <MapPin size={15} /> Allocate Location(s)
+                  </label>
+                  <button
+                    type="button"
+                    onClick={toggleAllLocations}
+                    style={{ background: 'none', border: 'none', color: '#60A5FA', fontSize: '0.75rem', cursor: 'pointer', textDecoration: 'underline' }}
+                  >
+                    {assignedLocations.length === locations.length ? 'Deselect All' : 'Select All'}
+                  </button>
+                </div>
+
+                {locations.length === 0 ? (
+                  <div style={{ fontSize: '0.8rem', color: '#94A3B8' }}>No locations available. Create one in Locations tab first.</div>
+                ) : (
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', maxHeight: '140px', overflowY: 'auto' }}>
+                    {locations.map(loc => {
+                      const isSelected = assignedLocations.includes(loc.id);
+                      return (
+                        <div
+                          key={loc.id}
+                          onClick={() => toggleLocation(loc.id)}
+                          style={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: '8px',
+                            padding: '6px 10px',
+                            borderRadius: '6px',
+                            background: isSelected ? 'rgba(255, 184, 0, 0.15)' : 'rgba(255, 255, 255, 0.03)',
+                            border: `1px solid ${isSelected ? '#FFB800' : 'rgba(255, 255, 255, 0.1)'}`,
+                            cursor: 'pointer',
+                            transition: 'all 0.2s'
+                          }}
+                        >
+                          <input
+                            type="checkbox"
+                            checked={isSelected}
+                            onChange={() => {}} // handled by div click
+                            style={{ accentColor: '#FFB800', cursor: 'pointer' }}
+                          />
+                          <span style={{ fontSize: '0.8rem', color: isSelected ? '#FFFFFF' : '#CBD5E1', fontWeight: isSelected ? '600' : '400' }}>
+                            {loc.name} {loc.city ? `(${loc.city})` : ''}
+                          </span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
 
-              <div>
-                <label style={{ display: 'block', fontSize: '0.8rem', color: '#CBD5E1', marginBottom: '4px' }}>Role</label>
-                <select value={role} onChange={(e) => setRole(e.target.value)} className="admin-select">
-                  <option value="operator">Location Operator (Runs customer spins at booth)</option>
-                  <option value="admin">Administrator (Full system management)</option>
-                </select>
+              {/* Assign Campaigns Section */}
+              <div style={{
+                background: 'rgba(0, 23, 61, 0.6)',
+                border: '1px solid rgba(0, 80, 158, 0.4)',
+                borderRadius: '8px',
+                padding: '12px'
+              }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+                  <label style={{ fontSize: '0.85rem', fontWeight: '700', color: '#FFB800', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                    <Gift size={15} /> Assign Allowed Campaign(s)
+                  </label>
+                  <button
+                    type="button"
+                    onClick={toggleAllCampaigns}
+                    style={{ background: 'none', border: 'none', color: '#60A5FA', fontSize: '0.75rem', cursor: 'pointer', textDecoration: 'underline' }}
+                  >
+                    {assignedCampaigns.length === campaigns.length ? 'Deselect All' : 'Select All'}
+                  </button>
+                </div>
+
+                {campaigns.length === 0 ? (
+                  <div style={{ fontSize: '0.8rem', color: '#94A3B8' }}>No campaigns found.</div>
+                ) : (
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '8px', maxHeight: '120px', overflowY: 'auto' }}>
+                    {campaigns.map(camp => {
+                      const isSelected = assignedCampaigns.includes(camp.id);
+                      return (
+                        <div
+                          key={camp.id}
+                          onClick={() => toggleCampaign(camp.id)}
+                          style={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: '8px',
+                            padding: '6px 10px',
+                            borderRadius: '6px',
+                            background: isSelected ? 'rgba(0, 56, 130, 0.4)' : 'rgba(255, 255, 255, 0.03)',
+                            border: `1px solid ${isSelected ? '#00E5FF' : 'rgba(255, 255, 255, 0.1)'}`,
+                            cursor: 'pointer',
+                            transition: 'all 0.2s'
+                          }}
+                        >
+                          <input
+                            type="checkbox"
+                            checked={isSelected}
+                            onChange={() => {}}
+                            style={{ accentColor: '#00E5FF', cursor: 'pointer' }}
+                          />
+                          <span style={{ fontSize: '0.8rem', color: isSelected ? '#FFFFFF' : '#CBD5E1', fontWeight: isSelected ? '600' : '400' }}>
+                            {camp.name} {camp.status === 'active' ? '●' : '(inactive)'}
+                          </span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
 
-              <div style={{ display: 'flex', gap: '10px', marginTop: '12px' }}>
+              <div style={{ display: 'flex', gap: '10px', marginTop: '8px' }}>
                 <button
                   type="button"
                   onClick={() => setShowModal(false)}
@@ -230,9 +433,9 @@ export default function Users() {
                 <button
                   type="submit"
                   className="admin-btn admin-btn-gold"
-                  style={{ flex: 1, justifyContent: 'center' }}
+                  style={{ flex: 1, justifyContent: 'center', fontWeight: '800' }}
                 >
-                  Create User
+                  {editingUserId ? 'Save Changes' : 'Create User'}
                 </button>
               </div>
             </form>
