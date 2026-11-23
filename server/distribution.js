@@ -1,13 +1,15 @@
 /**
- * Strict Time-Gap Gift Distribution Engine
+ * Randomized Time-Gap Gift Distribution Engine
  * 
  * Rules enforced:
- * 1. Total campaign duration is divided by total initial gift count to compute the exact gap between gifts:
- *    Gap = Duration (minutes) / Total Prize Inventory
- * 2. Every time a prize is won, this gap MUST be maintained.
- *    If a spin occurs before the gap has elapsed since the last prize, it CANNOT win a prize (returns "Try Again").
- * 3. Time-Slice Quota Guard: Total prizes awarded cannot exceed (Elapsed Time / Gap).
- *    This strictly guarantees gifts remain available across the ENTIRE campaign period.
+ * 1. Very First Customer Win Prevention: First customer does NOT automatically win.
+ *    Requires an initial random elapsed interval and probabilistic check.
+ * 2. Randomized Duration: Intervals between gifts are dynamic and randomized
+ *    (varying between 50% and 150% of the base campaign interval).
+ * 3. Entire Period Availability Guarantee: Cumulative prizes awarded are strictly
+ *    governed by elapsed campaign time:
+ *    maxAllowedPrizes = floor((elapsedTime / totalDuration) * totalInitialPrizes) + 1.
+ *    Prizes can NEVER be depleted early.
  * 4. Zero-Inventory Guard: Any gift with remainingInventory <= 0 can NEVER be selected.
  */
 export function determineSpinOutcome(campaign, locationId, operatorUser) {
@@ -23,7 +25,7 @@ export function determineSpinOutcome(campaign, locationId, operatorUser) {
     throw new Error('No active segments configured in this campaign.');
   }
 
-  // 1. Calculate Total Campaign Duration and Total Prize Inventory
+  // 1. Calculate Campaign Duration & Inventory
   const durationMinutes = Number(campaign.durationMinutes) || 120;
   const durationMs = durationMinutes * 60 * 1000;
   const startTime = new Date(campaign.startTime || Date.now()).getTime();
@@ -40,36 +42,43 @@ export function determineSpinOutcome(campaign, locationId, operatorUser) {
     .filter(g => g.isPrize)
     .reduce((sum, g) => sum + Math.max(0, (Number(g.totalInventory) || 0) - (Number(g.remainingInventory) || 0)), 0);
 
-  // 2. Compute Gap Between Gifts: Duration / Total Gift Count
-  // If no prizes configured or 0 total units, default gap
-  const gapMs = totalInitialPrizeUnits > 0 ? (durationMs / totalInitialPrizeUnits) : durationMs;
-  const gapSeconds = Math.round((gapMs / 1000) * 10) / 10;
-  const gapMinutes = Math.round((gapMs / 60000) * 100) / 100;
+  // Base average gap across entire campaign: Duration / Total Initial Prizes
+  const baseGapMs = totalInitialPrizeUnits > 0 ? (durationMs / totalInitialPrizeUnits) : durationMs;
+  const baseGapSeconds = Math.round((baseGapMs / 1000) * 10) / 10;
 
-  // 3. Time elapsed since last prize was won
-  const lastWonTime = campaign.lastPrizeWonTime ? new Date(campaign.lastPrizeWonTime).getTime() : 0;
-  // If no prize has ever been won, compare against campaign startTime
-  const referenceTime = lastWonTime > 0 ? lastWonTime : startTime;
-  const msSinceLastPrize = Math.max(0, now - referenceTime);
-  const secondsSinceLastPrize = Math.round(msSinceLastPrize / 1000);
+  // 2. Randomized Target Time for Next Prize Eligibility
+  let nextEligibleTime = campaign.nextPrizeEligibleTime ? new Date(campaign.nextPrizeEligibleTime).getTime() : null;
 
-  // Maximum allowed prizes that can be released by current elapsed time
-  // This guarantees gifts stay available throughout the entire campaign period!
-  const maxAllowedPrizesByTime = Math.min(totalInitialPrizeUnits, Math.floor(elapsedMs / gapMs));
+  // First customer protection & random initialization
+  if (!nextEligibleTime) {
+    if (campaign.lastPrizeWonTime) {
+      const lastWon = new Date(campaign.lastPrizeWonTime).getTime();
+      nextEligibleTime = lastWon + Math.round(baseGapMs * 0.75);
+    } else {
+      // First spin of campaign: delay first prize so 1st customer does NOT automatically win!
+      const initialDelay = Math.round(baseGapMs * (0.35 + Math.random() * 0.65));
+      nextEligibleTime = startTime + initialDelay;
+    }
+  }
+
+  const secondsUntilEligible = Math.max(0, Math.round((nextEligibleTime - now) / 1000));
+  const isTimeEligible = now >= nextEligibleTime;
+
+  // 3. Strict Quota Guard: Guarantee gifts remain available across the ENTIRE campaign period
+  const progressRatio = Math.min(1.0, elapsedMs / durationMs);
+  const maxAllowedPrizesByTime = Math.min(totalInitialPrizeUnits, Math.floor(progressRatio * totalInitialPrizeUnits) + 1);
+  const isQuotaAvailable = totalPrizeUnitsGiven < maxAllowedPrizesByTime;
 
   // Diagnostic Pacing Object
   const pacingInfo = {
     totalDurationMinutes: durationMinutes,
     totalInitialPrizeUnits,
     totalPrizeUnitsGiven,
-    calculatedGapSeconds: gapSeconds,
-    calculatedGapMinutes: gapMinutes,
-    secondsSinceLastPrize,
-    requiredGapSeconds: gapSeconds,
+    baseGapSeconds,
+    secondsUntilNextEligible: secondsUntilEligible,
+    isTimeEligible,
     maxAllowedPrizesByTime,
-    isGapSatisfied: msSinceLastPrize >= gapMs,
-    isQuotaAvailable: totalPrizeUnitsGiven < maxAllowedPrizesByTime,
-    nextPrizeEligibleInSeconds: Math.max(0, Math.round((gapMs - msSinceLastPrize) / 1000)),
+    isQuotaAvailable,
     campaignProgressPercent: Math.min(100, Math.round((elapsedMs / durationMs) * 100))
   };
 
@@ -79,7 +88,6 @@ export function determineSpinOutcome(campaign, locationId, operatorUser) {
     if (nonPrizes.length > 0) {
       fallback = nonPrizes[Math.floor(Math.random() * nonPrizes.length)];
     } else {
-      // If no non-prize configured, fallback to first segment
       fallback = activeGifts[0];
     }
     const idx = gifts.findIndex(g => g.id === fallback.id);
@@ -93,34 +101,35 @@ export function determineSpinOutcome(campaign, locationId, operatorUser) {
     };
   };
 
-  // Check A: Are all prizes depleted?
+  // Guard A: Are all prizes depleted (0 inventory)?
   if (eligiblePrizes.length === 0) {
     return getNonPrizeOutcome('All prize inventory depleted (0 remaining stock)');
   }
 
-  // Check B: Has the campaign expired?
+  // Guard B: Campaign duration expired?
   if (elapsedMs > durationMs) {
     pacingInfo.status = 'campaign_time_expired';
   }
 
-  // Check C: MUST MAINTAIN GAP EVERY TIME
-  // If the time since last gift is LESS than the calculated gap -> Strictly NO PRIZE!
-  if (lastWonTime > 0 && msSinceLastPrize < gapMs) {
-    return getNonPrizeOutcome(`Time gap of ${gapSeconds}s not met yet. Next prize eligible in ${pacingInfo.nextPrizeEligibleInSeconds}s`);
+  // Guard C: Randomized time interval not reached yet?
+  if (!isTimeEligible) {
+    return getNonPrizeOutcome(`Random interval pacing active. Next prize eligible in ~${secondsUntilEligible}s`);
   }
 
-  // Check D: ENTIRE PERIOD AVAILABILITY GUARD
-  // Total prizes given so far cannot exceed the scheduled time slots allowed
-  if (totalPrizeUnitsGiven >= maxAllowedPrizesByTime && lastWonTime > 0) {
-    return getNonPrizeOutcome(`Prize quota for elapsed time reached (${totalPrizeUnitsGiven}/${maxAllowedPrizesByTime}). Gifts preserved for remaining period.`);
+  // Guard D: ENTIRE PERIOD AVAILABILITY GUARD
+  // Total prizes given cannot exceed scheduled allowance for current elapsed time
+  if (!isQuotaAvailable) {
+    return getNonPrizeOutcome(`Prize quota reached for elapsed time (${totalPrizeUnitsGiven}/${maxAllowedPrizesByTime}). Stock preserved for remaining period.`);
   }
 
-  // If ALL conditions passed:
-  // 1. Time gap maintained (>= gapMs)
-  // 2. Schedule allows a prize (totalPrizeUnitsGiven < maxAllowedPrizesByTime or first prize)
-  // 3. Inventory > 0
-  // -> AWARD A PRIZE!
+  // Guard E: Natural Probabilistic Roll (prevents mechanical 100% predictability)
+  const overdueMs = Math.max(0, now - nextEligibleTime);
+  const winChance = Math.min(1.0, 0.45 + (overdueMs / (baseGapMs * 0.5)) * 0.55);
+  if (Math.random() > winChance) {
+    return getNonPrizeOutcome('Natural spin probability: try again');
+  }
 
+  // ALL GUARDS PASSED -> AWARD A PRIZE!
   // Weighted selection among eligible prizes with remainingInventory > 0
   const totalEligibleStock = eligiblePrizes.reduce((sum, p) => sum + (Number(p.remainingInventory) || 0), 0);
   let rand = Math.random() * totalEligibleStock;
@@ -141,12 +150,19 @@ export function determineSpinOutcome(campaign, locationId, operatorUser) {
 
   const giftIndex = gifts.findIndex(g => g.id === selectedPrize.id);
 
+  // Compute NEXT randomized duration (between 50% and 150% of base gap)
+  const randomFactor = 0.5 + Math.random() * 1.0;
+  const nextRandomGapMs = Math.round(baseGapMs * randomFactor);
+  const nextPrizeEligibleTime = new Date(now + nextRandomGapMs).toISOString();
+
   return {
     selectedGift: selectedPrize,
     index: giftIndex,
     slotNumber: selectedPrize.slotNumber,
     isPrize: true,
-    reason: `Gap of ${gapSeconds}s satisfied. Awarding prize from available stock.`,
+    reason: `Randomized interval satisfied. Awarding prize from stock.`,
+    nextPrizeEligibleTime,
+    nextRandomGapSeconds: Math.round(nextRandomGapMs / 1000),
     pacingInfo: {
       ...pacingInfo,
       status: 'prize_awarded'

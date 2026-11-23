@@ -61,7 +61,8 @@ body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding-top: 18px;
+  padding-top: 14px;
+  padding-bottom: 4px;
 }
 
 .logo-glow-wrapper {
@@ -78,7 +79,7 @@ body {
 }
 
 .brand-logo-img {
-  height: 84px;
+  height: 76px;
   max-width: 90vw;
   object-fit: contain;
 }

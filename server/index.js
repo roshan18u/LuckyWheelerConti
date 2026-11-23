@@ -171,6 +171,13 @@ app.post('/api/campaigns/:id/reset-inventory', (req, res) => {
   }));
   campaign.startTime = new Date().toISOString();
   campaign.lastPrizeWonTime = null;
+
+  const totalPrizeUnits = campaign.gifts.filter(g => g.isPrize).reduce((s, g) => s + (Number(g.totalInventory) || 0), 0);
+  const durationMs = (Number(campaign.durationMinutes) || 120) * 60 * 1000;
+  const baseGapMs = totalPrizeUnits > 0 ? durationMs / totalPrizeUnits : 60000;
+  const initialDelay = Math.round(baseGapMs * (0.35 + Math.random() * 0.65));
+  campaign.nextPrizeEligibleTime = new Date(Date.now() + initialDelay).toISOString();
+
   campaign.totalSpins = 0;
   campaign.totalPrizesWon = 0;
 
@@ -213,6 +220,9 @@ app.post('/api/campaigns/:id/spin', (req, res) => {
         giftToUpdate.remainingInventory -= 1;
         campaign.totalPrizesWon = (campaign.totalPrizesWon || 0) + 1;
         campaign.lastPrizeWonTime = new Date().toISOString();
+        if (outcome.nextPrizeEligibleTime) {
+          campaign.nextPrizeEligibleTime = outcome.nextPrizeEligibleTime;
+        }
         if (location) location.winCount = (location.winCount || 0) + 1;
       }
     }

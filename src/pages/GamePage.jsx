@@ -4,7 +4,7 @@ import WinnerModal from '../components/WinnerModal';
 import TryAgainModal from '../components/TryAgainModal';
 import { sounds } from '../components/SoundManager';
 import { api } from '../services/api';
-import { Maximize2, Minimize2, Volume2, VolumeX, Shield, LogOut, Sparkles, Clock, MapPin, Package } from 'lucide-react';
+import { Maximize2, Minimize2, Volume2, VolumeX, Shield, LogOut, Sparkles } from 'lucide-react';
 
 export default function GamePage({
   campaignId,
@@ -188,31 +188,6 @@ export default function GamePage({
             <img src={logoImage} alt="Anchor" className="brand-logo-img" />
           </div>
         )}
-
-        {/* Operator & Live Location Status Bar */}
-        <div className="operator-status-bar" onClick={(e) => e.stopPropagation()}>
-          <div className="status-badge">
-            <span className="status-dot" />
-            <span>LIVE CAMPAIGN</span>
-          </div>
-          <div className="status-divider" />
-          <div className="time-pill" style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
-            <MapPin size={14} color="#FFB800" />
-            <span>{locationId || 'Main Hub'}</span>
-          </div>
-          <div className="status-divider" />
-          <div className="time-pill" style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
-            <Clock size={14} color="#10B981" />
-            <span>{remainingMinutes}m remaining</span>
-          </div>
-          <div className="status-divider" />
-          <div className="time-pill" style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
-            <Package size={14} color="#3B82F6" />
-            <span>
-              {campaign.gifts.filter(g => g.isPrize).reduce((s, g) => s + (g.remainingInventory || 0), 0)} gifts left
-            </span>
-          </div>
-        </div>
       </header>
 
       {/* Main Wheel Center Area */}
@@ -240,7 +215,6 @@ export default function GamePage({
             <Sparkles size={24} />
             {isSpinning ? 'SPINNING...' : 'SPIN TO WIN!'}
           </button>
-          <span className="spin-hint-text">Click button or tap anywhere on screen to spin</span>
         </div>
       </main>
 
