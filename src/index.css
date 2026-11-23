@@ -377,6 +377,11 @@ body {
 }
 
 .claim-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  margin: 0 auto;
   width: 100%;
   background: linear-gradient(180deg, #E30613 0%, #A8000B 100%);
   color: #FFFFFF;
@@ -449,34 +454,23 @@ body {
 }
 
 .spin-again-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  margin: 0 auto;
   width: 100%;
+  max-width: 300px;
   background: #003882;
   color: #FFFFFF;
   font-family: var(--font-heading);
   font-size: 1.15rem;
   font-weight: 700;
   letter-spacing: 1.5px;
-  padding: 14px 20px;
+  padding: 14px 28px;
   border-radius: 999px;
   border: 2px solid rgba(255, 255, 255, 0.3);
   cursor: pointer;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
-  transition: all 0.2s ease;
-}
-
-.spin-again-btn {
-  background: #003882;
-  color: #FFFFFF;
-  font-family: var(--font-heading);
-  font-size: 1.15rem;
-  font-weight: 700;
-  letter-spacing: 1px;
-  padding: 12px 28px;
-  border-radius: 999px;
-  border: 2px solid rgba(255, 255, 255, 0.3);
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
   box-shadow: 0 6px 18px rgba(0, 56, 130, 0.4);
   transition: all 0.2s ease;
 }
