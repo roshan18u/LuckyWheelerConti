@@ -4,7 +4,7 @@ import WinnerModal from '../components/WinnerModal';
 import TryAgainModal from '../components/TryAgainModal';
 import { sounds } from '../components/SoundManager';
 import { api } from '../services/api';
-import { Maximize2, Minimize2, Volume2, VolumeX, Shield, LogOut, Sparkles } from 'lucide-react';
+import { Maximize2, Minimize2, Volume2, VolumeX, Shield, LogOut } from 'lucide-react';
 
 export default function GamePage({
   campaignId,
@@ -212,8 +212,7 @@ export default function GamePage({
             disabled={isSpinning}
             className="spin-cta-btn"
           >
-            <Sparkles size={24} />
-            {isSpinning ? 'SPINNING...' : 'SPIN TO WIN!'}
+            {isSpinning ? 'SPINNING...' : 'SPIN THE WHEEL'}
           </button>
         </div>
       </main>

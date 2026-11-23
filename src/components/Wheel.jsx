@@ -298,12 +298,12 @@ export default function Wheel({
             <stop offset="100%" stopColor="#CC8800" />
           </radialGradient>
 
-          {/* Electric Cyan Ambient Glow for Alternating Bulbs */}
-          <radialGradient id="bulbCyan" cx="35%" cy="35%" r="65%">
+          {/* Warm Incandescent Carnival Bulb */}
+          <radialGradient id="bulbWarmWhite" cx="35%" cy="35%" r="65%">
             <stop offset="0%" stopColor="#FFFFFF" />
-            <stop offset="40%" stopColor="#D4FAFF" />
-            <stop offset="80%" stopColor="#00E5FF" />
-            <stop offset="100%" stopColor="#0099B8" />
+            <stop offset="45%" stopColor="#FFF9E6" />
+            <stop offset="85%" stopColor="#FFE082" />
+            <stop offset="100%" stopColor="#E6A800" />
           </radialGradient>
 
           {/* LED Glow filter */}
@@ -387,7 +387,7 @@ export default function Wheel({
                 cx={sx}
                 cy={sy}
                 r={6.5}
-                fill={isGoldBulb ? "url(#bulbGold)" : "url(#bulbCyan)"}
+                fill={isGoldBulb ? "url(#bulbGold)" : "url(#bulbWarmWhite)"}
                 filter="url(#bulbGlow)"
               />
               {/* Specular Highlight Dot */}
@@ -410,7 +410,7 @@ export default function Wheel({
         {/* Sapphire 3D Dome */}
         <circle cx={E} cy={E} r={U} fill="url(#hubRadial3D)" />
         {/* Fine Inner Groove */}
-        <circle cx={E} cy={E} r={U - 10} fill="none" stroke="#00E5FF" strokeWidth={2.5} strokeOpacity={0.5} />
+        <circle cx={E} cy={E} r={U - 10} fill="none" stroke="#FFB800" strokeWidth={2} strokeOpacity={0.7} />
         {/* Dark Midnight Blue Core Plate */}
         <circle cx={E} cy={E} r={U - 16} fill="#001438" />
 

@@ -70,8 +70,8 @@ body {
   display: flex;
   justify-content: center;
   align-items: center;
-  filter: drop-shadow(0 0 25px rgba(0, 229, 255, 0.8)) drop-shadow(0 0 50px rgba(0, 56, 130, 0.5));
-  transition: transform 0.3s ease;
+  filter: drop-shadow(0 4px 16px rgba(0, 0, 0, 0.45));
+  transition: transform 0.25s ease;
 }
 
 .logo-glow-wrapper:hover {
@@ -140,7 +140,7 @@ body {
   padding: 10px;
 }
 
-/* Modern Wheel Container with Animated Stage Glow */
+/* Realistic Wheel Container with Ambient Stage Lighting */
 .wheel-wrapper {
   position: relative;
   width: 100%;
@@ -149,67 +149,66 @@ body {
   display: flex;
   justify-content: center;
   align-items: center;
-  filter: drop-shadow(0 25px 50px rgba(0, 0, 0, 0.75));
+  filter: drop-shadow(0 20px 45px rgba(0, 0, 0, 0.65));
 }
 
 .wheel-wrapper::before {
   content: '';
   position: absolute;
-  inset: -25px;
+  inset: -20px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(0, 229, 255, 0.28) 0%, rgba(255, 184, 0, 0.15) 45%, transparent 72%);
-  filter: blur(30px);
+  background: radial-gradient(circle, rgba(0, 56, 130, 0.35) 0%, rgba(255, 184, 0, 0.08) 50%, transparent 72%);
+  filter: blur(24px);
   pointer-events: none;
   z-index: 0;
-  animation: wheelHaloGlow 4s ease-in-out infinite alternate;
-}
-
-@keyframes wheelHaloGlow {
-  0% { transform: scale(0.96); opacity: 0.65; }
-  100% { transform: scale(1.05); opacity: 1; }
 }
 
 /* Spin Trigger Floating Action */
 .spin-action-bar {
-  margin-top: 15px;
+  margin-top: 14px;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 6px;
 }
 
+/* Human-Crafted Game Show Physical Push Button */
 .spin-cta-btn {
-  background: linear-gradient(135deg, #FFE066 0%, #FFB800 50%, #E67E00 100%);
-  color: #00173D;
+  background: linear-gradient(180deg, #E30613 0%, #A8000B 100%);
+  color: #FFFFFF;
   font-family: var(--font-heading);
-  font-size: 1.45rem;
-  font-weight: 900;
+  font-size: 1.35rem;
+  font-weight: 800;
   letter-spacing: 2px;
-  padding: 15px 48px;
+  padding: 16px 56px;
   border-radius: 999px;
-  border: 3px solid #FFF8D6;
+  border: 3px solid #FFD700;
   cursor: pointer;
-  box-shadow: 0 10px 30px rgba(255, 184, 0, 0.6), 0 0 20px rgba(255, 184, 0, 0.35), inset 0 2px 6px rgba(255, 255, 255, 0.85);
-  transition: all 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+  box-shadow: 0 8px 0 #7A0006, 0 16px 28px rgba(0, 0, 0, 0.55);
+  transition: all 0.12s ease;
   display: flex;
   align-items: center;
-  gap: 12px;
+  justify-content: center;
   text-transform: uppercase;
 }
 
 .spin-cta-btn:hover:not(:disabled) {
-  transform: translateY(-3px) scale(1.05);
-  box-shadow: 0 15px 40px rgba(255, 184, 0, 0.8), 0 0 30px rgba(0, 229, 255, 0.4), inset 0 2px 8px #FFFFFF;
+  background: linear-gradient(180deg, #F01A27 0%, #B8000C 100%);
+  transform: translateY(2px);
+  box-shadow: 0 6px 0 #7A0006, 0 12px 20px rgba(0, 0, 0, 0.5);
 }
 
 .spin-cta-btn:active:not(:disabled) {
-  transform: translateY(1px) scale(0.98);
+  transform: translateY(8px);
+  box-shadow: 0 0 0 #7A0006, 0 4px 10px rgba(0, 0, 0, 0.4);
 }
 
 .spin-cta-btn:disabled {
-  opacity: 0.6;
+  background: #475569;
+  border-color: #64748B;
+  box-shadow: 0 4px 0 #334155;
   cursor: not-allowed;
-  filter: grayscale(0.5);
+  opacity: 0.7;
 }
 
 .spin-hint-text {
@@ -272,7 +271,7 @@ body {
   max-width: 480px;
   width: 100%;
   text-align: center;
-  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.7), 0 0 50px rgba(0, 229, 255, 0.4);
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.8), 0 0 30px rgba(255, 184, 0, 0.2);
   color: #FFFFFF;
 }
 
@@ -379,23 +378,29 @@ body {
 
 .claim-btn {
   width: 100%;
-  background: linear-gradient(135deg, #FFB800 0%, #E67E00 100%);
-  color: #00173D;
+  background: linear-gradient(180deg, #E30613 0%, #A8000B 100%);
+  color: #FFFFFF;
   font-family: var(--font-heading);
   font-size: 1.25rem;
   font-weight: 800;
-  letter-spacing: 1px;
-  padding: 14px 20px;
+  letter-spacing: 1.5px;
+  padding: 16px 24px;
   border-radius: 999px;
-  border: none;
+  border: 2px solid #FFD700;
   cursor: pointer;
-  box-shadow: 0 8px 20px rgba(255, 184, 0, 0.4);
-  transition: transform 0.2s, box-shadow 0.2s;
+  box-shadow: 0 6px 0 #7A0006, 0 12px 24px rgba(0, 0, 0, 0.5);
+  transition: all 0.15s ease;
 }
 
 .claim-btn:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 12px 30px rgba(255, 184, 0, 0.6);
+  background: linear-gradient(180deg, #F01A27 0%, #B8000C 100%);
+  transform: translateY(2px);
+  box-shadow: 0 4px 0 #7A0006, 0 8px 18px rgba(0, 0, 0, 0.45);
+}
+
+.claim-btn:active {
+  transform: translateY(6px);
+  box-shadow: 0 0 0 #7A0006;
 }
 
 /* Try Again Modal */
@@ -410,22 +415,21 @@ body {
   box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
 }
 
-.tryagain-icon-wrap {
-  width: 80px;
-  height: 80px;
+.tryagain-medallion {
+  width: 76px;
+  height: 76px;
   border-radius: 50%;
-  background: rgba(230, 28, 36, 0.15);
-  border: 2px solid #E61C24;
+  background: rgba(0, 56, 130, 0.35);
+  border: 2px solid #FFB800;
   display: flex;
   justify-content: center;
   align-items: center;
   margin: 0 auto 16px auto;
-  color: #E61C24;
 }
 
 .tryagain-headline {
   font-family: var(--font-heading);
-  font-size: 2.2rem;
+  font-size: 2rem;
   font-weight: 800;
   color: #FFFFFF;
   margin-bottom: 6px;
@@ -445,10 +449,26 @@ body {
 }
 
 .spin-again-btn {
-  background: linear-gradient(135deg, #003882 0%, #00173D 100%);
+  width: 100%;
+  background: #003882;
   color: #FFFFFF;
-  border: 1px solid #00509E;
   font-family: var(--font-heading);
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  padding: 14px 20px;
+  border-radius: 999px;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  transition: all 0.2s ease;
+}
+
+.spin-again-btn:hover {
+  background: #00509E;
+  border-color: #FFB800;
+  transform: translateY(-1px);
+}
   font-size: 1.15rem;
   font-weight: 700;
   letter-spacing: 1px;

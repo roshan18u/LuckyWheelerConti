@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import confetti from 'canvas-confetti';
-import { Award, Sparkles, X } from 'lucide-react';
+import { X, Gift } from 'lucide-react';
 
 export default function WinnerModal({
   isOpen,
@@ -11,9 +11,9 @@ export default function WinnerModal({
 }) {
   useEffect(() => {
     if (isOpen) {
-      // Fire multi-stage celebratory confetti
-      const end = Date.now() + 3.5 * 1000;
-      const colors = ['#1D48B5', '#FFB800', '#E61C24', '#FFFFFF', '#00D2FF'];
+      // Celebratory brand confetti
+      const end = Date.now() + 3 * 1000;
+      const colors = ['#003882', '#FFB800', '#E30613', '#FFFFFF'];
 
       (function frame() {
         confetti({
@@ -43,22 +43,17 @@ export default function WinnerModal({
   return (
     <div className="modal-backdrop">
       <div className="winner-modal-card animate-scale-up">
-        {/* Glow behind card */}
-        <div className="card-glow-aura" />
-
         <button onClick={onClose} className="modal-close-btn" title="Close">
           <X size={20} />
         </button>
 
         <div className="modal-content-inner">
           <div className="celebration-badge">
-            <Sparkles size={20} className="sparkle-icon" />
-            <span>WINNER!</span>
-            <Sparkles size={20} className="sparkle-icon" />
+            <span>PRIZE WINNER</span>
           </div>
 
           <h1 className="winner-headline">CONGRATULATIONS!</h1>
-          <p className="winner-subhead">You've hit the lucky slice!</p>
+          <p className="winner-subhead">You've won an official Anchor promotional gift</p>
 
           <div className="gift-display-container">
             {prizeImage ? (
@@ -69,7 +64,7 @@ export default function WinnerModal({
               />
             ) : (
               <div className="gift-icon-placeholder">
-                <Award size={72} color="#FFB800" />
+                <Gift size={64} color="#FFB800" />
               </div>
             )}
             <div className="gift-title-badge">
@@ -79,7 +74,7 @@ export default function WinnerModal({
           </div>
 
           <button onClick={onClose} className="claim-btn">
-            CLAIM PRIZE & NEXT SPIN
+            COLLECT PRIZE
           </button>
         </div>
       </div>
