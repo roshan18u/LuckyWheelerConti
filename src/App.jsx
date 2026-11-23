@@ -144,11 +144,12 @@ export default function App() {
             onSelectCampaignId={setActiveCampaignId}
             onLaunchCampaign={(campId, locName) => handleStartGame(campId, locName || 'Admin Station')}
             onCampaignUpdated={loadCampaigns}
+            onNavigateTab={setAdminTab}
           />
         )}
         {adminTab === 'locations' && <Locations />}
         {adminTab === 'users' && <Users />}
-        {adminTab === 'theme' && <ThemeSettings />}
+        {adminTab === 'theme' && <ThemeSettings initialCampaignId={activeCampaignId} />}
         {adminTab === 'audio' && <AudioSettings />}
         {adminTab === 'logs' && <SpinLogs />}
       </AdminLayout>

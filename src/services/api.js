@@ -89,6 +89,11 @@ export const api = {
     method: 'PUT',
     body: JSON.stringify(data)
   }),
+  getCampaignTheme: (campaignId) => request(`/campaigns/${campaignId}/theme`),
+  updateCampaignTheme: (campaignId, data) => request(`/campaigns/${campaignId}/theme`, {
+    method: 'PUT',
+    body: JSON.stringify(data)
+  }),
 
   // File Upload
   uploadFile: async (file) => {

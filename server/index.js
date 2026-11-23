@@ -401,6 +401,43 @@ app.put('/api/theme', (req, res) => {
   res.json(data.theme);
 });
 
+app.get('/api/campaigns/:id/theme', (req, res) => {
+  const data = db.read();
+  const campaign = data.campaigns.find(c => c.id === req.params.id);
+  if (!campaign) return res.status(404).json({ error: 'Campaign not found' });
+  // Automatically apply default theme if no custom theme
+  const mergedTheme = {
+    ...data.theme,
+    ...(campaign.theme || {})
+  };
+  res.json({
+    theme: mergedTheme,
+    isCustom: !!campaign.theme
+  });
+});
+
+app.put('/api/campaigns/:id/theme', (req, res) => {
+  const data = db.read();
+  const campaign = data.campaigns.find(c => c.id === req.params.id);
+  if (!campaign) return res.status(404).json({ error: 'Campaign not found' });
+  if (req.body.resetToDefault) {
+    delete campaign.theme;
+  } else {
+    campaign.theme = {
+      ...(campaign.theme || {}),
+      ...req.body
+    };
+  }
+  db.write(data);
+  res.json({
+    theme: {
+      ...data.theme,
+      ...(campaign.theme || {})
+    },
+    isCustom: !!campaign.theme
+  });
+});
+
 // ==========================================
 // 7. FILE UPLOADS API
 // ==========================================

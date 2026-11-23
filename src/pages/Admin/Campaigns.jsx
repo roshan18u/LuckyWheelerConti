@@ -12,7 +12,8 @@ import {
   AlertTriangle,
   CheckCircle2,
   Image as ImageIcon,
-  Play
+  Play,
+  Palette
 } from 'lucide-react';
 
 const PRESET_COLORS = [
@@ -26,7 +27,7 @@ const PRESET_COLORS = [
   '#002F6C'  // Midnight Blue
 ];
 
-export default function Campaigns({ onCampaignUpdated, onLaunchCampaign, onSelectCampaignId, initialCampaignId }) {
+export default function Campaigns({ onCampaignUpdated, onLaunchCampaign, onSelectCampaignId, initialCampaignId, onNavigateTab }) {
   const [campaigns, setCampaigns] = useState([]);
   const [selectedId, setSelectedId] = useState(initialCampaignId || '');
   const [locations, setLocations] = useState([]);
@@ -301,6 +302,17 @@ export default function Campaigns({ onCampaignUpdated, onLaunchCampaign, onSelec
             title="Execute and spin wheel immediately with this campaign"
           >
             <Play size={16} fill="#FFFFFF" /> Launch & Execute Wheel
+          </button>
+          <button
+            onClick={() => {
+              if (onSelectCampaignId) onSelectCampaignId(selectedId);
+              if (onNavigateTab) onNavigateTab('theme');
+            }}
+            className="admin-btn"
+            style={{ background: '#002F6C', border: '1px solid #00509E', color: '#FFB800', fontWeight: '700' }}
+            title="Configure visuals, stage background, and logos for this campaign"
+          >
+            <Palette size={16} /> Customize Visuals
           </button>
           <button onClick={handleCreateNew} disabled={saving} className="admin-btn admin-btn-gold">
             <Plus size={16} /> New Campaign

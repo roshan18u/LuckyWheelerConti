@@ -32,17 +32,22 @@ export default function GamePage({
   const loadData = async () => {
     try {
       setLoading(true);
-      const [campData, themeData] = await Promise.all([
+      const [campData, globalThemeData] = await Promise.all([
         api.getCampaign(campaignId),
         api.getTheme()
       ]);
+      // Automatically apply default theme, overridden only if campaign has custom branding
+      const effectiveTheme = {
+        ...globalThemeData,
+        ...(campData?.theme || {})
+      };
       setCampaign(campData);
-      setTheme(themeData);
+      setTheme(effectiveTheme);
 
       sounds.configureCustomAudio(
-        themeData.spinAudioUrl,
-        themeData.wonAudioUrl,
-        themeData.loseAudioUrl
+        effectiveTheme.spinAudioUrl,
+        effectiveTheme.wonAudioUrl,
+        effectiveTheme.loseAudioUrl
       );
 
       calculateRemainingTime(campData);

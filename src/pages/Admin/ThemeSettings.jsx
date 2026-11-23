@@ -6,20 +6,26 @@ import {
   Save,
   CheckCircle2,
   Eye,
-  Image as ImageIcon,
-  Sparkles
+  RotateCcw,
+  Sparkles,
+  Layers,
+  HelpCircle
 } from 'lucide-react';
 
-export default function ThemeSettings() {
-  const [theme, setTheme] = useState(null);
+export default function ThemeSettings({ initialCampaignId }) {
+  const [campaigns, setCampaigns] = useState([]);
+  const [selectedCampaignId, setSelectedCampaignId] = useState(initialCampaignId || 'global');
+  const [defaultTheme, setDefaultTheme] = useState(null);
+  const [isCustomForSelected, setIsCustomForSelected] = useState(false);
+
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [saveSuccess, setSaveSuccess] = useState(false);
 
   // Form Fields
-  const [backgroundImage, setBackgroundImage] = useState('');
-  const [logoUrl, setLogoUrl] = useState('');
-  const [centerLogoUrl, setCenterLogoUrl] = useState('');
+  const [backgroundImage, setBackgroundImage] = useState('/assets/stage_anchor.jpeg');
+  const [logoUrl, setLogoUrl] = useState('/assets/AnchorLogo.png');
+  const [centerLogoUrl, setCenterLogoUrl] = useState('/assets/AnchorLogo.png');
   const [primaryColor, setPrimaryColor] = useState('#003882');
   const [primaryDarkColor, setPrimaryDarkColor] = useState('#00173D');
   const [accentColor, setAccentColor] = useState('#E30613');
@@ -31,34 +37,88 @@ export default function ThemeSettings() {
   const [enableSeparationLine, setEnableSeparationLine] = useState(true);
   const [hideLogo, setHideLogo] = useState(false);
 
-  const loadTheme = async () => {
+  const applyThemeToForm = (data) => {
+    if (!data) return;
+    setBackgroundImage(data.backgroundImage || '/assets/stage_anchor.jpeg');
+    setLogoUrl(data.logoUrl || '/assets/AnchorLogo.png');
+    setCenterLogoUrl(data.centerLogoUrl || '/assets/AnchorLogo.png');
+    setPrimaryColor(data.primaryColor || '#003882');
+    setPrimaryDarkColor(data.primaryDarkColor || '#00173D');
+    setAccentColor(data.accentColor || '#E30613');
+    setWheelBorderColor(data.wheelBorderColor || '#FFB800');
+    setWheelArrowColor(data.wheelArrowColor || '#E30613');
+    setLogoGlowColor(data.logoGlowColor || '#00E5FF');
+    setSegmentStrokeColor(data.segmentStrokeColor || '#FFFFFF');
+    setSegmentStrokeWidth(data.segmentStrokeWidth || 3);
+    setEnableSeparationLine(data.enableSeparationLine !== false);
+    setHideLogo(!!data.hideLogo);
+  };
+
+  const loadData = async () => {
     try {
       setLoading(true);
-      const data = await api.getTheme();
-      setTheme(data);
-      setBackgroundImage(data.backgroundImage || '/assets/stage_anchor.jpeg');
-      setLogoUrl(data.logoUrl || '/assets/AnchorLogo.png');
-      setCenterLogoUrl(data.centerLogoUrl || '/assets/AnchorLogo.png');
-      setPrimaryColor(data.primaryColor || '#003882');
-      setPrimaryDarkColor(data.primaryDarkColor || '#00173D');
-      setAccentColor(data.accentColor || '#E30613');
-      setWheelBorderColor(data.wheelBorderColor || '#FFB800');
-      setWheelArrowColor(data.wheelArrowColor || '#E30613');
-      setLogoGlowColor(data.logoGlowColor || '#00E5FF');
-      setSegmentStrokeColor(data.segmentStrokeColor || '#FFFFFF');
-      setSegmentStrokeWidth(data.segmentStrokeWidth || 3);
-      setEnableSeparationLine(data.enableSeparationLine !== false);
-      setHideLogo(!!data.hideLogo);
+      const [globalThemeData, allCampaigns] = await Promise.all([
+        api.getTheme(),
+        api.getCampaigns()
+      ]);
+
+      setDefaultTheme(globalThemeData);
+      setCampaigns(allCampaigns);
+
+      const targetCampId = (initialCampaignId && allCampaigns.some(c => c.id === initialCampaignId))
+        ? initialCampaignId 
+        : 'global';
+      
+      setSelectedCampaignId(targetCampId);
+
+      if (targetCampId === 'global') {
+        applyThemeToForm(globalThemeData);
+        setIsCustomForSelected(false);
+      } else {
+        const camp = allCampaigns.find(c => c.id === targetCampId);
+        if (camp && camp.theme) {
+          applyThemeToForm({ ...globalThemeData, ...camp.theme });
+          setIsCustomForSelected(true);
+        } else {
+          // AUTOMATICALLY APPLY DEFAULT!
+          applyThemeToForm(globalThemeData);
+          setIsCustomForSelected(false);
+        }
+      }
     } catch (err) {
-      console.error('Failed to load theme:', err);
+      console.error('Failed to load theme data:', err);
     } finally {
       setLoading(false);
     }
   };
 
   useEffect(() => {
-    loadTheme();
+    loadData();
   }, []);
+
+  const handleCampaignSelect = (campId) => {
+    setSelectedCampaignId(campId);
+    if (campId === 'global') {
+      applyThemeToForm(defaultTheme);
+      setIsCustomForSelected(false);
+    } else {
+      const camp = campaigns.find(c => c.id === campId);
+      if (camp && camp.theme) {
+        applyThemeToForm({ ...defaultTheme, ...camp.theme });
+        setIsCustomForSelected(true);
+      } else {
+        // AUTOMATICALLY APPLY DEFAULT!
+        applyThemeToForm(defaultTheme);
+        setIsCustomForSelected(false);
+      }
+    }
+  };
+
+  const handleApplyMasterDefault = () => {
+    if (!defaultTheme) return;
+    applyThemeToForm(defaultTheme);
+    setIsCustomForSelected(false);
+  };
 
   const handleFileUpload = async (field, file) => {
     if (!file) return;
@@ -67,6 +127,9 @@ export default function ThemeSettings() {
       if (field === 'background') setBackgroundImage(res.url);
       if (field === 'logo') setLogoUrl(res.url);
       if (field === 'centerLogo') setCenterLogoUrl(res.url);
+      if (selectedCampaignId !== 'global') {
+        setIsCustomForSelected(true);
+      }
     } catch (err) {
       alert(`File upload failed: ${err.message}`);
     }
@@ -91,11 +154,41 @@ export default function ThemeSettings() {
         enableSeparationLine,
         hideLogo
       };
-      await api.updateTheme(payload);
+
+      if (selectedCampaignId === 'global') {
+        const updated = await api.updateTheme(payload);
+        setDefaultTheme(updated);
+      } else {
+        await api.updateCampaignTheme(selectedCampaignId, payload);
+        setIsCustomForSelected(true);
+        // Refresh local campaigns list
+        const updatedCamps = await api.getCampaigns();
+        setCampaigns(updatedCamps);
+      }
+
       setSaveSuccess(true);
       setTimeout(() => setSaveSuccess(false), 3000);
     } catch (err) {
-      alert(`Failed to save theme: ${err.message}`);
+      alert(`Failed to save visuals: ${err.message}`);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleRevertCampaignToDefault = async () => {
+    if (selectedCampaignId === 'global') return;
+    if (!confirm('Revert this campaign to strictly use the Global Master Default branding?')) return;
+    try {
+      setSaving(true);
+      await api.updateCampaignTheme(selectedCampaignId, { resetToDefault: true });
+      applyThemeToForm(defaultTheme);
+      setIsCustomForSelected(false);
+      const updatedCamps = await api.getCampaigns();
+      setCampaigns(updatedCamps);
+      setSaveSuccess(true);
+      setTimeout(() => setSaveSuccess(false), 3000);
+    } catch (err) {
+      alert(`Revert failed: ${err.message}`);
     } finally {
       setSaving(false);
     }
@@ -105,18 +198,31 @@ export default function ThemeSettings() {
     return <div style={{ color: '#FFB800', padding: '40px' }}>Loading Visual Settings...</div>;
   }
 
+  // Active campaign & gifts for dynamic live screen preview
+  const currentCamp = campaigns.find(c => c.id === selectedCampaignId);
+  const activeGifts = (currentCamp?.gifts && currentCamp.gifts.length > 0)
+    ? [...currentCamp.gifts].sort((a, b) => (Number(a.slotNumber) || 0) - (Number(b.slotNumber) || 0))
+    : [
+        { color: '#003882' }, { color: '#00173D' }, { color: '#E30613' }, { color: '#FFB800' },
+        { color: '#00509E' }, { color: '#00838F' }, { color: '#002F6C' }, { color: '#E30613' }
+      ];
+
+  const sliceAngle = 360 / activeGifts.length;
+  const conicGradientString = activeGifts.map((g, i) => `${g.color || '#003882'} ${i * sliceAngle}deg ${(i + 1) * sliceAngle}deg`).join(', ');
+
   return (
     <div>
+      {/* Top Header */}
       <div className="admin-page-header">
         <div>
           <h1 className="admin-page-title">Visuals & Branding Customization</h1>
           <p style={{ color: '#94A3B8', fontSize: '0.9rem' }}>
-            Customize Anchor game page display images, brand logos, center hub emblems, and color palette
+            Customize stage backgrounds, brand logos, center hub emblems, and wheel colors per promotion campaign
           </p>
         </div>
 
         <button onClick={handleSave} disabled={saving} className="admin-btn admin-btn-primary">
-          <Save size={16} /> {saving ? 'Saving...' : 'Save Visuals'}
+          <Save size={16} /> {saving ? 'Saving...' : (selectedCampaignId === 'global' ? 'Save Global Default' : 'Save Campaign Visuals')}
         </button>
       </div>
 
@@ -133,9 +239,89 @@ export default function ThemeSettings() {
           gap: '10px'
         }}>
           <CheckCircle2 size={18} />
-          <strong>Visual branding and display images updated successfully!</strong>
+          <strong>
+            {selectedCampaignId === 'global' 
+              ? 'Global master default branding updated successfully!' 
+              : `Branding for "${currentCamp?.name || selectedCampaignId}" updated successfully!`}
+          </strong>
         </div>
       )}
+
+      {/* Campaign Selector Bar with Auto-Defaulting Badge */}
+      <div className="admin-card" style={{ marginBottom: '24px', border: '1px solid rgba(255, 184, 0, 0.4)', background: 'linear-gradient(180deg, rgba(0, 31, 77, 0.7) 0%, rgba(0, 23, 61, 0.9) 100%)' }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '16px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
+            <label style={{ fontSize: '0.88rem', fontWeight: '800', color: '#FFB800', display: 'flex', alignItems: 'center', gap: '6px' }}>
+              <Palette size={18} /> Customize Visuals For:
+            </label>
+            <select
+              value={selectedCampaignId}
+              onChange={(e) => handleCampaignSelect(e.target.value)}
+              className="admin-select"
+              style={{ minWidth: '300px', fontWeight: '700', fontSize: '0.9rem', borderColor: '#FFB800', color: '#FFB800', background: '#001E4D' }}
+            >
+              <option value="global">🌐 Master Default Branding (Fallback for all campaigns)</option>
+              <optgroup label="Campaign Specific Visuals">
+                {campaigns.map(c => (
+                  <option key={c.id} value={c.id}>
+                    {c.name} {c.theme ? '🎨 (Customized)' : '✨ (Automatically Uses Default)'}
+                  </option>
+                ))}
+              </optgroup>
+            </select>
+
+            {selectedCampaignId !== 'global' && (
+              <span style={{
+                fontSize: '0.78rem',
+                padding: '4px 12px',
+                borderRadius: '999px',
+                background: isCustomForSelected ? 'rgba(0, 229, 255, 0.15)' : 'rgba(16, 185, 129, 0.15)',
+                border: `1px solid ${isCustomForSelected ? '#00E5FF' : '#10B981'}`,
+                color: isCustomForSelected ? '#00E5FF' : '#10B981',
+                fontWeight: '700',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '6px'
+              }}>
+                {isCustomForSelected ? '🎨 Custom Visuals Active' : '✨ Automatically Using Default Anchor Branding'}
+              </span>
+            )}
+          </div>
+
+          <div style={{ display: 'flex', gap: '10px' }}>
+            {selectedCampaignId !== 'global' && (
+              <>
+                <button
+                  type="button"
+                  onClick={handleApplyMasterDefault}
+                  className="admin-btn"
+                  style={{
+                    background: 'rgba(255, 255, 255, 0.08)',
+                    color: '#FFB800',
+                    border: '1px solid rgba(255, 184, 0, 0.4)',
+                    fontSize: '0.8rem',
+                    fontWeight: '700'
+                  }}
+                  title="Copy standard Anchor master default stage & logos into this campaign"
+                >
+                  <RotateCcw size={14} /> Reset Form to Default
+                </button>
+                {isCustomForSelected && (
+                  <button
+                    type="button"
+                    onClick={handleRevertCampaignToDefault}
+                    className="admin-btn admin-btn-danger"
+                    style={{ fontSize: '0.8rem', padding: '6px 12px' }}
+                    title="Remove custom theme so this campaign follows global master default automatically"
+                  >
+                    Revert to Auto-Default
+                  </button>
+                )}
+              </>
+            )}
+          </div>
+        </div>
+      </div>
 
       <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 0.8fr', gap: '24px' }}>
         {/* Left Column: Image Uploads & Color Settings */}
@@ -147,7 +333,7 @@ export default function ThemeSettings() {
               1. Game Stage Background Image
             </h3>
             <p style={{ color: '#94A3B8', fontSize: '0.82rem', marginBottom: '14px' }}>
-              This high-resolution background image appears behind the wheel on the game screen.
+              High-resolution stage background rendered behind the lucky wheel during game play.
             </p>
 
             <div style={{ display: 'flex', gap: '16px', alignItems: 'center' }}>
@@ -166,7 +352,10 @@ export default function ThemeSettings() {
                 <input
                   type="text"
                   value={backgroundImage}
-                  onChange={(e) => setBackgroundImage(e.target.value)}
+                  onChange={(e) => {
+                    setBackgroundImage(e.target.value);
+                    if (selectedCampaignId !== 'global') setIsCustomForSelected(true);
+                  }}
                   className="admin-input"
                   placeholder="Image URL or upload"
                 />
@@ -182,7 +371,10 @@ export default function ThemeSettings() {
                   </label>
                   <button
                     type="button"
-                    onClick={() => setBackgroundImage('/assets/stage_anchor.jpeg')}
+                    onClick={() => {
+                      setBackgroundImage('/assets/stage_anchor.jpeg');
+                      if (selectedCampaignId !== 'global') setIsCustomForSelected(true);
+                    }}
                     className="admin-btn"
                     style={{ fontSize: '0.8rem', padding: '6px 12px', background: 'rgba(255,255,255,0.08)', color: '#CBD5E1' }}
                   >
@@ -199,25 +391,25 @@ export default function ThemeSettings() {
               2. Brand Header Logo Image
             </h3>
             <p style={{ color: '#94A3B8', fontSize: '0.82rem', marginBottom: '14px' }}>
-              Displayed at the top of the game screen with glowing aura effect.
+              Displayed at the top of the game screen with glowing stage light aura effect.
             </p>
 
             <div style={{ display: 'flex', gap: '16px', alignItems: 'center' }}>
               <div style={{
-                background: '#00173D',
-                padding: '10px',
-                borderRadius: '8px',
-                border: '1px solid rgba(255,255,255,0.1)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
                 width: '140px',
-                height: '80px'
+                height: '80px',
+                background: 'rgba(0, 23, 61, 0.8)',
+                borderRadius: '8px',
+                border: '2px solid rgba(255,184,0,0.5)',
+                display: 'flex',
+                justifyContent: 'center',
+                alignItems: 'center',
+                padding: '8px'
               }}>
                 <img
                   src={logoUrl}
-                  alt="Logo preview"
-                  style={{ maxHeight: '60px', maxWidth: '120px', objectFit: 'contain' }}
+                  alt="Brand logo"
+                  style={{ maxHeight: '100%', maxWidth: '100%', objectFit: 'contain' }}
                 />
               </div>
 
@@ -225,7 +417,10 @@ export default function ThemeSettings() {
                 <input
                   type="text"
                   value={logoUrl}
-                  onChange={(e) => setLogoUrl(e.target.value)}
+                  onChange={(e) => {
+                    setLogoUrl(e.target.value);
+                    if (selectedCampaignId !== 'global') setIsCustomForSelected(true);
+                  }}
                   className="admin-input"
                   placeholder="Logo URL or upload"
                 />
@@ -241,7 +436,10 @@ export default function ThemeSettings() {
                   </label>
                   <button
                     type="button"
-                    onClick={() => setLogoUrl('/assets/AnchorLogo.png')}
+                    onClick={() => {
+                      setLogoUrl('/assets/AnchorLogo.png');
+                      if (selectedCampaignId !== 'global') setIsCustomForSelected(true);
+                    }}
                     className="admin-btn"
                     style={{ fontSize: '0.8rem', padding: '6px 12px', background: 'rgba(255,255,255,0.08)', color: '#CBD5E1' }}
                   >
@@ -252,31 +450,31 @@ export default function ThemeSettings() {
             </div>
           </div>
 
-          {/* 3. Center Hub Wheel Logo Image */}
+          {/* 3. Wheel Center Hub Emblem Logo */}
           <div className="admin-card">
             <h3 style={{ fontFamily: 'var(--font-heading)', fontSize: '1.2rem', color: '#FFFFFF', marginBottom: '8px' }}>
               3. Wheel Center Hub Emblem Logo
             </h3>
             <p style={{ color: '#94A3B8', fontSize: '0.82rem', marginBottom: '14px' }}>
-              Displayed in the center circle hub of the spinning lucky wheel.
+              Emblem affixed to the center brass circle hub of the spinning wheel.
             </p>
 
             <div style={{ display: 'flex', gap: '16px', alignItems: 'center' }}>
               <div style={{
-                background: '#00173D',
-                padding: '10px',
+                width: '70px',
+                height: '70px',
                 borderRadius: '50%',
-                border: '2px solid #FFB800',
+                background: '#00173D',
+                border: '3px solid #FFB800',
                 display: 'flex',
-                alignItems: 'center',
                 justifyContent: 'center',
-                width: '80px',
-                height: '80px'
+                alignItems: 'center',
+                padding: '10px'
               }}>
                 <img
                   src={centerLogoUrl}
-                  alt="Center logo preview"
-                  style={{ maxHeight: '50px', maxWidth: '50px', objectFit: 'contain' }}
+                  alt="Center emblem"
+                  style={{ maxHeight: '100%', maxWidth: '100%', objectFit: 'contain' }}
                 />
               </div>
 
@@ -284,45 +482,70 @@ export default function ThemeSettings() {
                 <input
                   type="text"
                   value={centerLogoUrl}
-                  onChange={(e) => setCenterLogoUrl(e.target.value)}
+                  onChange={(e) => {
+                    setCenterLogoUrl(e.target.value);
+                    if (selectedCampaignId !== 'global') setIsCustomForSelected(true);
+                  }}
                   className="admin-input"
-                  placeholder="Center Emblem URL or upload"
+                  placeholder="Emblem URL or upload"
                 />
-                <label className="admin-btn admin-btn-gold" style={{ fontSize: '0.8rem', padding: '6px 12px', cursor: 'pointer', width: 'fit-content' }}>
-                  <Upload size={14} /> Upload Center Emblem
-                  <input
-                    type="file"
-                    accept="image/*"
-                    style={{ display: 'none' }}
-                    onChange={(e) => handleFileUpload('centerLogo', e.target.files[0])}
-                  />
-                </label>
+                <div style={{ display: 'flex', gap: '10px' }}>
+                  <label className="admin-btn admin-btn-gold" style={{ fontSize: '0.8rem', padding: '6px 12px', cursor: 'pointer' }}>
+                    <Upload size={14} /> Upload Center Emblem
+                    <input
+                      type="file"
+                      accept="image/*"
+                      style={{ display: 'none' }}
+                      onChange={(e) => handleFileUpload('centerLogo', e.target.files[0])}
+                    />
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setCenterLogoUrl('/assets/AnchorLogo.png');
+                      if (selectedCampaignId !== 'global') setIsCustomForSelected(true);
+                    }}
+                    className="admin-btn"
+                    style={{ fontSize: '0.8rem', padding: '6px 12px', background: 'rgba(255,255,255,0.08)', color: '#CBD5E1' }}
+                  >
+                    Reset to Default Emblem
+                  </button>
+                </div>
               </div>
             </div>
           </div>
 
-          {/* 4. Brand Color Palette */}
+          {/* 4. Color Palette & Wheel Trim */}
           <div className="admin-card">
-            <h3 style={{ fontFamily: 'var(--font-heading)', fontSize: '1.2rem', color: '#FFFFFF', marginBottom: '16px' }}>
-              4. Brand Colors & Wheel Styling
+            <h3 style={{ fontFamily: 'var(--font-heading)', fontSize: '1.2rem', color: '#FFFFFF', marginBottom: '8px' }}>
+              4. Wheel Border, Pointers & Trim
             </h3>
+            <p style={{ color: '#94A3B8', fontSize: '0.82rem', marginBottom: '16px' }}>
+              Configure bezel accents, pointer arrow color, and aura glows.
+            </p>
 
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '16px' }}>
               <div>
                 <label style={{ display: 'block', fontSize: '0.78rem', color: '#94A3B8', marginBottom: '4px' }}>
-                  Wheel Outer Border Ring
+                  Wheel Brass Rim Border
                 </label>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                   <input
                     type="color"
                     value={wheelBorderColor}
-                    onChange={(e) => setWheelBorderColor(e.target.value)}
+                    onChange={(e) => {
+                      setWheelBorderColor(e.target.value);
+                      if (selectedCampaignId !== 'global') setIsCustomForSelected(true);
+                    }}
                     style={{ width: '40px', height: '36px', border: 'none', borderRadius: '6px', cursor: 'pointer' }}
                   />
                   <input
                     type="text"
                     value={wheelBorderColor}
-                    onChange={(e) => setWheelBorderColor(e.target.value)}
+                    onChange={(e) => {
+                      setWheelBorderColor(e.target.value);
+                      if (selectedCampaignId !== 'global') setIsCustomForSelected(true);
+                    }}
                     className="admin-input"
                     style={{ fontSize: '0.85rem', padding: '6px 10px' }}
                   />
@@ -331,19 +554,25 @@ export default function ThemeSettings() {
 
               <div>
                 <label style={{ display: 'block', fontSize: '0.78rem', color: '#94A3B8', marginBottom: '4px' }}>
-                  Top Indicator Arrow
+                  Top Pointer Arrow Color
                 </label>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                   <input
                     type="color"
                     value={wheelArrowColor}
-                    onChange={(e) => setWheelArrowColor(e.target.value)}
+                    onChange={(e) => {
+                      setWheelArrowColor(e.target.value);
+                      if (selectedCampaignId !== 'global') setIsCustomForSelected(true);
+                    }}
                     style={{ width: '40px', height: '36px', border: 'none', borderRadius: '6px', cursor: 'pointer' }}
                   />
                   <input
                     type="text"
                     value={wheelArrowColor}
-                    onChange={(e) => setWheelArrowColor(e.target.value)}
+                    onChange={(e) => {
+                      setWheelArrowColor(e.target.value);
+                      if (selectedCampaignId !== 'global') setIsCustomForSelected(true);
+                    }}
                     className="admin-input"
                     style={{ fontSize: '0.85rem', padding: '6px 10px' }}
                   />
@@ -352,19 +581,25 @@ export default function ThemeSettings() {
 
               <div>
                 <label style={{ display: 'block', fontSize: '0.78rem', color: '#94A3B8', marginBottom: '4px' }}>
-                  Primary Anchor Blue
+                  Stage Logo Aura Glow
                 </label>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                   <input
                     type="color"
-                    value={primaryColor}
-                    onChange={(e) => setPrimaryColor(e.target.value)}
+                    value={logoGlowColor}
+                    onChange={(e) => {
+                      setLogoGlowColor(e.target.value);
+                      if (selectedCampaignId !== 'global') setIsCustomForSelected(true);
+                    }}
                     style={{ width: '40px', height: '36px', border: 'none', borderRadius: '6px', cursor: 'pointer' }}
                   />
                   <input
                     type="text"
-                    value={primaryColor}
-                    onChange={(e) => setPrimaryColor(e.target.value)}
+                    value={logoGlowColor}
+                    onChange={(e) => {
+                      setLogoGlowColor(e.target.value);
+                      if (selectedCampaignId !== 'global') setIsCustomForSelected(true);
+                    }}
                     className="admin-input"
                     style={{ fontSize: '0.85rem', padding: '6px 10px' }}
                   />
@@ -373,19 +608,25 @@ export default function ThemeSettings() {
 
               <div>
                 <label style={{ display: 'block', fontSize: '0.78rem', color: '#94A3B8', marginBottom: '4px' }}>
-                  Anchor Red Accent
+                  Primary Blue Hue
                 </label>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                   <input
                     type="color"
-                    value={accentColor}
-                    onChange={(e) => setAccentColor(e.target.value)}
+                    value={primaryColor}
+                    onChange={(e) => {
+                      setPrimaryColor(e.target.value);
+                      if (selectedCampaignId !== 'global') setIsCustomForSelected(true);
+                    }}
                     style={{ width: '40px', height: '36px', border: 'none', borderRadius: '6px', cursor: 'pointer' }}
                   />
                   <input
                     type="text"
-                    value={accentColor}
-                    onChange={(e) => setAccentColor(e.target.value)}
+                    value={primaryColor}
+                    onChange={(e) => {
+                      setPrimaryColor(e.target.value);
+                      if (selectedCampaignId !== 'global') setIsCustomForSelected(true);
+                    }}
                     className="admin-input"
                     style={{ fontSize: '0.85rem', padding: '6px 10px' }}
                   />
@@ -398,17 +639,22 @@ export default function ThemeSettings() {
         {/* Right Column: Live Mockup Preview */}
         <div>
           <div className="admin-card" style={{ position: 'sticky', top: '20px' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '14px' }}>
-              <Eye size={18} color="#FFB800" />
-              <h3 style={{ fontFamily: 'var(--font-heading)', fontSize: '1.2rem', color: '#FFFFFF' }}>
-                Live Screen Preview
-              </h3>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <Eye size={18} color="#FFB800" />
+                <h3 style={{ fontFamily: 'var(--font-heading)', fontSize: '1.15rem', color: '#FFFFFF' }}>
+                  Live Screen Preview
+                </h3>
+              </div>
+              <span style={{ fontSize: '0.75rem', color: '#FFB800', background: 'rgba(255, 184, 0, 0.15)', padding: '2px 8px', borderRadius: '4px', fontWeight: '700' }}>
+                {selectedCampaignId === 'global' ? 'Global Default' : (currentCamp?.name || 'Selected Campaign')}
+              </span>
             </div>
 
             <div
               style={{
                 width: '100%',
-                height: '360px',
+                height: '380px',
                 borderRadius: '16px',
                 backgroundImage: `url(${backgroundImage})`,
                 backgroundSize: 'cover',
@@ -432,23 +678,24 @@ export default function ThemeSettings() {
                 <img src={logoUrl} alt="Logo" style={{ height: '38px', objectFit: 'contain' }} />
               </div>
 
-              {/* Mini Wheel Preview */}
+              {/* Mini Wheel Preview with Actual Slices */}
               <div style={{
                 position: 'relative',
                 zIndex: 2,
-                width: '160px',
-                height: '160px',
+                width: '170px',
+                height: '170px',
                 borderRadius: '50%',
                 border: `6px solid ${wheelBorderColor}`,
-                background: 'conic-gradient(#003882 0deg 45deg, #00173D 45deg 90deg, #E30613 90deg 135deg, #FFB800 135deg 180deg, #00509E 180deg 225deg, #00838F 225deg 270deg, #002F6C 270deg 315deg, #E30613 315deg 360deg)',
+                background: conicGradientString,
                 display: 'flex',
                 justifyContent: 'center',
                 alignItems: 'center',
-                boxShadow: '0 8px 20px rgba(0,0,0,0.6)'
+                boxShadow: '0 8px 24px rgba(0,0,0,0.6)'
               }}>
+                {/* Pointer Arrow */}
                 <div style={{
                   position: 'absolute',
-                  top: '-12px',
+                  top: '-14px',
                   width: '0',
                   height: '0',
                   borderLeft: '10px solid transparent',
@@ -457,9 +704,10 @@ export default function ThemeSettings() {
                   filter: 'drop-shadow(0 2px 4px rgba(0,0,0,0.5))'
                 }} />
 
+                {/* Center Hub */}
                 <div style={{
-                  width: '45px',
-                  height: '45px',
+                  width: '46px',
+                  height: '46px',
                   borderRadius: '50%',
                   background: '#00173D',
                   border: `2px solid ${wheelBorderColor}`,
@@ -467,12 +715,12 @@ export default function ThemeSettings() {
                   justifyContent: 'center',
                   alignItems: 'center'
                 }}>
-                  <img src={centerLogoUrl} alt="Emblem" style={{ height: '22px', maxWidth: '22px', objectFit: 'contain' }} />
+                  <img src={centerLogoUrl} alt="Emblem" style={{ height: '24px', maxWidth: '24px', objectFit: 'contain' }} />
                 </div>
               </div>
 
-              <div style={{ position: 'relative', zIndex: 2, textAlign: 'center', fontSize: '0.72rem', color: '#CBD5E1' }}>
-                Preview Mode • Actual canvas will render with full physics and high resolution
+              <div style={{ position: 'relative', zIndex: 2, textAlign: 'center', fontSize: '0.72rem', color: '#CBD5E1', background: 'rgba(0, 23, 61, 0.7)', padding: '4px 10px', borderRadius: '6px' }}>
+                {activeGifts.length} Slots • {selectedCampaignId === 'global' ? 'Default Anchor Slices' : `${currentCamp?.name} Slices`}
               </div>
             </div>
           </div>
