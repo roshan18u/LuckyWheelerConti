@@ -156,8 +156,6 @@ tablets, or laptops at different booths across the retail outlet simultaneously.
 | Kandy Center Booth | operator_kandy     | password123 | Assigned live game station    |
 | Galle Mall Booth   | operator_galle     | password123 | Assigned live game station    |
 
-*(One-click demo login buttons are also available on the login screen).*
-
 ================================================================================
 10. CLOUD DEPLOYMENT GUIDE (RENDER.COM & SHARED HOSTING)
 ================================================================================

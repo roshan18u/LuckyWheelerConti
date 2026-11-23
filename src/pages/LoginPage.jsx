@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { api } from '../services/api';
-import { Lock, User, Sparkles, ArrowRight } from 'lucide-react';
+import { Lock, User, ArrowRight } from 'lucide-react';
 
 export default function LoginPage({ onLoginSuccess }) {
   const [username, setUsername] = useState('');
@@ -22,24 +22,6 @@ export default function LoginPage({ onLoginSuccess }) {
     } finally {
       setLoading(false);
     }
-  };
-
-  const handleQuickLogin = (u, p) => {
-    setUsername(u);
-    setPassword(p);
-    setTimeout(async () => {
-      setLoading(true);
-      try {
-        const res = await api.login(u, p);
-        localStorage.setItem('token', res.token);
-        localStorage.setItem('user', JSON.stringify(res.user));
-        onLoginSuccess(res.user);
-      } catch (err) {
-        setError(err.message || 'Login failed');
-      } finally {
-        setLoading(false);
-      }
-    }, 50);
   };
 
   return (
@@ -137,38 +119,6 @@ export default function LoginPage({ onLoginSuccess }) {
             <ArrowRight size={18} />
           </button>
         </form>
-
-        {/* Quick Demo Logins */}
-        <div style={{ marginTop: '26px', borderTop: '1px solid rgba(255,255,255,0.1)', paddingTop: '18px' }}>
-          <p style={{ fontSize: '0.75rem', color: '#94A3B8', marginBottom: '10px', textTransform: 'uppercase', letterSpacing: '1px' }}>
-            One-Click Demo Profiles:
-          </p>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-            <button
-              onClick={() => handleQuickLogin('admin', 'password123')}
-              className="admin-btn admin-btn-primary"
-              style={{ justifyContent: 'center', width: '100%', fontSize: '0.85rem' }}
-            >
-              👑 Login as Super Admin
-            </button>
-            <div style={{ display: 'flex', gap: '8px' }}>
-              <button
-                onClick={() => handleQuickLogin('operator_colombo', 'password123')}
-                className="admin-btn"
-                style={{ flex: 1, background: '#002F6C', border: '1px solid #00509E', color: '#FFFFFF', justifyContent: 'center', fontSize: '0.8rem' }}
-              >
-                📍 Port City Operator
-              </button>
-              <button
-                onClick={() => handleQuickLogin('operator_kandy', 'password123')}
-                className="admin-btn"
-                style={{ flex: 1, background: '#002F6C', border: '1px solid #00509E', color: '#FFFFFF', justifyContent: 'center', fontSize: '0.8rem' }}
-              >
-                📍 Outlet Operator
-              </button>
-            </div>
-          </div>
-        </div>
       </div>
     </div>
   );
