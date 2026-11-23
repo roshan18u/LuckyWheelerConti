@@ -29,7 +29,8 @@
       "assignedLocations": [
         "loc-1795358570791",
         "loc-1795423168081",
-        "loc-1795423682953"
+        "loc-1795423682953",
+        "loc-1795427025952"
       ],
       "assignedCampaigns": [
         "camp-anchor-fest-2026"
@@ -44,10 +45,13 @@
       "assignedLocations": [
         "loc-1795358570791",
         "loc-1795423168081",
-        "loc-1795423682953"
+        "loc-1795423682953",
+        "loc-1795427025952"
       ],
       "assignedCampaigns": [
-        "camp-anchor-fest-2026"
+        "camp-anchor-fest-2026",
+        "camp-1795423383282",
+        "camp-1795426874082"
       ]
     },
     {
@@ -59,7 +63,8 @@
       "assignedLocations": [
         "loc-1795358570791",
         "loc-1795423168081",
-        "loc-1795423682953"
+        "loc-1795423682953",
+        "loc-1795427025952"
       ],
       "assignedCampaigns": [
         "camp-anchor-fest-2026"
@@ -74,14 +79,25 @@
       "assignedLocations": [
         "loc-1795358570791",
         "loc-1795423168081",
-        "loc-1795423682953"
+        "loc-1795423682953",
+        "loc-1795427025952"
       ],
       "assignedCampaigns": [
         "camp-anchor-fest-2026"
       ]
     }
   ],
-  "locations": [],
+  "locations": [
+    {
+      "id": "loc-1795427025952",
+      "name": "One Galle Face",
+      "code": "OGF1",
+      "city": "Colombo",
+      "assignedCampaignId": "camp-1795426874082",
+      "spinCount": 13,
+      "winCount": 2
+    }
+  ],
   "campaigns": [
     {
       "id": "camp-1795423383282",
@@ -93,10 +109,11 @@
       "assignedLocations": [
         "loc-1795423682953",
         "loc-1795423168081",
-        "loc-1795358570791"
+        "loc-1795358570791",
+        "loc-1795427025952"
       ],
-      "totalSpins": 25,
-      "totalPrizesWon": 12,
+      "totalSpins": 31,
+      "totalPrizesWon": 14,
       "gifts": [
         {
           "id": "gift-1795423383295-1",
@@ -117,7 +134,7 @@
           "color": "#00173D",
           "imageUrl": "/uploads/1795424500438-367234957.jpg",
           "totalInventory": 20,
-          "remainingInventory": 17,
+          "remainingInventory": 16,
           "isPrize": true,
           "slices": 1,
           "isEnabled": true
@@ -177,7 +194,7 @@
           "color": "#FF6B00",
           "imageUrl": "/uploads/1795424520766-74295827.jpg",
           "totalInventory": 20,
-          "remainingInventory": 18,
+          "remainingInventory": 17,
           "isPrize": true,
           "slices": 1,
           "isEnabled": true
@@ -219,11 +236,428 @@
           "isEnabled": true
         }
       ],
-      "lastPrizeWonTime": "2026-11-23T09:37:04.145Z",
-      "nextPrizeEligibleTime": "2026-11-23T09:37:22.734Z"
+      "lastPrizeWonTime": "2026-11-23T09:40:26.221Z",
+      "nextPrizeEligibleTime": "2026-11-23T09:40:58.962Z"
+    },
+    {
+      "id": "camp-1795426874082",
+      "name": "New Anchor Promotion Campaign 2026",
+      "description": "Anchor customer spin & win promotion activation",
+      "status": "active",
+      "durationMinutes": 120,
+      "startTime": "2026-11-23T09:41:14.078Z",
+      "assignedLocations": [
+        "loc-1795427025952"
+      ],
+      "totalSpins": 13,
+      "totalPrizesWon": 2,
+      "gifts": [
+        {
+          "id": "gift-1795426874078-1",
+          "slotNumber": 1,
+          "name": "Anchor umbrella",
+          "color": "#003882",
+          "imageUrl": "/uploads/1795426906808-917790741.png",
+          "totalInventory": 25,
+          "remainingInventory": 24,
+          "isPrize": true,
+          "slices": 1,
+          "isEnabled": true
+        },
+        {
+          "id": "gift-1795426874078-2",
+          "slotNumber": 2,
+          "name": "Better Luck Next Time",
+          "color": "#00173D",
+          "imageUrl": "",
+          "totalInventory": 9999,
+          "remainingInventory": 9999,
+          "isPrize": false,
+          "slices": 1,
+          "isEnabled": true
+        },
+        {
+          "id": "gift-1795426911994-620",
+          "slotNumber": 3,
+          "name": "Anchor t shirt ",
+          "color": "#FFB800",
+          "imageUrl": "/uploads/1795426928939-476580981.png",
+          "totalInventory": 20,
+          "remainingInventory": 20,
+          "isPrize": true,
+          "slices": 1,
+          "isEnabled": true
+        },
+        {
+          "id": "gift-1795426932591-516",
+          "slotNumber": 4,
+          "name": "Try Again",
+          "color": "#00509E",
+          "imageUrl": "",
+          "totalInventory": 20,
+          "remainingInventory": 20,
+          "isPrize": false,
+          "slices": 1,
+          "isEnabled": true
+        },
+        {
+          "id": "gift-1795426940871-921",
+          "slotNumber": 5,
+          "name": "Anchor cap",
+          "color": "#00838F",
+          "imageUrl": "/uploads/1795426957982-464011776.png",
+          "totalInventory": 20,
+          "remainingInventory": 20,
+          "isPrize": true,
+          "slices": 1,
+          "isEnabled": true
+        },
+        {
+          "id": "gift-1795426961430-539",
+          "slotNumber": 6,
+          "name": "Better Luck Next Time",
+          "color": "#00173D",
+          "imageUrl": "",
+          "totalInventory": 20,
+          "remainingInventory": 20,
+          "isPrize": false,
+          "slices": 1,
+          "isEnabled": true
+        },
+        {
+          "id": "gift-1795426962434-581",
+          "slotNumber": 7,
+          "name": "Anchor mug",
+          "color": "#FF6B00",
+          "imageUrl": "/uploads/1795426989934-557160557.png",
+          "totalInventory": 20,
+          "remainingInventory": 19,
+          "isPrize": true,
+          "slices": 1,
+          "isEnabled": true
+        },
+        {
+          "id": "gift-1795426962896-103",
+          "slotNumber": 8,
+          "name": "Try Again",
+          "color": "#002F6C",
+          "imageUrl": "",
+          "totalInventory": 20,
+          "remainingInventory": 20,
+          "isPrize": false,
+          "slices": 1,
+          "isEnabled": true
+        }
+      ],
+      "lastPrizeWonTime": "2026-11-23T09:46:13.189Z",
+      "nextPrizeEligibleTime": "2026-11-23T09:47:35.060Z"
     }
   ],
   "spinLogs": [
+    {
+      "id": "spin-1795427173189-195",
+      "campaignId": "camp-1795426874082",
+      "campaignName": "New Anchor Promotion Campaign 2026",
+      "locationId": "loc-1795427025952",
+      "locationName": "One Galle Face",
+      "operatorId": "usr-op-colombo",
+      "operatorName": "Saman Kumara (Port City Hub)",
+      "giftId": "gift-1795426962434-581",
+      "giftName": "Anchor mug",
+      "giftImage": "/uploads/1795426989934-557160557.png",
+      "isPrize": true,
+      "slotNumber": 7,
+      "timestamp": "2026-11-23T09:46:13.189Z",
+      "remainingAfter": 19
+    },
+    {
+      "id": "spin-1795427155917-276",
+      "campaignId": "camp-1795426874082",
+      "campaignName": "New Anchor Promotion Campaign 2026",
+      "locationId": "loc-1795427025952",
+      "locationName": "One Galle Face",
+      "operatorId": "usr-op-colombo",
+      "operatorName": "Saman Kumara (Port City Hub)",
+      "giftId": "gift-1795426961430-539",
+      "giftName": "Better Luck Next Time",
+      "giftImage": "",
+      "isPrize": false,
+      "slotNumber": 6,
+      "timestamp": "2026-11-23T09:45:55.917Z",
+      "remainingAfter": 20
+    },
+    {
+      "id": "spin-1795427148304-736",
+      "campaignId": "camp-1795426874082",
+      "campaignName": "New Anchor Promotion Campaign 2026",
+      "locationId": "loc-1795427025952",
+      "locationName": "One Galle Face",
+      "operatorId": "usr-op-colombo",
+      "operatorName": "Saman Kumara (Port City Hub)",
+      "giftId": "gift-1795426962896-103",
+      "giftName": "Try Again",
+      "giftImage": "",
+      "isPrize": false,
+      "slotNumber": 8,
+      "timestamp": "2026-11-23T09:45:48.304Z",
+      "remainingAfter": 20
+    },
+    {
+      "id": "spin-1795427140785-447",
+      "campaignId": "camp-1795426874082",
+      "campaignName": "New Anchor Promotion Campaign 2026",
+      "locationId": "loc-1795427025952",
+      "locationName": "One Galle Face",
+      "operatorId": "usr-op-colombo",
+      "operatorName": "Saman Kumara (Port City Hub)",
+      "giftId": "gift-1795426932591-516",
+      "giftName": "Try Again",
+      "giftImage": "",
+      "isPrize": false,
+      "slotNumber": 4,
+      "timestamp": "2026-11-23T09:45:40.785Z",
+      "remainingAfter": 20
+    },
+    {
+      "id": "spin-1795427132765-150",
+      "campaignId": "camp-1795426874082",
+      "campaignName": "New Anchor Promotion Campaign 2026",
+      "locationId": "loc-1795427025952",
+      "locationName": "One Galle Face",
+      "operatorId": "usr-op-colombo",
+      "operatorName": "Saman Kumara (Port City Hub)",
+      "giftId": "gift-1795426961430-539",
+      "giftName": "Better Luck Next Time",
+      "giftImage": "",
+      "isPrize": false,
+      "slotNumber": 6,
+      "timestamp": "2026-11-23T09:45:32.765Z",
+      "remainingAfter": 20
+    },
+    {
+      "id": "spin-1795427124682-666",
+      "campaignId": "camp-1795426874082",
+      "campaignName": "New Anchor Promotion Campaign 2026",
+      "locationId": "loc-1795427025952",
+      "locationName": "One Galle Face",
+      "operatorId": "usr-op-colombo",
+      "operatorName": "Saman Kumara (Port City Hub)",
+      "giftId": "gift-1795426962896-103",
+      "giftName": "Try Again",
+      "giftImage": "",
+      "isPrize": false,
+      "slotNumber": 8,
+      "timestamp": "2026-11-23T09:45:24.682Z",
+      "remainingAfter": 20
+    },
+    {
+      "id": "spin-1795427116391-5",
+      "campaignId": "camp-1795426874082",
+      "campaignName": "New Anchor Promotion Campaign 2026",
+      "locationId": "loc-1795427025952",
+      "locationName": "One Galle Face",
+      "operatorId": "usr-op-colombo",
+      "operatorName": "Saman Kumara (Port City Hub)",
+      "giftId": "gift-1795426874078-2",
+      "giftName": "Better Luck Next Time",
+      "giftImage": "",
+      "isPrize": false,
+      "slotNumber": 2,
+      "timestamp": "2026-11-23T09:45:16.391Z",
+      "remainingAfter": 9999
+    },
+    {
+      "id": "spin-1795427108598-358",
+      "campaignId": "camp-1795426874082",
+      "campaignName": "New Anchor Promotion Campaign 2026",
+      "locationId": "loc-1795427025952",
+      "locationName": "One Galle Face",
+      "operatorId": "usr-op-colombo",
+      "operatorName": "Saman Kumara (Port City Hub)",
+      "giftId": "gift-1795426961430-539",
+      "giftName": "Better Luck Next Time",
+      "giftImage": "",
+      "isPrize": false,
+      "slotNumber": 6,
+      "timestamp": "2026-11-23T09:45:08.598Z",
+      "remainingAfter": 20
+    },
+    {
+      "id": "spin-1795427100190-709",
+      "campaignId": "camp-1795426874082",
+      "campaignName": "New Anchor Promotion Campaign 2026",
+      "locationId": "loc-1795427025952",
+      "locationName": "One Galle Face",
+      "operatorId": "usr-op-colombo",
+      "operatorName": "Saman Kumara (Port City Hub)",
+      "giftId": "gift-1795426961430-539",
+      "giftName": "Better Luck Next Time",
+      "giftImage": "",
+      "isPrize": false,
+      "slotNumber": 6,
+      "timestamp": "2026-11-23T09:45:00.190Z",
+      "remainingAfter": 20
+    },
+    {
+      "id": "spin-1795427090023-612",
+      "campaignId": "camp-1795426874082",
+      "campaignName": "New Anchor Promotion Campaign 2026",
+      "locationId": "loc-1795427025952",
+      "locationName": "One Galle Face",
+      "operatorId": "usr-op-colombo",
+      "operatorName": "Saman Kumara (Port City Hub)",
+      "giftId": "gift-1795426874078-2",
+      "giftName": "Better Luck Next Time",
+      "giftImage": "",
+      "isPrize": false,
+      "slotNumber": 2,
+      "timestamp": "2026-11-23T09:44:50.023Z",
+      "remainingAfter": 9999
+    },
+    {
+      "id": "spin-1795427078500-826",
+      "campaignId": "camp-1795426874082",
+      "campaignName": "New Anchor Promotion Campaign 2026",
+      "locationId": "loc-1795427025952",
+      "locationName": "One Galle Face",
+      "operatorId": "usr-op-colombo",
+      "operatorName": "Saman Kumara (Port City Hub)",
+      "giftId": "gift-1795426962896-103",
+      "giftName": "Try Again",
+      "giftImage": "",
+      "isPrize": false,
+      "slotNumber": 8,
+      "timestamp": "2026-11-23T09:44:38.500Z",
+      "remainingAfter": 20
+    },
+    {
+      "id": "spin-1795427066188-6",
+      "campaignId": "camp-1795426874082",
+      "campaignName": "New Anchor Promotion Campaign 2026",
+      "locationId": "loc-1795427025952",
+      "locationName": "One Galle Face",
+      "operatorId": "usr-op-colombo",
+      "operatorName": "Saman Kumara (Port City Hub)",
+      "giftId": "gift-1795426932591-516",
+      "giftName": "Try Again",
+      "giftImage": "",
+      "isPrize": false,
+      "slotNumber": 4,
+      "timestamp": "2026-11-23T09:44:26.188Z",
+      "remainingAfter": 20
+    },
+    {
+      "id": "spin-1795427058193-68",
+      "campaignId": "camp-1795426874082",
+      "campaignName": "New Anchor Promotion Campaign 2026",
+      "locationId": "loc-1795427025952",
+      "locationName": "One Galle Face",
+      "operatorId": "usr-op-colombo",
+      "operatorName": "Saman Kumara (Port City Hub)",
+      "giftId": "gift-1795426874078-1",
+      "giftName": "Anchor umbrella",
+      "giftImage": "/uploads/1795426906808-917790741.png",
+      "isPrize": true,
+      "slotNumber": 1,
+      "timestamp": "2026-11-23T09:44:18.193Z",
+      "remainingAfter": 24
+    },
+    {
+      "id": "spin-1795426835960-591",
+      "campaignId": "camp-1795423383282",
+      "campaignName": "Double Money",
+      "locationId": "Admin Station",
+      "locationName": "Direct Terminal",
+      "operatorId": "usr-admin",
+      "operatorName": "System Administrator",
+      "giftId": "gift-1795424405715-197",
+      "giftName": "Try Again",
+      "giftImage": "/uploads/1795424566034-388200808.jpg",
+      "isPrize": false,
+      "slotNumber": 10,
+      "timestamp": "2026-11-23T09:40:35.961Z",
+      "remainingAfter": 20
+    },
+    {
+      "id": "spin-1795426826221-111",
+      "campaignId": "camp-1795423383282",
+      "campaignName": "Double Money",
+      "locationId": "Admin Station",
+      "locationName": "Direct Terminal",
+      "operatorId": "usr-admin",
+      "operatorName": "System Administrator",
+      "giftId": "gift-1795423569497-852",
+      "giftName": "x 0.5",
+      "giftImage": "/uploads/1795424520766-74295827.jpg",
+      "isPrize": true,
+      "slotNumber": 7,
+      "timestamp": "2026-11-23T09:40:26.221Z",
+      "remainingAfter": 17
+    },
+    {
+      "id": "spin-1795426817673-365",
+      "campaignId": "camp-1795423383282",
+      "campaignName": "Double Money",
+      "locationId": "Admin Station",
+      "locationName": "Direct Terminal",
+      "operatorId": "usr-admin",
+      "operatorName": "System Administrator",
+      "giftId": "gift-1795424405715-197",
+      "giftName": "Try Again",
+      "giftImage": "/uploads/1795424566034-388200808.jpg",
+      "isPrize": false,
+      "slotNumber": 10,
+      "timestamp": "2026-11-23T09:40:17.673Z",
+      "remainingAfter": 20
+    },
+    {
+      "id": "spin-1795426805680-684",
+      "campaignId": "camp-1795423383282",
+      "campaignName": "Double Money",
+      "locationId": "Admin Station",
+      "locationName": "Direct Terminal",
+      "operatorId": "usr-admin",
+      "operatorName": "System Administrator",
+      "giftId": "gift-1795424405715-197",
+      "giftName": "Try Again",
+      "giftImage": "/uploads/1795424566034-388200808.jpg",
+      "isPrize": false,
+      "slotNumber": 10,
+      "timestamp": "2026-11-23T09:40:05.680Z",
+      "remainingAfter": 20
+    },
+    {
+      "id": "spin-1795426793978-998",
+      "campaignId": "camp-1795423383282",
+      "campaignName": "Double Money",
+      "locationId": "Admin Station",
+      "locationName": "Direct Terminal",
+      "operatorId": "usr-admin",
+      "operatorName": "System Administrator",
+      "giftId": "gift-1795424405715-197",
+      "giftName": "Try Again",
+      "giftImage": "/uploads/1795424566034-388200808.jpg",
+      "isPrize": false,
+      "slotNumber": 10,
+      "timestamp": "2026-11-23T09:39:53.978Z",
+      "remainingAfter": 20
+    },
+    {
+      "id": "spin-1795426779300-439",
+      "campaignId": "camp-1795423383282",
+      "campaignName": "Double Money",
+      "locationId": "Admin Station",
+      "locationName": "Direct Terminal",
+      "operatorId": "usr-admin",
+      "operatorName": "System Administrator",
+      "giftId": "gift-1795423383295-2",
+      "giftName": "x 0.5",
+      "giftImage": "/uploads/1795424500438-367234957.jpg",
+      "isPrize": true,
+      "slotNumber": 2,
+      "timestamp": "2026-11-23T09:39:39.300Z",
+      "remainingAfter": 16
+    },
     {
       "id": "spin-1795426624145-202",
       "campaignId": "camp-1795423383282",
