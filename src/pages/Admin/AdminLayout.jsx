@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   LayoutDashboard,
   Gift,
@@ -9,7 +9,9 @@ import {
   FileText,
   Play,
   LogOut,
-  ChevronRight
+  ChevronRight,
+  Menu,
+  X
 } from 'lucide-react';
 
 export default function AdminLayout({
@@ -23,6 +25,8 @@ export default function AdminLayout({
   onSelectCampaignId,
   children
 }) {
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
   const navItems = [
     { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
     { id: 'campaigns', label: 'Promotion Campaigns', icon: Gift },
@@ -33,10 +37,51 @@ export default function AdminLayout({
     { id: 'logs', label: 'Spin Logs & Audit', icon: FileText }
   ];
 
+  const handleNavClick = (tabId) => {
+    onSelectTab(tabId);
+    setMobileMenuOpen(false);
+  };
+
   return (
     <div className="admin-shell">
+      {/* Mobile Topbar */}
+      <header className="admin-mobile-topbar">
+        <button
+          onClick={() => setMobileMenuOpen(true)}
+          className="mobile-menu-btn"
+          title="Open Menu"
+        >
+          <Menu size={24} />
+        </button>
+
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <img
+            src="/assets/AnchorLogo.png"
+            alt="Anchor"
+            style={{ height: '30px', objectFit: 'contain' }}
+          />
+          <span style={{ fontWeight: '800', color: '#FFB800', fontSize: '0.95rem', fontFamily: 'var(--font-heading)' }}>
+            LUCKY WHEELER
+          </span>
+        </div>
+
+        <button
+          onClick={() => onLaunchGame && onLaunchGame(selectedCampaignId)}
+          className="mobile-quick-launch-btn"
+          title="Launch Wheel Station"
+        >
+          <Play size={16} fill="#00173D" />
+        </button>
+      </header>
+
+      {/* Backdrop Overlay for Mobile */}
+      <div
+        className={`admin-sidebar-backdrop ${mobileMenuOpen ? 'open' : ''}`}
+        onClick={() => setMobileMenuOpen(false)}
+      />
+
       {/* Sidebar */}
-      <aside className="admin-sidebar">
+      <aside className={`admin-sidebar ${mobileMenuOpen ? 'open' : ''}`}>
         <div className="admin-brand-header">
           <img
             src="/assets/AnchorLogo.png"
@@ -44,12 +89,20 @@ export default function AdminLayout({
             className="admin-logo"
             style={{ filter: 'drop-shadow(0 0 10px rgba(0, 229, 255, 0.6))' }}
           />
-          <div>
+          <div style={{ flex: 1 }}>
             <div style={{ fontWeight: '800', color: '#FFB800', fontSize: '1.05rem', fontFamily: 'var(--font-heading)' }}>
               LUCKY WHEELER
             </div>
             <div style={{ fontSize: '0.75rem', color: '#94A3B8' }}>Anchor Admin Console</div>
           </div>
+
+          <button
+            onClick={() => setMobileMenuOpen(false)}
+            className="sidebar-mobile-close-btn"
+            title="Close Menu"
+          >
+            <X size={20} />
+          </button>
         </div>
 
         {/* Campaign Selection for Wheel Station */}
@@ -77,7 +130,10 @@ export default function AdminLayout({
 
         {/* Quick Launch Station button */}
         <button
-          onClick={() => onLaunchGame && onLaunchGame(selectedCampaignId)}
+          onClick={() => {
+            setMobileMenuOpen(false);
+            if (onLaunchGame) onLaunchGame(selectedCampaignId);
+          }}
           className="claim-btn"
           style={{
             marginBottom: '20px',
@@ -104,7 +160,7 @@ export default function AdminLayout({
             return (
               <div
                 key={item.id}
-                onClick={() => onSelectTab(item.id)}
+                onClick={() => handleNavClick(item.id)}
                 className={`admin-nav-item ${isActive ? 'active' : ''}`}
               >
                 <Icon size={18} />

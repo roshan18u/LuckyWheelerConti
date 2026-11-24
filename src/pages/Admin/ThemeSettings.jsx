@@ -323,7 +323,7 @@ export default function ThemeSettings({ initialCampaignId }) {
         </div>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 0.8fr', gap: '24px' }}>
+      <div className="theme-settings-grid">
         {/* Left Column: Image Uploads & Color Settings */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
           

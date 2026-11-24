@@ -249,13 +249,13 @@ export default function Users() {
       {/* Add / Edit User Modal */}
       {showModal && (
         <div className="modal-backdrop">
-          <div className="winner-modal-card animate-scale-up" style={{ maxWidth: '560px', padding: '28px', maxHeight: '90vh', overflowY: 'auto' }}>
+          <div className="winner-modal-card animate-scale-up" style={{ maxWidth: '560px', width: '95vw', padding: '24px 20px', maxHeight: '90vh', overflowY: 'auto' }}>
             <h3 style={{ fontFamily: 'var(--font-heading)', fontSize: '1.35rem', color: '#FFB800', marginBottom: '16px' }}>
               {editingUserId ? 'Edit Staff Account & Allocations' : 'Add Staff / Operator Account'}
             </h3>
 
             <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '14px', textAlign: 'left' }}>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+              <div className="admin-form-two-col">
                 <div>
                   <label style={{ display: 'block', fontSize: '0.8rem', color: '#CBD5E1', marginBottom: '4px' }}>Full Name *</label>
                   <input
@@ -281,7 +281,7 @@ export default function Users() {
                 </div>
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+              <div className="admin-form-two-col">
                 <div>
                   <label style={{ display: 'block', fontSize: '0.8rem', color: '#CBD5E1', marginBottom: '4px' }}>
                     Password {editingUserId && <span style={{ color: '#94A3B8', fontSize: '0.72rem' }}>(leave blank to keep)</span>}

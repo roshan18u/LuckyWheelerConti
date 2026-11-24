@@ -134,7 +134,7 @@ export default function Dashboard({ onNavigateTab, onSelectCampaign }) {
 
       {/* Time-Based Distribution Pacing Monitor */}
       <div className="admin-card" style={{ border: '2px solid rgba(255, 184, 0, 0.3)' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', flexWrap: 'wrap', gap: '10px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
             <Clock size={22} color="#FFB800" />
             <h3 style={{ fontFamily: 'var(--font-heading)', fontSize: '1.25rem', color: '#FFFFFF' }}>
@@ -223,7 +223,7 @@ export default function Dashboard({ onNavigateTab, onSelectCampaign }) {
       </div>
 
       {/* Two Column Layout: Multi-Location Status & Live Winner Logs */}
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '24px' }}>
+      <div className="dashboard-split-grid">
         {/* Left: Multi-Location Status */}
         <div className="admin-card">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>

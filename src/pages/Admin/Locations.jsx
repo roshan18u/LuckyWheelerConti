@@ -169,7 +169,7 @@ export default function Locations() {
       {/* Add Location Modal */}
       {showAddModal && (
         <div className="modal-backdrop">
-          <div className="winner-modal-card animate-scale-up" style={{ maxWidth: '440px', padding: '30px' }}>
+          <div className="winner-modal-card animate-scale-up" style={{ maxWidth: '440px', width: '95vw', padding: '24px 20px' }}>
             <h3 style={{ fontFamily: 'var(--font-heading)', fontSize: '1.4rem', color: '#FFB800', marginBottom: '16px' }}>
               Add New Location Booth
             </h3>
