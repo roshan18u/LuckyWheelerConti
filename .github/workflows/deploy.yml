@@ -1,0 +1,129 @@
+name: Deploy to Ubuntu Production
+
+on:
+  push:
+    branches: [main, master]
+  release:
+    types: [published]
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install Dependencies
+        run: npm install --no-fund --no-audit
+
+      - name: Build Vite / React Application
+        run: npm run build
+        env:
+          NODE_ENV: production
+
+      - name: Ensure PM2 Config Exists
+        run: |
+          if [ ! -f ecosystem.config.cjs ]; then
+            cat << 'EOF' > ecosystem.config.cjs
+          module.exports = {
+            apps: [
+              {
+                name: 'lucky-wheeler',
+                script: 'server/index.js',
+                instances: 1,
+                autorestart: true,
+                watch: false,
+                max_memory_restart: '1G',
+                env: {
+                  NODE_ENV: 'production',
+                  PORT: 3003,
+                },
+              },
+            ],
+          };
+          EOF
+          fi
+
+      - name: Create Deployment Package
+        run: |
+          tar -czf deploy.tar.gz \
+            --exclude='server/data.json' \
+            --exclude='server/uploads/*' \
+            dist server public package.json package-lock.json ecosystem.config.cjs
+
+      - name: Upload to Server
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.SERVER_HOST }}
+          username: ${{ secrets.SERVER_USER }}
+          key: ${{ secrets.SERVER_SSH_KEY }}
+          port: ${{ secrets.SERVER_PORT || 22 }}
+          source: "deploy.tar.gz"
+          target: "/home/ubuntu/lucky-wheeler"
+
+      - name: Execute on Server
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.SERVER_HOST }}
+          username: ${{ secrets.SERVER_USER }}
+          key: ${{ secrets.SERVER_SSH_KEY }}
+          port: ${{ secrets.SERVER_PORT || 22 }}
+          script: |
+            # Enable NVM and PATH in non-interactive SSH sessions
+            export NVM_DIR="$HOME/.nvm"
+            [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"
+            export PATH=$PATH:$NVM_DIR/versions/node/$(ls $NVM_DIR/versions/node 2>/dev/null | tail -n 1)/bin:/usr/local/bin:/usr/bin:~/.npm-global/bin
+
+            # Navigate to deployment directory
+            TARGET_DIR="/home/ubuntu/lucky-wheeler"
+            mkdir -p "$TARGET_DIR"
+            cd "$TARGET_DIR"
+
+            # Backup live server data.json and uploads to prevent overwriting
+            mkdir -p /tmp/lucky_wheeler_backup
+            if [ -f server/data.json ]; then
+              cp server/data.json /tmp/lucky_wheeler_backup/data.json
+            fi
+            if [ -d server/uploads ]; then
+              mkdir -p /tmp/lucky_wheeler_backup/uploads
+              cp -r server/uploads/* /tmp/lucky_wheeler_backup/uploads/ 2>/dev/null || true
+            fi
+
+            echo "Extracting deployment package..."
+            tar -xzf deploy.tar.gz
+            rm -f deploy.tar.gz
+
+            # Ensure upload directory exists
+            mkdir -p server/uploads
+
+            # Restore live database or initialize from template if first run
+            if [ -f /tmp/lucky_wheeler_backup/data.json ]; then
+              cp /tmp/lucky_wheeler_backup/data.json server/data.json
+              rm -f /tmp/lucky_wheeler_backup/data.json
+            elif [ ! -f server/data.json ] && [ -f server/data.example.json ]; then
+              echo "Initializing fresh server/data.json from template..."
+              cp server/data.example.json server/data.json
+            fi
+
+            # Restore live uploaded media
+            if [ -d /tmp/lucky_wheeler_backup/uploads ]; then
+              cp -r /tmp/lucky_wheeler_backup/uploads/* server/uploads/ 2>/dev/null || true
+              rm -rf /tmp/lucky_wheeler_backup
+            fi
+
+            echo "Installing production dependencies..."
+            npm install --no-fund --no-audit --omit=dev
+
+            echo "Starting / Reloading application in PM2..."
+            pm2 startOrReload ecosystem.config.cjs --update-env || pm2 restart lucky-wheeler --update-env || pm2 start ecosystem.config.cjs
+            pm2 save
+
+            echo "Deployment completed successfully!"
+            echo "Lucky Wheeler is live and running!"
+
