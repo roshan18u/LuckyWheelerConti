@@ -94,8 +94,8 @@
       "code": "OGF1",
       "city": "Colombo",
       "assignedCampaignId": "camp-1795426874082",
-      "spinCount": 13,
-      "winCount": 2
+      "spinCount": 15,
+      "winCount": 3
     }
   ],
   "campaigns": [
@@ -105,15 +105,15 @@
       "description": "Anchor customer spin & win promotion activation",
       "status": "active",
       "durationMinutes": 120,
-      "startTime": "2026-11-23T08:47:27.270Z",
+      "startTime": "2026-11-24T03:08:02.532Z",
       "assignedLocations": [
         "loc-1795423682953",
         "loc-1795423168081",
         "loc-1795358570791",
         "loc-1795427025952"
       ],
-      "totalSpins": 31,
-      "totalPrizesWon": 14,
+      "totalSpins": 2,
+      "totalPrizesWon": 1,
       "gifts": [
         {
           "id": "gift-1795423383295-1",
@@ -134,7 +134,7 @@
           "color": "#00173D",
           "imageUrl": "/uploads/1795424500438-367234957.jpg",
           "totalInventory": 20,
-          "remainingInventory": 16,
+          "remainingInventory": 20,
           "isPrize": true,
           "slices": 1,
           "isEnabled": true
@@ -158,7 +158,7 @@
           "color": "#00509E",
           "imageUrl": "/uploads/1795424509750-512757517.jpg",
           "totalInventory": 20,
-          "remainingInventory": 17,
+          "remainingInventory": 20,
           "isPrize": true,
           "slices": 1,
           "isEnabled": true
@@ -170,7 +170,7 @@
           "color": "#00838F",
           "imageUrl": "/uploads/1795424514172-203661042.jpg",
           "totalInventory": 50,
-          "remainingInventory": 48,
+          "remainingInventory": 50,
           "isPrize": true,
           "slices": 1,
           "isEnabled": true
@@ -182,7 +182,7 @@
           "color": "#00173D",
           "imageUrl": "/uploads/1795424517107-712154627.jpg",
           "totalInventory": 20,
-          "remainingInventory": 19,
+          "remainingInventory": 20,
           "isPrize": true,
           "slices": 1,
           "isEnabled": true
@@ -194,7 +194,7 @@
           "color": "#FF6B00",
           "imageUrl": "/uploads/1795424520766-74295827.jpg",
           "totalInventory": 20,
-          "remainingInventory": 17,
+          "remainingInventory": 20,
           "isPrize": true,
           "slices": 1,
           "isEnabled": true
@@ -206,7 +206,7 @@
           "color": "#002F6C",
           "imageUrl": "/uploads/1795424524350-606519609.jpg",
           "totalInventory": 2,
-          "remainingInventory": 2,
+          "remainingInventory": 1,
           "isPrize": true,
           "slices": 1,
           "isEnabled": true
@@ -218,7 +218,7 @@
           "color": "#003882",
           "imageUrl": "/uploads/1795424529395-620730768.jpg",
           "totalInventory": 20,
-          "remainingInventory": 19,
+          "remainingInventory": 20,
           "isPrize": true,
           "slices": 1,
           "isEnabled": true
@@ -236,8 +236,8 @@
           "isEnabled": true
         }
       ],
-      "lastPrizeWonTime": "2026-11-23T09:40:26.221Z",
-      "nextPrizeEligibleTime": "2026-11-23T09:40:58.962Z"
+      "lastPrizeWonTime": "2026-11-24T03:08:22.375Z",
+      "nextPrizeEligibleTime": "2026-11-24T03:08:51.275Z"
     },
     {
       "id": "camp-1795426874082",
@@ -354,6 +354,38 @@
     }
   ],
   "spinLogs": [
+    {
+      "id": "spin-1795489702375-438",
+      "campaignId": "camp-1795423383282",
+      "campaignName": "Double Money",
+      "locationId": "loc-1795427025952",
+      "locationName": "One Galle Face",
+      "operatorId": "usr-admin",
+      "operatorName": "System Administrator",
+      "giftId": "gift-1795423586996-765",
+      "giftName": "x 3",
+      "giftImage": "/uploads/1795424524350-606519609.jpg",
+      "isPrize": true,
+      "slotNumber": 8,
+      "timestamp": "2026-11-24T03:08:22.375Z",
+      "remainingAfter": 1
+    },
+    {
+      "id": "spin-1795489692491-805",
+      "campaignId": "camp-1795423383282",
+      "campaignName": "Double Money",
+      "locationId": "loc-1795427025952",
+      "locationName": "One Galle Face",
+      "operatorId": "usr-admin",
+      "operatorName": "System Administrator",
+      "giftId": "gift-1795424405715-197",
+      "giftName": "Try Again",
+      "giftImage": "/uploads/1795424566034-388200808.jpg",
+      "isPrize": false,
+      "slotNumber": 10,
+      "timestamp": "2026-11-24T03:08:12.491Z",
+      "remainingAfter": 20
+    },
     {
       "id": "spin-1795427173189-195",
       "campaignId": "camp-1795426874082",
