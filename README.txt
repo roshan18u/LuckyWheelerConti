@@ -1,10 +1,10 @@
 ================================================================================
-  LUCKY WHEELER (ANCHOR PROMOTION) - WINDOWS 11 DEPLOYMENT GUIDE
+  LUCKY WHEELER (ANCHOR PROMOTION) - WINDOWS 11 DEPLOYMENT & OPERATION GUIDE
 ================================================================================
 
 This document provides a complete, step-by-step guide to installing, configuring,
-and running the Lucky Wheeler platform on a Windows 11 computer (desktop, laptop,
-or retail kiosk touchscreen).
+running, and operating the Lucky Wheeler platform on a Windows 11 computer (desktop,
+laptop, or retail kiosk touchscreen).
 
 --------------------------------------------------------------------------------
 TABLE OF CONTENTS
@@ -17,10 +17,11 @@ TABLE OF CONTENTS
 6. Step 5: One-Click Desktop Shortcut (start_lucky_wheeler.bat)
 7. Step 6: Fullscreen Kiosk Mode for Booth Tablets / Touchscreens
 8. Step 7: Multi-Device / LAN Booth Access (Allow through Windows Firewall)
-9. Default Login Credentials
-10. Cloud Deployment Guide (Render.com & Shared Hosting)
+9. Gift Distribution Engine & Random Draw Rules
+10. Default Login Credentials
 11. Multi-Campaign Execution & Location Allocation
-12. Common Troubleshooting on Windows 11
+12. Cloud Deployment Guide (Render.com & Shared Hosting)
+13. Common Troubleshooting on Windows 11
 
 ================================================================================
 1. SYSTEM REQUIREMENTS
@@ -81,7 +82,12 @@ If downloading as a ZIP from GitHub:
 3. Build the production assets:
        npm run build
 
-   (This compiles the optimized production wheel, images, and audio into dist/)
+   (This compiles the optimized production wheel, responsive layouts, images, and audio into dist/)
+
+4. (Optional) Run the distribution test suite:
+       node test_distribution.js
+
+   (Runs 5 automated test suites verifying pacing, quota guards, and random draw mechanics).
 
 ================================================================================
 5. STEP 4: START THE SERVER & OPEN THE GAME
@@ -147,7 +153,36 @@ tablets, or laptops at different booths across the retail outlet simultaneously.
        http://192.168.1.150:5000
 
 ================================================================================
-9. DEFAULT LOGIN CREDENTIALS
+9. GIFT DISTRIBUTION ENGINE & RANDOM DRAW RULES
+================================================================================
+The platform combines strict time-interval pacing with probabilistic random draws:
+
+1. Time Gap Calculation:
+   Base Interval (seconds) = (Total Duration in Mins x 60) / Total Initial Gifts
+   Example: 120 minutes with 85 gifts = 84.7 seconds interval.
+
+2. Cooldown Phase ("⏳ Cooldown"):
+   During cooldown, no customer can win a gift. Any spin automatically lands on
+   a "Try Again" / non-prize segment on the wheel.
+
+3. Random Draw Phase ("🎲 Gift Satisfied (Random Draw Active)"):
+   Once the countdown reaches 0 seconds, the next spin DOES NOT automatically award
+   a prize. Instead, a genuine random draw occurs for each spin:
+   - Exclude 0-Stock Items: Any gift slot with an inventory count of 0 is strictly
+     excluded from the generator.
+   - Available Gift Match: If the randomly generated number lands on a gift slot
+     with available stock (> 0), that gift is assigned, stock is decremented, and
+     the cooldown timer restarts for the next cycle.
+   - Non-Prize Match: If the randomly generated number lands on a "Try Again" slot,
+     no gift is assigned. The cooldown timer remains at 0s so subsequent spins
+     continue rolling for available gifts.
+
+4. 5-Second Modal Auto-Dismiss:
+   Winner and Try Again popup cards automatically close after 5 seconds to keep
+   customer queues moving swiftly without requiring manual staff clicks.
+
+================================================================================
+10. DEFAULT LOGIN CREDENTIALS
 ================================================================================
 | Role               | Username           | Password    | Scope                         |
 |--------------------|--------------------|-------------|-------------------------------|
@@ -155,22 +190,6 @@ tablets, or laptops at different booths across the retail outlet simultaneously.
 | Port City Booth    | operator_colombo   | password123 | Assigned live game station    |
 | Kandy Center Booth | operator_kandy     | password123 | Assigned live game station    |
 | Galle Mall Booth   | operator_galle     | password123 | Assigned live game station    |
-
-================================================================================
-10. CLOUD DEPLOYMENT GUIDE (RENDER.COM & SHARED HOSTING)
-================================================================================
-For Render.com:
-Option A - Full-Stack Web Service (Recommended):
-- Service Type: "Web Service"
-- Environment: Node
-- Build Command: npm install && npm run build
-- Start Command: node server/index.js
-- Port: 5000 (or leave default PORT environment variable)
-
-Option B - Static Site (Frontend Only):
-- Service Type: "Static Site"
-- Build Command: npm install && npm run build
-- Publish Directory: dist  (Note: Vite outputs to "dist", NOT "build")
 
 ================================================================================
 11. MULTI-CAMPAIGN EXECUTION & LOCATION ALLOCATION
@@ -189,10 +208,26 @@ Option B - Static Site (Frontend Only):
    - Check the boxes for "Allocate Location(s)" to choose which store booths that
      operator is authorized to manage.
    - Check the boxes for "Assign Allowed Campaign(s)" to authorize specific campaigns.
-   - Click "Save Changes" / "Create User".
+   - Deleted locations or campaigns are automatically cascade-cleaned across all accounts.
 
 ================================================================================
-12. COMMON TROUBLESHOOTING ON WINDOWS 11
+12. CLOUD DEPLOYMENT GUIDE (RENDER.COM & SHARED HOSTING)
+================================================================================
+For Render.com:
+Option A - Full-Stack Web Service (Recommended):
+- Service Type: "Web Service"
+- Environment: Node
+- Build Command: npm install && npm run build
+- Start Command: node server/index.js
+- Port: 5000 (or leave default PORT environment variable)
+
+Option B - Static Site (Frontend Only):
+- Service Type: "Static Site"
+- Build Command: npm install && npm run build
+- Publish Directory: dist  (Note: Vite outputs to "dist", NOT "build")
+
+================================================================================
+13. COMMON TROUBLESHOOTING ON WINDOWS 11
 ================================================================================
 
 Q1: "npm : File ... cannot be loaded because running scripts is disabled on this system."
@@ -207,14 +242,19 @@ A2: Another app (or an old server process) is running on port 5000.
        Get-Process -Name node -ErrorAction SilentlyContinue | Stop-Process -Force
     Then restart with `npm run server`.
 
-Q3: Sounds / Ratchet Ticks do not play automatically
-A3: Windows browsers (Chrome & Edge) block audio autoplay until the user interacts.
+Q3: Scrolling in Admin Panel at 100% Zoom
+A3: The admin panel is fully responsive and equipped with flexbox scrolling.
+    If using high Windows display scaling (125% or 150%), the action buttons wrap
+    cleanly and tables swipe horizontally with smooth custom scrollbars.
+
+Q4: Sounds / Ratchet Ticks do not play automatically
+A4: Windows browsers (Chrome & Edge) block audio autoplay until the user interacts.
     Fix: As soon as the user clicks anywhere on the screen or clicks "SPIN THE WHEEL",
     audio is activated permanently for that session.
     Ensure the volume icon in the bottom-right corner is not muted.
 
-Q4: Where are the database and product images saved?
-A4: - Database: `server\data.json` (simple, persistent JSON store, no SQL server needed)
+Q5: Where are the database and product images saved?
+A5: - Database: `server\data.json` (simple, persistent JSON store, no SQL server needed)
     - Uploaded product photos: `server\uploads\`
     Backing up these two paths preserves all campaigns, logs, and uploaded images.
 
