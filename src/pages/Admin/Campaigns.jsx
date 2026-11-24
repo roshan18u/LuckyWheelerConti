@@ -56,7 +56,7 @@ export default function Campaigns({ onCampaignUpdated, onLaunchCampaign, onSelec
 
       const target = allCamps.find(c => c.id === (initialCampaignId || selectedId)) || allCamps[0];
       if (target) {
-        selectCampaign(target);
+        selectCampaign(target, allLocs);
         if (onSelectCampaignId) onSelectCampaignId(target.id);
       }
     } catch (err) {
@@ -77,14 +77,15 @@ export default function Campaigns({ onCampaignUpdated, onLaunchCampaign, onSelec
     }
   }, [initialCampaignId]);
 
-  const selectCampaign = (camp) => {
+  const selectCampaign = (camp, currentLocs = locations) => {
     setSelectedId(camp.id);
     setName(camp.name || '');
     setDescription(camp.description || '');
     setStatus(camp.status || 'active');
     setDurationMinutes(camp.durationMinutes || 120);
     setStartTime(camp.startTime || new Date().toISOString());
-    setAssignedLocations(camp.assignedLocations || []);
+    const validLocs = (camp.assignedLocations || []).filter(id => currentLocs.some(l => l.id === id));
+    setAssignedLocations(validLocs);
     // Always sort gifts by slotNumber ascending!
     const sorted = [...(camp.gifts || [])].sort((a, b) => (Number(a.slotNumber) || 0) - (Number(b.slotNumber) || 0));
     setGifts(sorted);

@@ -42,6 +42,59 @@ const upload = multer({ storage });
 // Helper to sort gifts by slotNumber
 const sortGifts = (gifts = []) => [...gifts].sort((a, b) => (Number(a.slotNumber) || 0) - (Number(b.slotNumber) || 0));
 
+// Helper to guarantee relational data integrity across campaigns, locations, and users
+const sanitizeRelationalData = (data) => {
+  if (!data) return data;
+  const validLocIds = new Set((data.locations || []).map(l => l.id));
+  const validCampIds = new Set((data.campaigns || []).map(c => c.id));
+  let modified = false;
+
+  if (Array.isArray(data.users)) {
+    data.users.forEach(u => {
+      if (Array.isArray(u.assignedLocations)) {
+        const cleaned = u.assignedLocations.filter(id => validLocIds.has(id));
+        if (cleaned.length !== u.assignedLocations.length) {
+          u.assignedLocations = cleaned;
+          modified = true;
+        }
+      }
+      if (Array.isArray(u.assignedCampaigns)) {
+        const cleaned = u.assignedCampaigns.filter(id => validCampIds.has(id));
+        if (cleaned.length !== u.assignedCampaigns.length) {
+          u.assignedCampaigns = cleaned;
+          modified = true;
+        }
+      }
+    });
+  }
+
+  if (Array.isArray(data.campaigns)) {
+    data.campaigns.forEach(c => {
+      if (Array.isArray(c.assignedLocations)) {
+        const cleaned = c.assignedLocations.filter(id => validLocIds.has(id));
+        if (cleaned.length !== c.assignedLocations.length) {
+          c.assignedLocations = cleaned;
+          modified = true;
+        }
+      }
+    });
+  }
+
+  if (Array.isArray(data.locations)) {
+    data.locations.forEach(l => {
+      if (l.assignedCampaignId && !validCampIds.has(l.assignedCampaignId)) {
+        l.assignedCampaignId = data.campaigns?.[0]?.id || '';
+        modified = true;
+      }
+    });
+  }
+
+  if (modified) {
+    db.write(data);
+  }
+  return data;
+};
+
 // ==========================================
 // 1. AUTHENTICATION ROUTES
 // ==========================================
@@ -79,7 +132,7 @@ app.get('/api/auth/me', (req, res) => {
 // 2. CAMPAIGNS API
 // ==========================================
 app.get('/api/campaigns', (req, res) => {
-  const data = db.read();
+  const data = sanitizeRelationalData(db.read());
   const campaigns = (data.campaigns || []).map(c => ({
     ...c,
     gifts: sortGifts(c.gifts)
@@ -155,7 +208,27 @@ app.put('/api/campaigns/:id', (req, res) => {
 
 app.delete('/api/campaigns/:id', (req, res) => {
   const data = db.read();
-  data.campaigns = data.campaigns.filter(c => c.id !== req.params.id);
+  const campId = req.params.id;
+  data.campaigns = (data.campaigns || []).filter(c => c.id !== campId);
+
+  // Cascade cleanup: remove deleted campaign from all users
+  if (Array.isArray(data.users)) {
+    data.users.forEach(u => {
+      if (Array.isArray(u.assignedCampaigns)) {
+        u.assignedCampaigns = u.assignedCampaigns.filter(id => id !== campId);
+      }
+    });
+  }
+
+  // Update locations assigned to this campaign
+  if (Array.isArray(data.locations)) {
+    data.locations.forEach(l => {
+      if (l.assignedCampaignId === campId) {
+        l.assignedCampaignId = data.campaigns?.[0]?.id || '';
+      }
+    });
+  }
+
   db.write(data);
   res.json({ success: true });
 });
@@ -268,7 +341,7 @@ app.post('/api/campaigns/:id/spin', (req, res) => {
 // 4. LOCATIONS API
 // ==========================================
 app.get('/api/locations', (req, res) => {
-  const data = db.read();
+  const data = sanitizeRelationalData(db.read());
   res.json(data.locations);
 });
 
@@ -318,7 +391,27 @@ app.put('/api/locations/:id', (req, res) => {
 
 app.delete('/api/locations/:id', (req, res) => {
   const data = db.read();
-  data.locations = data.locations.filter(l => l.id !== req.params.id);
+  const locId = req.params.id;
+  data.locations = (data.locations || []).filter(l => l.id !== locId);
+
+  // Cascade cleanup: remove deleted location from all users
+  if (Array.isArray(data.users)) {
+    data.users.forEach(u => {
+      if (Array.isArray(u.assignedLocations)) {
+        u.assignedLocations = u.assignedLocations.filter(id => id !== locId);
+      }
+    });
+  }
+
+  // Cascade cleanup: remove deleted location from all campaigns
+  if (Array.isArray(data.campaigns)) {
+    data.campaigns.forEach(c => {
+      if (Array.isArray(c.assignedLocations)) {
+        c.assignedLocations = c.assignedLocations.filter(id => id !== locId);
+      }
+    });
+  }
+
   db.write(data);
   res.json({ success: true });
 });
@@ -337,7 +430,7 @@ app.post('/api/locations/:id/reset', (req, res) => {
 // 5. USERS API
 // ==========================================
 app.get('/api/users', (req, res) => {
-  const data = db.read();
+  const data = sanitizeRelationalData(db.read());
   const safeUsers = data.users.map(({ password, ...u }) => u);
   res.json(safeUsers);
 });
@@ -471,5 +564,6 @@ if (fs.existsSync(distPath)) {
 }
 
 app.listen(PORT, () => {
+  sanitizeRelationalData(db.read());
   console.log(`Lucky Wheeler API Server running on port ${PORT}`);
 });

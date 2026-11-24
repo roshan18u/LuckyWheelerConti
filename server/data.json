@@ -27,14 +27,9 @@
       "name": "System Administrator",
       "role": "admin",
       "assignedLocations": [
-        "loc-1795358570791",
-        "loc-1795423168081",
-        "loc-1795423682953",
         "loc-1795427025952"
       ],
-      "assignedCampaigns": [
-        "camp-anchor-fest-2026"
-      ]
+      "assignedCampaigns": []
     },
     {
       "id": "usr-op-colombo",
@@ -43,13 +38,9 @@
       "name": "Saman Kumara (Port City Hub)",
       "role": "operator",
       "assignedLocations": [
-        "loc-1795358570791",
-        "loc-1795423168081",
-        "loc-1795423682953",
         "loc-1795427025952"
       ],
       "assignedCampaigns": [
-        "camp-anchor-fest-2026",
         "camp-1795423383282",
         "camp-1795426874082"
       ]
@@ -61,14 +52,9 @@
       "name": "Nalaka Bandara (Outlet Center)",
       "role": "operator",
       "assignedLocations": [
-        "loc-1795358570791",
-        "loc-1795423168081",
-        "loc-1795423682953",
         "loc-1795427025952"
       ],
-      "assignedCampaigns": [
-        "camp-anchor-fest-2026"
-      ]
+      "assignedCampaigns": []
     },
     {
       "id": "usr-op-galle",
@@ -77,14 +63,9 @@
       "name": "Dilshan Silva (Mall Outlet)",
       "role": "operator",
       "assignedLocations": [
-        "loc-1795358570791",
-        "loc-1795423168081",
-        "loc-1795423682953",
         "loc-1795427025952"
       ],
-      "assignedCampaigns": [
-        "camp-anchor-fest-2026"
-      ]
+      "assignedCampaigns": []
     }
   ],
   "locations": [
@@ -107,9 +88,6 @@
       "durationMinutes": 120,
       "startTime": "2026-11-24T03:08:02.532Z",
       "assignedLocations": [
-        "loc-1795423682953",
-        "loc-1795423168081",
-        "loc-1795358570791",
         "loc-1795427025952"
       ],
       "totalSpins": 2,

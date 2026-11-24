@@ -58,8 +58,11 @@ export default function Users() {
     setUsername(u.username || '');
     setPassword(''); // leave blank if unchanged
     setRole(u.role || 'operator');
-    setAssignedLocations(u.assignedLocations || []);
-    setAssignedCampaigns(u.assignedCampaigns || []);
+    // Sanitize: only include existing valid locations & campaigns
+    const validLocIds = (u.assignedLocations || []).filter(id => locations.some(l => l.id === id));
+    const validCampIds = (u.assignedCampaigns || []).filter(id => campaigns.some(c => c.id === id));
+    setAssignedLocations(validLocIds);
+    setAssignedCampaigns(validCampIds);
     setShowModal(true);
   };
 
@@ -188,34 +191,46 @@ export default function Users() {
                 </td>
                 <td>
                   <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px' }}>
-                    {(!u.assignedLocations || u.assignedLocations.length === 0) ? (
-                      <span style={{ fontSize: '0.75rem', color: '#EF4444' }}>None Allocated</span>
-                    ) : (
-                      u.assignedLocations.map(locId => {
-                        const loc = locations.find(l => l.id === locId);
+                    {(() => {
+                      const validLocs = (u.assignedLocations || [])
+                        .map(locId => locations.find(l => l.id === locId))
+                        .filter(Boolean);
+
+                      if (validLocs.length === 0) {
                         return (
-                          <span key={locId} style={{ fontSize: '0.75rem', background: 'rgba(255,255,255,0.08)', padding: '2px 8px', borderRadius: '4px', border: '1px solid rgba(255,255,255,0.1)' }}>
-                            📍 {loc?.name || locId}
+                          <span style={{ fontSize: '0.75rem', color: u.role === 'admin' ? '#FFB800' : '#EF4444' }}>
+                            {u.role === 'admin' ? '👑 All Locations (Admin)' : 'None Allocated'}
                           </span>
                         );
-                      })
-                    )}
+                      }
+
+                      return validLocs.map(loc => (
+                        <span key={loc.id} style={{ fontSize: '0.75rem', background: 'rgba(255,255,255,0.08)', padding: '2px 8px', borderRadius: '4px', border: '1px solid rgba(255,255,255,0.1)' }}>
+                          📍 {loc.name} {loc.city ? `(${loc.city})` : ''}
+                        </span>
+                      ));
+                    })()}
                   </div>
                 </td>
                 <td>
                   <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px' }}>
-                    {(!u.assignedCampaigns || u.assignedCampaigns.length === 0) ? (
-                      <span style={{ fontSize: '0.75rem', color: '#94A3B8' }}>All Active</span>
-                    ) : (
-                      u.assignedCampaigns.map(campId => {
-                        const camp = campaigns.find(c => c.id === campId);
+                    {(() => {
+                      const validCamps = (u.assignedCampaigns || [])
+                        .map(campId => campaigns.find(c => c.id === campId))
+                        .filter(Boolean);
+
+                      if (validCamps.length === 0) {
                         return (
-                          <span key={campId} style={{ fontSize: '0.75rem', background: 'rgba(29, 72, 181, 0.35)', color: '#FFB800', padding: '2px 8px', borderRadius: '4px', border: '1px solid rgba(255, 184, 0, 0.3)' }}>
-                            🎁 {camp?.name || campId}
-                          </span>
+                          <span style={{ fontSize: '0.75rem', color: '#94A3B8' }}>All Active</span>
                         );
-                      })
-                    )}
+                      }
+
+                      return validCamps.map(camp => (
+                        <span key={camp.id} style={{ fontSize: '0.75rem', background: 'rgba(29, 72, 181, 0.35)', color: '#FFB800', padding: '2px 8px', borderRadius: '4px', border: '1px solid rgba(255, 184, 0, 0.3)' }}>
+                          🎁 {camp.name}
+                        </span>
+                      ));
+                    })()}
                   </div>
                 </td>
                 <td style={{ textAlign: 'center' }}>
