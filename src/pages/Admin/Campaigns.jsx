@@ -284,7 +284,7 @@ export default function Campaigns({ onCampaignUpdated, onLaunchCampaign, onSelec
           </p>
         </div>
 
-        <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
+        <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
           <button
             onClick={() => onLaunchCampaign && onLaunchCampaign(selectedId, assignedLocations[0] || 'Main Station')}
             className="admin-btn"
