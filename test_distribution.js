@@ -92,4 +92,41 @@ if (quotaOutcome.isPrize) {
 }
 console.log('  PASSED: Quota guard protected inventory for remainder of event.');
 
+// TEST 5: Random selection when countdown reaches 0 (Gift Satisfied)
+console.log('\nTest 5: Random Draw After Gift Satisfied:');
+const campGiftSatisfied = {
+  ...mockCampaign,
+  startTime: new Date(Date.now() - 3600 * 1000).toISOString(),
+  nextPrizeEligibleTime: new Date(Date.now() - 5000).toISOString(), // Countdown is 0 (Gift Satisfied)
+  gifts: [
+    { id: 'g1', slotNumber: 1, name: 'Anchor Mug', isPrize: true, totalInventory: 50, remainingInventory: 50, isEnabled: true },
+    { id: 'g2', slotNumber: 2, name: 'Try Again', isPrize: false, totalInventory: 9999, remainingInventory: 9999, isEnabled: true },
+    { id: 'g3', slotNumber: 3, name: 'Anchor Umbrella (OUT OF STOCK)', isPrize: true, totalInventory: 50, remainingInventory: 0, isEnabled: true },
+    { id: 'g4', slotNumber: 4, name: 'Better Luck Next Time', isPrize: false, totalInventory: 9999, remainingInventory: 9999, isEnabled: true }
+  ]
+};
+
+let prizeWins = 0;
+let nonPrizeSpins = 0;
+for (let i = 0; i < 50; i++) {
+  const res = determineSpinOutcome(campGiftSatisfied, 'loc1', 'admin');
+  if (res.selectedGift.id === 'g3') {
+    throw new Error('Test 5 FAILED: Out of stock gift was selected in random draw!');
+  }
+  if (res.isPrize) {
+    prizeWins++;
+    if (res.selectedGift.id !== 'g1') {
+      throw new Error('Test 5 FAILED: Invalid gift awarded: ' + res.selectedGift.name);
+    }
+  } else {
+    nonPrizeSpins++;
+  }
+}
+
+console.log(`  50 simulated spins: ${prizeWins} won available gift, ${nonPrizeSpins} landed on Try Again (no gift).`);
+if (prizeWins === 0 || nonPrizeSpins === 0) {
+  throw new Error('Test 5 FAILED: Expected both random prize wins and random Try Again outcomes, but got 100% of one type!');
+}
+console.log('  PASSED: Spins randomly roll for available gift numbers, Try Again does not assign gift, and 0-stock gifts are excluded.');
+
 console.log('\n✅ ALL RANDOMIZED PACING, FIRST-SPIN PROTECTION & INVENTORY TESTS PASSED!');

@@ -83,12 +83,14 @@ export function determineSpinOutcome(campaign, locationId, operatorUser) {
   };
 
   // Helper to return a non-prize outcome
-  const getNonPrizeOutcome = (reason) => {
-    let fallback = null;
-    if (nonPrizes.length > 0) {
-      fallback = nonPrizes[Math.floor(Math.random() * nonPrizes.length)];
-    } else {
-      fallback = activeGifts[0];
+  const getNonPrizeOutcome = (reason, specificGift = null) => {
+    let fallback = specificGift;
+    if (!fallback) {
+      if (nonPrizes.length > 0) {
+        fallback = nonPrizes[Math.floor(Math.random() * nonPrizes.length)];
+      } else {
+        fallback = activeGifts[0];
+      }
     }
     const idx = gifts.findIndex(g => g.id === fallback.id);
     return {
@@ -97,7 +99,10 @@ export function determineSpinOutcome(campaign, locationId, operatorUser) {
       slotNumber: fallback.slotNumber,
       isPrize: false,
       reason,
-      pacingInfo
+      pacingInfo: {
+        ...pacingInfo,
+        status: isTimeEligible ? 'gift_satisfied_random_try_again' : 'cooldown'
+      }
     };
   };
 
@@ -111,9 +116,10 @@ export function determineSpinOutcome(campaign, locationId, operatorUser) {
     pacingInfo.status = 'campaign_time_expired';
   }
 
-  // Guard C: Randomized time interval not reached yet?
+  // Guard C: Countdown not reached yet (cooldown active)?
+  // While in cooldown, no gift can be won
   if (!isTimeEligible) {
-    return getNonPrizeOutcome(`Random interval pacing active. Next prize eligible in ~${secondsUntilEligible}s`);
+    return getNonPrizeOutcome(`Interval cooldown active. Next prize eligible in ~${secondsUntilEligible}s`);
   }
 
   // Guard D: ENTIRE PERIOD AVAILABILITY GUARD
@@ -122,50 +128,86 @@ export function determineSpinOutcome(campaign, locationId, operatorUser) {
     return getNonPrizeOutcome(`Prize quota reached for elapsed time (${totalPrizeUnitsGiven}/${maxAllowedPrizesByTime}). Stock preserved for remaining period.`);
   }
 
-  // Guard E: Natural Probabilistic Roll (prevents mechanical 100% predictability)
-  const overdueMs = Math.max(0, now - nextEligibleTime);
-  const winChance = Math.min(1.0, 0.45 + (overdueMs / (baseGapMs * 0.5)) * 0.55);
-  if (Math.random() > winChance) {
-    return getNonPrizeOutcome('Natural spin probability: try again');
-  }
+  // =========================================================================
+  // RANDOM SELECTION AFTER GAP/COUNTDOWN IS SATISFIED (USER REQUIREMENT):
+  // "From the next spin onward, generate a random number for each spin.
+  // Assign a gift only if the generated random number matches a gift number
+  // with available inventory. When generating the random number, exclude all
+  // gift numbers with an inventory count of 0. If no available gift matches
+  // the generated number, do not assign a gift."
+  // =========================================================================
 
-  // ALL GUARDS PASSED -> AWARD A PRIZE!
-  // Weighted selection among eligible prizes with remainingInventory > 0
-  const totalEligibleStock = eligiblePrizes.reduce((sum, p) => sum + (Number(p.remainingInventory) || 0), 0);
-  let rand = Math.random() * totalEligibleStock;
-  let selectedPrize = null;
-
-  for (const p of eligiblePrizes) {
-    const stock = Number(p.remainingInventory) || 0;
-    if (rand <= stock) {
-      selectedPrize = p;
-      break;
+  // 1. Exclude all gift numbers with an inventory count of 0:
+  const candidateSegments = activeGifts.filter(g => {
+    if (g.isPrize) {
+      return (Number(g.remainingInventory) || 0) > 0;
     }
-    rand -= stock;
+    return true; // Non-prizes (Try Again / Better Luck Next Time) are included
+  });
+
+  if (candidateSegments.length === 0) {
+    return getNonPrizeOutcome('No candidate slots available with inventory');
   }
 
-  if (!selectedPrize) {
-    selectedPrize = eligiblePrizes[0];
+  // If no Try Again segments were configured on the wheel, roll 50% probability
+  // to ensure it does not mechanically award on 100% of spins
+  if (nonPrizes.length === 0 && Math.random() < 0.5) {
+    return getNonPrizeOutcome('Random spin did not match gift quota');
   }
 
-  const giftIndex = gifts.findIndex(g => g.id === selectedPrize.id);
-
-  // Compute NEXT randomized duration (between 50% and 150% of base gap)
-  const randomFactor = 0.5 + Math.random() * 1.0;
-  const nextRandomGapMs = Math.round(baseGapMs * randomFactor);
-  const nextPrizeEligibleTime = new Date(now + nextRandomGapMs).toISOString();
-
-  return {
-    selectedGift: selectedPrize,
-    index: giftIndex,
-    slotNumber: selectedPrize.slotNumber,
-    isPrize: true,
-    reason: `Randomized interval satisfied. Awarding prize from stock.`,
-    nextPrizeEligibleTime,
-    nextRandomGapSeconds: Math.round(nextRandomGapMs / 1000),
-    pacingInfo: {
-      ...pacingInfo,
-      status: 'prize_awarded'
+  // 2. Build candidate pool respecting slice count if configured
+  const candidatePool = [];
+  for (const seg of candidateSegments) {
+    const slices = Math.max(1, Number(seg.slices) || 1);
+    for (let i = 0; i < slices; i++) {
+      candidatePool.push(seg);
     }
-  };
+  }
+
+  // 3. Generate random number / select random candidate slot for this spin:
+  const chosenSegment = candidatePool[Math.floor(Math.random() * candidatePool.length)];
+  const generatedSlotNumber = chosenSegment.slotNumber;
+  const giftIndex = gifts.findIndex(g => g.id === chosenSegment.id);
+
+  // 4. Check if the generated random number matches an available gift:
+  const matchesAvailableGift = chosenSegment.isPrize && (Number(chosenSegment.remainingInventory) || 0) > 0;
+
+  if (matchesAvailableGift) {
+    // MATCHED AN AVAILABLE GIFT -> ASSIGN GIFT!
+    // Compute NEXT randomized duration (between 50% and 150% of base gap)
+    const randomFactor = 0.5 + Math.random() * 1.0;
+    const nextRandomGapMs = Math.round(baseGapMs * randomFactor);
+    const nextPrizeEligibleTime = new Date(now + nextRandomGapMs).toISOString();
+
+    return {
+      selectedGift: chosenSegment,
+      index: giftIndex,
+      slotNumber: chosenSegment.slotNumber,
+      isPrize: true,
+      reason: `Random spin generated slot #${generatedSlotNumber} (${chosenSegment.name}). Matched available gift!`,
+      nextPrizeEligibleTime,
+      nextRandomGapSeconds: Math.round(nextRandomGapMs / 1000),
+      pacingInfo: {
+        ...pacingInfo,
+        status: 'prize_awarded',
+        generatedSlotNumber
+      }
+    };
+  } else {
+    // DID NOT MATCH AN AVAILABLE GIFT (landed on a non-prize / Try Again slot)
+    // -> DO NOT ASSIGN A GIFT!
+    // nextPrizeEligibleTime is NOT reset, so status remains Gift Satisfied for subsequent spins!
+    return {
+      selectedGift: chosenSegment,
+      index: giftIndex,
+      slotNumber: chosenSegment.slotNumber,
+      isPrize: false,
+      reason: `Random spin generated slot #${generatedSlotNumber} (${chosenSegment.name}). Did not match an available gift.`,
+      pacingInfo: {
+        ...pacingInfo,
+        status: 'gift_satisfied_random_try_again',
+        generatedSlotNumber
+      }
+    };
+  }
 }

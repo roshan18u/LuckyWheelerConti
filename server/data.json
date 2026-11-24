@@ -75,8 +75,8 @@
       "code": "OGF1",
       "city": "Colombo",
       "assignedCampaignId": "camp-1795426874082",
-      "spinCount": 15,
-      "winCount": 3
+      "spinCount": 21,
+      "winCount": 4
     }
   ],
   "campaigns": [
@@ -223,12 +223,12 @@
       "description": "Anchor customer spin & win promotion activation",
       "status": "active",
       "durationMinutes": 120,
-      "startTime": "2026-11-23T09:41:14.078Z",
+      "startTime": "2026-11-24T08:15:41.551Z",
       "assignedLocations": [
         "loc-1795427025952"
       ],
-      "totalSpins": 13,
-      "totalPrizesWon": 2,
+      "totalSpins": 0,
+      "totalPrizesWon": 0,
       "gifts": [
         {
           "id": "gift-1795426874078-1",
@@ -237,7 +237,7 @@
           "color": "#003882",
           "imageUrl": "/uploads/1795426906808-917790741.png",
           "totalInventory": 25,
-          "remainingInventory": 24,
+          "remainingInventory": 25,
           "isPrize": true,
           "slices": 1,
           "isEnabled": true
@@ -309,7 +309,7 @@
           "color": "#FF6B00",
           "imageUrl": "/uploads/1795426989934-557160557.png",
           "totalInventory": 20,
-          "remainingInventory": 19,
+          "remainingInventory": 20,
           "isPrize": true,
           "slices": 1,
           "isEnabled": true
@@ -327,11 +327,107 @@
           "isEnabled": true
         }
       ],
-      "lastPrizeWonTime": "2026-11-23T09:46:13.189Z",
-      "nextPrizeEligibleTime": "2026-11-23T09:47:35.060Z"
+      "lastPrizeWonTime": null,
+      "nextPrizeEligibleTime": "2026-11-24T08:16:51.821Z"
     }
   ],
   "spinLogs": [
+    {
+      "id": "spin-1795508133536-859",
+      "campaignId": "camp-1795426874082",
+      "campaignName": "New Anchor Promotion Campaign 2026",
+      "locationId": "loc-1795427025952",
+      "locationName": "One Galle Face",
+      "operatorId": "usr-admin",
+      "operatorName": "System Administrator",
+      "giftId": "gift-1795426932591-516",
+      "giftName": "Try Again",
+      "giftImage": "",
+      "isPrize": false,
+      "slotNumber": 4,
+      "timestamp": "2026-11-24T08:15:33.536Z",
+      "remainingAfter": 20
+    },
+    {
+      "id": "spin-1795508133532-520",
+      "campaignId": "camp-1795426874082",
+      "campaignName": "New Anchor Promotion Campaign 2026",
+      "locationId": "loc-1795427025952",
+      "locationName": "One Galle Face",
+      "operatorId": "usr-admin",
+      "operatorName": "System Administrator",
+      "giftId": "gift-1795426962896-103",
+      "giftName": "Try Again",
+      "giftImage": "",
+      "isPrize": false,
+      "slotNumber": 8,
+      "timestamp": "2026-11-24T08:15:33.532Z",
+      "remainingAfter": 20
+    },
+    {
+      "id": "spin-1795508133527-156",
+      "campaignId": "camp-1795426874082",
+      "campaignName": "New Anchor Promotion Campaign 2026",
+      "locationId": "loc-1795427025952",
+      "locationName": "One Galle Face",
+      "operatorId": "usr-admin",
+      "operatorName": "System Administrator",
+      "giftId": "gift-1795426874078-1",
+      "giftName": "Anchor umbrella",
+      "giftImage": "/uploads/1795426906808-917790741.png",
+      "isPrize": true,
+      "slotNumber": 1,
+      "timestamp": "2026-11-24T08:15:33.527Z",
+      "remainingAfter": 23
+    },
+    {
+      "id": "spin-1795508133523-256",
+      "campaignId": "camp-1795426874082",
+      "campaignName": "New Anchor Promotion Campaign 2026",
+      "locationId": "loc-1795427025952",
+      "locationName": "One Galle Face",
+      "operatorId": "usr-admin",
+      "operatorName": "System Administrator",
+      "giftId": "gift-1795426961430-539",
+      "giftName": "Better Luck Next Time",
+      "giftImage": "",
+      "isPrize": false,
+      "slotNumber": 6,
+      "timestamp": "2026-11-24T08:15:33.523Z",
+      "remainingAfter": 20
+    },
+    {
+      "id": "spin-1795508133516-580",
+      "campaignId": "camp-1795426874082",
+      "campaignName": "New Anchor Promotion Campaign 2026",
+      "locationId": "loc-1795427025952",
+      "locationName": "One Galle Face",
+      "operatorId": "usr-admin",
+      "operatorName": "System Administrator",
+      "giftId": "gift-1795426962896-103",
+      "giftName": "Try Again",
+      "giftImage": "",
+      "isPrize": false,
+      "slotNumber": 8,
+      "timestamp": "2026-11-24T08:15:33.516Z",
+      "remainingAfter": 20
+    },
+    {
+      "id": "spin-1795508116266-175",
+      "campaignId": "camp-1795426874082",
+      "campaignName": "New Anchor Promotion Campaign 2026",
+      "locationId": "loc-1795427025952",
+      "locationName": "One Galle Face",
+      "operatorId": "usr-admin",
+      "operatorName": "System Administrator",
+      "giftId": "gift-1795426932591-516",
+      "giftName": "Try Again",
+      "giftImage": "",
+      "isPrize": false,
+      "slotNumber": 4,
+      "timestamp": "2026-11-24T08:15:16.266Z",
+      "remainingAfter": 20
+    },
     {
       "id": "spin-1795489702375-438",
       "campaignId": "camp-1795423383282",

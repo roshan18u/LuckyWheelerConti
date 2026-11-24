@@ -204,10 +204,12 @@ export default function Dashboard({ onNavigateTab, onSelectCampaign }) {
           <div>
             <div style={{ fontSize: '0.75rem', color: '#94A3B8' }}>Current Gap Status</div>
             <div style={{ fontSize: '1.05rem', fontWeight: '700', color: isGapReady ? '#10B981' : '#F59E0B' }}>
-              {isGapReady ? '✅ Gap Satisfied (Gift Eligible)' : `⏳ Cooldown (${nextGiftInSeconds}s left)`}
+              {isGapReady ? '🎲 Gift Satisfied (Random Draw Active)' : `⏳ Cooldown (${nextGiftInSeconds}s left)`}
             </div>
-            <div style={{ fontSize: '0.7rem', color: '#64748B', marginTop: '2px' }}>
-              {secondsSinceLastWin !== null ? `Last win was ${secondsSinceLastWin}s ago` : 'First prize ready'}
+            <div style={{ fontSize: '0.7rem', color: isGapReady ? '#10B981' : '#64748B', marginTop: '2px' }}>
+              {isGapReady 
+                ? 'Randomly draws each spin; only available gifts win' 
+                : (secondsSinceLastWin !== null ? `Last win was ${secondsSinceLastWin}s ago` : 'First prize ready')}
             </div>
           </div>
           <div>
