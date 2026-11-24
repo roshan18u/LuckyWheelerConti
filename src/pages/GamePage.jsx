@@ -222,17 +222,18 @@ export default function GamePage({
           wheelArrowGlowColor={theme?.wheelArrowGlowColor}
           centerLogo={centerLogo}
         />
-
-        <div className="spin-action-bar" onClick={(e) => e.stopPropagation()}>
-          <button
-            onClick={handleSpinClick}
-            disabled={isSpinning}
-            className="spin-cta-btn"
-          >
-            {isSpinning ? 'SPINNING...' : 'SPIN THE WHEEL'}
-          </button>
-        </div>
       </main>
+
+      {/* Bottom Push Button Action Bar (Always 100% visible on screen) */}
+      <footer className="spin-action-bar" onClick={(e) => e.stopPropagation()}>
+        <button
+          onClick={handleSpinClick}
+          disabled={isSpinning}
+          className="spin-cta-btn"
+        >
+          {isSpinning ? 'SPINNING...' : 'SPIN THE WHEEL'}
+        </button>
+      </footer>
 
       {/* Bottom Floating Controls */}
       <div className="controls-floating-panel" onClick={(e) => e.stopPropagation()}>

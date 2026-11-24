@@ -189,13 +189,14 @@ When launched, the wheel transforms into a customer-facing kiosk station optimiz
 
 ### Player Experience Features
 - **3D Illuminated Stage Backdrop**: Realistic ambient stage lighting with vignette depth.
-- **Glowing Aura Brand Header**: High-resolution Anchor logo with pulsating aura.
+- **Enlarged Glowing Aura Brand Header**: High-resolution, prominent Anchor logo (`clamp(88px, 13vh, 140px)`) with pulsating cyan aura lighting.
+- **Full-Viewport Dynamic Auto-Scaling**: The wheel container dynamically calculates dimensions based on available viewport height and width (`min(85vw, calc(100vh - 225px), 640px)`), guaranteeing that the top header, lucky wheel, and bottom spin button are simultaneously 100% visible across all displays, laptops, and touchscreens without vertical clipping.
 - **Hardware-Accelerated Physics Deceleration**: 5-second realistic rotation using `cubic-bezier(0.32, 0, 0.15, 1)`.
 - **Integrated Web Audio Synthesis**:
   - Mechanical ratchet ticks on every segment boundary.
   - Victory fanfare on prize wins.
   - Gentle loss chime on Try Again.
-- **Prominent Touch Target (`SPIN THE WHEEL`)**: Oversized, accessible button designed for touchscreens of all sizes.
+- **Always-Visible Touch Target (`SPIN THE WHEEL`)**: Oversized, accessible button designed with 3D physical push-down states and gold metallic border, anchored securely in the viewport.
 - **5-Second Modal Auto-Close**: Celebration and Try Again popups automatically dismiss after 5 seconds to maintain high foot-traffic throughput.
 
 ---
