@@ -123,7 +123,11 @@ The **Users & Operator Staff** module manages staff credentials, system roles, a
 
 ### Governance Matrix
 - **Super Administrator (`admin`)**: Full access across all configuration panels, themes, inventory, and system logs.
-- **Location Operator (`operator_*`)**: Granted access exclusively to assigned location booths and authorized campaigns.
+- **Location Operator (`operator_*`)**: Granted access strictly and exclusively to their allocated location booth(s) and assigned active campaign(s).
+- **Multi-Promotion Location Support**: A single location booth can host multiple promotions simultaneously. Administrators can allocate specific promotions to specific staff members.
+- **Strict Campaign Allocation Enforcement**: When an operator is assigned to a specific campaign, other promotions at the same location are completely hidden. If assigned a single promotion, no switching dropdown is exposed, preventing unauthorized campaign launches.
+- **Active-Only Visibility**: Operators only see active campaigns. Paused and completed promotions are strictly hidden from the operator portal and cannot be executed.
+- **Server-Side Security Guard**: The `/api/campaigns/:id/spin` endpoint enforces permission verification (returning HTTP `403 Forbidden` for unallocated campaigns/locations and HTTP `400 Bad Request` for paused or completed promotions).
 - **Automated Cascade Cleanup**: When a location or campaign is deleted, the backend automatically prunes the deleted ID from all staff accounts, preventing orphaned keys and displaying only active, validated badges.
 
 ---

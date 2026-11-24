@@ -36,6 +36,18 @@ export default function GamePage({
         api.getCampaign(campaignId),
         api.getTheme()
       ]);
+      // Operator Authorization & Active Status Validation
+      if (user?.role !== 'admin') {
+        if (campData.status !== 'active') {
+          setError(`Promotion campaign "${campData.name}" is currently ${campData.status} (not active for customer spins).`);
+          return;
+        }
+        if (Array.isArray(user?.assignedCampaigns) && user.assignedCampaigns.length > 0 && !user.assignedCampaigns.includes(campData.id)) {
+          setError('You are not authorized to execute spins for this campaign.');
+          return;
+        }
+      }
+
       // Automatically apply default theme, overridden only if campaign has custom branding
       const effectiveTheme = {
         ...globalThemeData,

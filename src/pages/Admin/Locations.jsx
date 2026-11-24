@@ -103,7 +103,7 @@ export default function Locations() {
               <th>Booth Name</th>
               <th>Code / Terminal ID</th>
               <th>City</th>
-              <th>Assigned Campaign</th>
+              <th>Assigned Promotion Campaign(s)</th>
               <th>Spins Recorded</th>
               <th>Prizes Won</th>
               <th>Actions</th>
@@ -111,7 +111,7 @@ export default function Locations() {
           </thead>
           <tbody>
             {locations.map(loc => {
-              const camp = campaigns.find(c => c.id === loc.assignedCampaignId);
+              const locCamps = campaigns.filter(c => c.assignedLocations?.includes(loc.id));
               return (
                 <tr key={loc.id}>
                   <td>
@@ -133,9 +133,26 @@ export default function Locations() {
                   </td>
                   <td>{loc.city || '-'}</td>
                   <td>
-                    <span style={{ color: '#FFB800', fontWeight: '500' }}>
-                      {camp?.name || 'All Active'}
-                    </span>
+                    {locCamps.length === 0 ? (
+                      <span style={{ color: '#94A3B8', fontSize: '0.78rem', fontStyle: 'italic' }}>
+                        All Active
+                      </span>
+                    ) : (
+                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px' }}>
+                        {locCamps.map(c => (
+                          <span key={c.id} style={{
+                            fontSize: '0.75rem',
+                            background: c.status === 'active' ? 'rgba(0, 56, 130, 0.4)' : 'rgba(239, 68, 68, 0.15)',
+                            color: c.status === 'active' ? '#FFB800' : '#FCA5A5',
+                            padding: '2px 8px',
+                            borderRadius: '4px',
+                            border: `1px solid ${c.status === 'active' ? 'rgba(255, 184, 0, 0.3)' : 'rgba(239, 68, 68, 0.3)'}`
+                          }}>
+                            🎁 {c.name} {c.status !== 'active' && `(${c.status})`}
+                          </span>
+                        ))}
+                      </div>
+                    )}
                   </td>
                   <td>{loc.spinCount || 0}</td>
                   <td style={{ color: '#10B981', fontWeight: '700' }}>{loc.winCount || 0}</td>

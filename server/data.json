@@ -41,7 +41,6 @@
         "loc-1795427025952"
       ],
       "assignedCampaigns": [
-        "camp-1795423383282",
         "camp-1795426874082"
       ]
     },
@@ -75,8 +74,8 @@
       "code": "OGF1",
       "city": "Colombo",
       "assignedCampaignId": "camp-1795426874082",
-      "spinCount": 21,
-      "winCount": 4
+      "spinCount": 22,
+      "winCount": 5
     }
   ],
   "campaigns": [
@@ -227,8 +226,8 @@
       "assignedLocations": [
         "loc-1795427025952"
       ],
-      "totalSpins": 0,
-      "totalPrizesWon": 0,
+      "totalSpins": 1,
+      "totalPrizesWon": 1,
       "gifts": [
         {
           "id": "gift-1795426874078-1",
@@ -285,7 +284,7 @@
           "color": "#00838F",
           "imageUrl": "/uploads/1795426957982-464011776.png",
           "totalInventory": 20,
-          "remainingInventory": 20,
+          "remainingInventory": 19,
           "isPrize": true,
           "slices": 1,
           "isEnabled": true
@@ -327,11 +326,27 @@
           "isEnabled": true
         }
       ],
-      "lastPrizeWonTime": null,
-      "nextPrizeEligibleTime": "2026-11-24T08:16:51.821Z"
+      "lastPrizeWonTime": "2026-11-24T13:30:26.384Z",
+      "nextPrizeEligibleTime": "2026-11-24T13:31:34.879Z"
     }
   ],
   "spinLogs": [
+    {
+      "id": "spin-1795527026384-319",
+      "campaignId": "camp-1795426874082",
+      "campaignName": "New Anchor Promotion Campaign 2026",
+      "locationId": "loc-1795427025952",
+      "locationName": "One Galle Face",
+      "operatorId": "usr-op-colombo",
+      "operatorName": "Saman Kumara (Port City Hub)",
+      "giftId": "gift-1795426940871-921",
+      "giftName": "Anchor cap",
+      "giftImage": "/uploads/1795426957982-464011776.png",
+      "isPrize": true,
+      "slotNumber": 5,
+      "timestamp": "2026-11-24T13:30:26.384Z",
+      "remainingAfter": 19
+    },
     {
       "id": "spin-1795508133536-859",
       "campaignId": "camp-1795426874082",

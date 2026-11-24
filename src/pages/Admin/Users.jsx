@@ -221,13 +221,35 @@ export default function Users() {
 
                       if (validCamps.length === 0) {
                         return (
-                          <span style={{ fontSize: '0.75rem', color: '#94A3B8' }}>All Active</span>
+                          <span style={{ fontSize: '0.75rem', color: '#94A3B8', fontStyle: 'italic' }}>
+                            All Active (for assigned locations)
+                          </span>
                         );
                       }
 
                       return validCamps.map(camp => (
-                        <span key={camp.id} style={{ fontSize: '0.75rem', background: 'rgba(29, 72, 181, 0.35)', color: '#FFB800', padding: '2px 8px', borderRadius: '4px', border: '1px solid rgba(255, 184, 0, 0.3)' }}>
-                          🎁 {camp.name}
+                        <span key={camp.id} style={{
+                          fontSize: '0.75rem',
+                          background: camp.status === 'active' ? 'rgba(29, 72, 181, 0.35)' : 'rgba(239, 68, 68, 0.15)',
+                          color: camp.status === 'active' ? '#FFB800' : '#FCA5A5',
+                          padding: '2px 8px',
+                          borderRadius: '4px',
+                          border: `1px solid ${camp.status === 'active' ? 'rgba(255, 184, 0, 0.3)' : 'rgba(239, 68, 68, 0.3)'}`,
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: '4px'
+                        }}>
+                          <span>🎁 {camp.name}</span>
+                          <span style={{
+                            fontSize: '0.65rem',
+                            fontWeight: '700',
+                            padding: '1px 5px',
+                            borderRadius: '999px',
+                            background: camp.status === 'active' ? 'rgba(16, 185, 129, 0.2)' : 'rgba(239, 68, 68, 0.2)',
+                            color: camp.status === 'active' ? '#10B981' : '#F87171'
+                          }}>
+                            {camp.status}
+                          </span>
                         </span>
                       ));
                     })()}
@@ -385,7 +407,7 @@ export default function Users() {
                 borderRadius: '8px',
                 padding: '12px'
               }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
                   <label style={{ fontSize: '0.85rem', fontWeight: '700', color: '#FFB800', display: 'flex', alignItems: 'center', gap: '6px' }}>
                     <Gift size={15} /> Assign Allowed Campaign(s)
                   </label>
@@ -397,13 +419,20 @@ export default function Users() {
                     {assignedCampaigns.length === campaigns.length ? 'Deselect All' : 'Select All'}
                   </button>
                 </div>
+                <p style={{ fontSize: '0.74rem', color: '#94A3B8', marginBottom: '8px', lineHeight: 1.3 }}>
+                  Select the promotion(s) this operator can execute. Operators can only see and execute active campaigns.
+                </p>
 
                 {campaigns.length === 0 ? (
                   <div style={{ fontSize: '0.8rem', color: '#94A3B8' }}>No campaigns found.</div>
                 ) : (
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '8px', maxHeight: '120px', overflowY: 'auto' }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '8px', maxHeight: '160px', overflowY: 'auto' }}>
                     {campaigns.map(camp => {
                       const isSelected = assignedCampaigns.includes(camp.id);
+                      const campLocNames = (camp.assignedLocations || [])
+                        .map(locId => locations.find(l => l.id === locId)?.name)
+                        .filter(Boolean);
+
                       return (
                         <div
                           key={camp.id}
@@ -411,8 +440,9 @@ export default function Users() {
                           style={{
                             display: 'flex',
                             alignItems: 'center',
+                            justifyContent: 'space-between',
                             gap: '8px',
-                            padding: '6px 10px',
+                            padding: '8px 12px',
                             borderRadius: '6px',
                             background: isSelected ? 'rgba(0, 56, 130, 0.4)' : 'rgba(255, 255, 255, 0.03)',
                             border: `1px solid ${isSelected ? '#00E5FF' : 'rgba(255, 255, 255, 0.1)'}`,
@@ -420,14 +450,36 @@ export default function Users() {
                             transition: 'all 0.2s'
                           }}
                         >
-                          <input
-                            type="checkbox"
-                            checked={isSelected}
-                            onChange={() => {}}
-                            style={{ accentColor: '#00E5FF', cursor: 'pointer' }}
-                          />
-                          <span style={{ fontSize: '0.8rem', color: isSelected ? '#FFFFFF' : '#CBD5E1', fontWeight: isSelected ? '600' : '400' }}>
-                            {camp.name} {camp.status === 'active' ? '●' : '(inactive)'}
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0 }}>
+                            <input
+                              type="checkbox"
+                              checked={isSelected}
+                              onChange={() => {}}
+                              style={{ accentColor: '#00E5FF', cursor: 'pointer', flexShrink: 0 }}
+                            />
+                            <div style={{ minWidth: 0 }}>
+                              <div style={{ fontSize: '0.82rem', color: isSelected ? '#FFFFFF' : '#CBD5E1', fontWeight: isSelected ? '700' : '500', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                                {camp.name}
+                              </div>
+                              {campLocNames.length > 0 && (
+                                <div style={{ fontSize: '0.7rem', color: '#94A3B8', marginTop: '2px' }}>
+                                  📍 {campLocNames.join(', ')}
+                                </div>
+                              )}
+                            </div>
+                          </div>
+
+                          <span style={{
+                            fontSize: '0.68rem',
+                            fontWeight: '700',
+                            padding: '2px 8px',
+                            borderRadius: '999px',
+                            background: camp.status === 'active' ? 'rgba(16, 185, 129, 0.2)' : 'rgba(239, 68, 68, 0.2)',
+                            color: camp.status === 'active' ? '#10B981' : '#F87171',
+                            textTransform: 'uppercase',
+                            flexShrink: 0
+                          }}>
+                            {camp.status}
                           </span>
                         </div>
                       );

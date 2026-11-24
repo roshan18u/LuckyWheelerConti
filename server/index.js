@@ -119,7 +119,9 @@ app.get('/api/auth/me', (req, res) => {
   if (!authHeader) return res.status(401).json({ error: 'Unauthorized' });
   
   const token = authHeader.replace('Bearer ', '');
-  const userId = token.split('-')[1];
+  const raw = token.replace(/^token-/, '');
+  const lastDash = raw.lastIndexOf('-');
+  const userId = lastDash !== -1 ? raw.substring(0, lastDash) : raw;
   const data = db.read();
   const user = data.users.find(u => u.id === userId);
   
@@ -283,6 +285,30 @@ app.post('/api/campaigns/:id/spin', (req, res) => {
     || { name: 'Direct Terminal', id: locationId };
   
   const operator = data.users.find(u => u.id === operatorId) || { name: 'Booth Operator', id: operatorId };
+
+  // Authorization check for non-admin operators
+  if (operator && operator.role !== 'admin') {
+    // If operator has specific assigned campaigns, verify this campaign is allowed
+    if (Array.isArray(operator.assignedCampaigns) && operator.assignedCampaigns.length > 0) {
+      if (!operator.assignedCampaigns.includes(campaign.id)) {
+        return res.status(403).json({ error: 'You are not authorized to run spins for this campaign.' });
+      }
+    }
+
+    // If operator has specific assigned locations, verify this location is allowed
+    if (Array.isArray(operator.assignedLocations) && operator.assignedLocations.length > 0) {
+      if (!operator.assignedLocations.includes(location.id)) {
+        return res.status(403).json({ error: 'You are not authorized to run spins at this location.' });
+      }
+    }
+  }
+
+  // Verify campaign is active at this location
+  if (Array.isArray(campaign.assignedLocations) && campaign.assignedLocations.length > 0) {
+    if (!campaign.assignedLocations.includes(location.id)) {
+      return res.status(400).json({ error: 'This campaign is not active at the selected location booth.' });
+    }
+  }
 
   try {
     const outcome = determineSpinOutcome(campaign, location.id, operator);
