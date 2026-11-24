@@ -131,11 +131,10 @@ export default function App() {
       >
         {adminTab === 'dashboard' && (
           <Dashboard
+            selectedCampaignId={activeCampaignId || campaigns[0]?.id || ''}
+            onSelectCampaign={setActiveCampaignId}
+            onLaunchGame={(campId) => handleStartGame(campId || activeCampaignId, 'Admin Station')}
             onNavigateTab={setAdminTab}
-            onSelectCampaign={(campId) => {
-              if (campId) setActiveCampaignId(campId);
-              setAdminTab('campaigns');
-            }}
           />
         )}
         {adminTab === 'campaigns' && (

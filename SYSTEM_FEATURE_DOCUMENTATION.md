@@ -50,17 +50,30 @@ The **Operations Command Center** provides brand leads with a real-time, live op
 
 ![Operations Command Center & Real-Time Monitoring](./docs/images/02_live_operations_dashboard.png)
 
+### Unified Campaign Synchronization & Single-Point Selection
+- **Single Source of Truth**: The admin console features a single, centralized **Active Promotion Campaign** selector located directly in the persistent sidebar. Changing the selected campaign in this single location immediately synchronizes the entire dashboard: all KPI counters, inventory quotas, participating booths, and the Time-Based Pacing Engine update dynamically.
+- **Inline Station Launcher**: The **Launch Wheel Station** button sits directly inline under the campaign selector, guaranteeing that any launched kiosk session strictly matches the selected promotion.
+- **No Redundant Selectors**: The Time-Based Pacing Engine features a synchronized display badge (`Pacing For: 🎁 [Campaign Name] ● Active`), eliminating duplicate selectors and preventing out-of-sync configurations.
+- **Optimized Navigation Order**: The navigation menu hierarchy is structured for retail operations:
+  1. **Dashboard**
+  2. **Locations & Booths** (promoted directly below Dashboard for rapid booth access)
+  3. **Promotion Campaigns**
+  4. **Users & Operators**
+  5. **Visuals & Branding**
+  6. **Audio & SFX**
+  7. **Spin Logs & Audit**
+
 ### Dashboard Metrics
-1. **Top KPI Summary Counters**:
-   - **Total Nationwide Spins**: Cumulative count of all spins executed across all branches.
-   - **Prizes Awarded**: Total number of physical gifts won by customers.
-   - **Remaining Inventory**: Live aggregate stock remaining versus original event quota.
-   - **Live Active Booths**: Count of operational retail event booths.
+1. **Top KPI Summary Counters (Synchronized to Active Campaign)**:
+   - **Total Campaign Spins**: Cumulative count of all spins executed for the selected campaign.
+   - **Prizes Awarded**: Total number of physical gifts won by customers for this promotion.
+   - **Remaining Inventory**: Live aggregate stock remaining versus original event quota for this campaign.
+   - **Live Active Booths**: Count of retail event booths actively running this promotion.
 2. **Time-Based Distribution Pacing Engine Monitor**:
    - **Strict Interval / Gap**: Live mathematical gap calculation between gifts (e.g., 84.7 seconds).
    - **Current Gap Status**: Real-time status indicator displaying `⏳ Cooldown (Xs left)` during intervals and transitioning to `🎲 Gift Satisfied (Random Draw Active)` once eligible.
    - **Period Protection Quota**: Compares current prize consumption against elapsed campaign runtime.
-3. **Live Location Booth Table**: Breakdown of spins, prizes won, and win percentages per retail branch.
+3. **Live Location Booth Table**: Breakdown of spins, prizes won, and win percentages per retail branch, with active allocation status.
 4. **Recent Spin Events Feed**: Live audit stream of the latest spins.
 
 ---
@@ -109,7 +122,8 @@ Brand activations can be managed across multiple physical locations simultaneous
 ![Locations & Booth Terminals Management](./docs/images/05_live_locations_booths.png)
 
 ### Location Features
-- **Branch Registration**: Add booths with unique codes (e.g. `OGF01`), city, and assigned campaign.
+- **Branch Registration**: Add booths with unique codes (e.g. `OGF01`), city, and assigned campaigns.
+- **Multi-Promotion Concurrent Support**: A single location booth (e.g. One Galle Face) can run multiple promotions concurrently, with each promotion tracking its inventory and pacing independently.
 - **Live Branch Telemetry**: Tracks total spin count and total prizes won per physical booth.
 - **Independent Session Reset**: Reset individual location counts without affecting other concurrent event booths.
 

@@ -9,12 +9,17 @@ import {
   AlertCircle,
   CheckCircle,
   RotateCw,
-  Gift
+  Gift,
+  Play
 } from 'lucide-react';
 
-export default function Dashboard({ onNavigateTab, onSelectCampaign }) {
+export default function Dashboard({
+  selectedCampaignId = '',
+  onSelectCampaign,
+  onLaunchGame,
+  onNavigateTab
+}) {
   const [campaigns, setCampaigns] = useState([]);
-  const [selectedCampId, setSelectedCampId] = useState('');
   const [locations, setLocations] = useState([]);
   const [logs, setLogs] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -25,7 +30,7 @@ export default function Dashboard({ onNavigateTab, onSelectCampaign }) {
       const [camps, locs, recentLogs] = await Promise.all([
         api.getCampaigns(),
         api.getLocations(),
-        api.getLogs({ limit: 10 })
+        api.getLogs({ limit: 12 })
       ]);
       setCampaigns(camps);
       setLocations(locs);
@@ -43,16 +48,23 @@ export default function Dashboard({ onNavigateTab, onSelectCampaign }) {
     return () => clearInterval(interval);
   }, []);
 
-  const activeCampaign = (selectedCampId ? campaigns.find(c => c.id === selectedCampId) : null)
-    || campaigns.find(c => c.status === 'active') 
+  // Synchronized active campaign driven exclusively by the single global campaign selector
+  const activeCampaign = (selectedCampaignId ? campaigns.find(c => c.id === selectedCampaignId) : null)
+    || campaigns.find(c => c.status === 'active')
     || campaigns[0];
 
-  const totalSpins = campaigns.reduce((s, c) => s + (c.totalSpins || 0), 0);
-  const totalWins = campaigns.reduce((s, c) => s + (c.totalPrizesWon || 0), 0);
+  // Campaign-specific metrics
+  const campaignSpins = activeCampaign?.totalSpins || 0;
+  const campaignWins = activeCampaign?.totalPrizesWon || 0;
 
-  const allPrizeGifts = campaigns.flatMap(c => (c.gifts || []).filter(g => g.isPrize));
-  const totalRemainingInventory = allPrizeGifts.reduce((s, g) => s + (g.remainingInventory || 0), 0);
-  const totalInitialInventory = allPrizeGifts.reduce((s, g) => s + (g.totalInventory || 0), 0);
+  const prizeGifts = (activeCampaign?.gifts || []).filter(g => g.isPrize);
+  const totalRemainingInventory = prizeGifts.reduce((s, g) => s + (g.remainingInventory || 0), 0);
+  const totalInitialInventory = prizeGifts.reduce((s, g) => s + (g.totalInventory || 0), 0);
+
+  const allocatedLocations = locations.filter(l =>
+    activeCampaign?.assignedLocations && activeCampaign.assignedLocations.includes(l.id)
+  );
+  const activeBoothsCount = allocatedLocations.length > 0 ? allocatedLocations.length : locations.length;
 
   // Time & strict gap calculations for active campaign
   const now = Date.now();
@@ -65,7 +77,7 @@ export default function Dashboard({ onNavigateTab, onSelectCampaign }) {
   const totalPrizeInventory = totalInitialInventory || 1;
   const gapMinutes = totalDurationMinutes / totalPrizeInventory;
   const gapSeconds = Math.round(((totalDurationMinutes * 60) / totalPrizeInventory) * 10) / 10;
-  
+
   const lastWonTime = activeCampaign?.lastPrizeWonTime ? new Date(activeCampaign.lastPrizeWonTime).getTime() : 0;
   const secondsSinceLastWin = lastWonTime > 0 ? Math.round((now - lastWonTime) / 1000) : null;
   const isGapReady = secondsSinceLastWin === null || secondsSinceLastWin >= gapSeconds;
@@ -76,28 +88,52 @@ export default function Dashboard({ onNavigateTab, onSelectCampaign }) {
 
   return (
     <div>
-      {/* Header */}
+      {/* Header with Quick Action & Refresh */}
       <div className="admin-page-header">
         <div>
           <h1 className="admin-page-title">Operations Command Center</h1>
-          <p style={{ color: '#94A3B8', fontSize: '0.9rem' }}>
-            Real-time multi-location monitoring & adaptive gift distribution status
+          <p style={{ color: '#94A3B8', fontSize: '0.9rem', display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', marginTop: '4px' }}>
+            <span>Live telemetry & gift distribution pacing for:</span>
+            <span style={{ color: '#FFB800', fontWeight: '700', background: 'rgba(255, 184, 0, 0.15)', padding: '2px 8px', borderRadius: '4px', border: '1px solid rgba(255, 184, 0, 0.3)' }}>
+              🎁 {activeCampaign?.name || 'Selected Campaign'}
+            </span>
           </p>
         </div>
-        <button onClick={loadData} className="admin-btn admin-btn-primary">
-          <RotateCw size={16} /> Refresh Metrics
-        </button>
+
+        <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
+          <button
+            onClick={() => onLaunchGame && onLaunchGame(activeCampaign?.id)}
+            className="admin-btn"
+            style={{
+              background: 'linear-gradient(135deg, #10B981 0%, #059669 100%)',
+              color: '#FFFFFF',
+              border: '1px solid #10B981',
+              boxShadow: '0 4px 12px rgba(16, 185, 129, 0.35)',
+              fontWeight: '700',
+              padding: '8px 16px',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '6px'
+            }}
+            title="Launch Wheel Station with currently selected campaign"
+          >
+            <Play size={16} fill="#FFFFFF" /> Launch Wheel Station
+          </button>
+          <button onClick={loadData} className="admin-btn admin-btn-primary">
+            <RotateCw size={16} /> Refresh Metrics
+          </button>
+        </div>
       </div>
 
-      {/* Top 4 KPI Cards */}
+      {/* Top 4 KPI Cards - Live Synchronized to Selected Campaign */}
       <div className="admin-stat-grid">
         <div className="stat-box">
           <div className="stat-icon-wrap" style={{ background: 'rgba(29, 72, 181, 0.35)', color: '#FFB800' }}>
             <TrendingUp size={28} />
           </div>
           <div>
-            <div className="stat-value">{totalSpins}</div>
-            <div className="stat-label">Total Location Spins</div>
+            <div className="stat-value">{campaignSpins}</div>
+            <div className="stat-label">Total Campaign Spins</div>
           </div>
         </div>
 
@@ -106,7 +142,7 @@ export default function Dashboard({ onNavigateTab, onSelectCampaign }) {
             <Trophy size={28} />
           </div>
           <div>
-            <div className="stat-value">{totalWins}</div>
+            <div className="stat-value">{campaignWins}</div>
             <div className="stat-label">Prizes Awarded</div>
           </div>
         </div>
@@ -126,13 +162,13 @@ export default function Dashboard({ onNavigateTab, onSelectCampaign }) {
             <MapPin size={28} />
           </div>
           <div>
-            <div className="stat-value">{locations.length}</div>
+            <div className="stat-value">{activeBoothsCount}</div>
             <div className="stat-label">Live Active Booths</div>
           </div>
         </div>
       </div>
 
-      {/* Time-Based Distribution Pacing Monitor */}
+      {/* Time-Based Distribution Pacing Monitor (Synchronized with single campaign selector) */}
       <div className="admin-card" style={{ border: '2px solid rgba(255, 184, 0, 0.3)' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', flexWrap: 'wrap', gap: '10px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
@@ -141,31 +177,35 @@ export default function Dashboard({ onNavigateTab, onSelectCampaign }) {
               TIME-BASED GIFT DISTRIBUTION PACING ENGINE
             </h3>
           </div>
+
+          {/* Synchronized Display Badge - NO duplicate dropdown */}
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <span style={{ fontSize: '0.8rem', color: '#94A3B8' }}>Pacing For:</span>
-            <select
-              value={activeCampaign?.id || ''}
-              onChange={(e) => {
-                setSelectedCampId(e.target.value);
-                if (onSelectCampaign) onSelectCampaign(e.target.value);
-              }}
-              className="admin-select"
-              style={{
-                fontSize: '0.8rem',
-                padding: '4px 10px',
-                borderRadius: '8px',
-                background: 'rgba(255, 184, 0, 0.15)',
-                border: '1px solid #FFB800',
-                color: '#FFB800',
-                fontWeight: '700'
-              }}
-            >
-              {campaigns.map(c => (
-                <option key={c.id} value={c.id}>
-                  {c.name} {c.status === 'active' ? '●' : '(inactive)'}
-                </option>
-              ))}
-            </select>
+            <div style={{
+              fontSize: '0.82rem',
+              padding: '5px 12px',
+              borderRadius: '8px',
+              background: 'rgba(0, 56, 130, 0.5)',
+              border: '1px solid #FFB800',
+              color: '#FFB800',
+              fontWeight: '700',
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '6px'
+            }}>
+              <span>🎁 {activeCampaign?.name || 'Selected Campaign'}</span>
+              <span style={{
+                fontSize: '0.68rem',
+                background: activeCampaign?.status === 'active' ? '#10B981' : '#F59E0B',
+                color: '#00173D',
+                padding: '1px 6px',
+                borderRadius: '999px',
+                fontWeight: '800',
+                textTransform: 'uppercase'
+              }}>
+                {activeCampaign?.status || 'Active'}
+              </span>
+            </div>
           </div>
         </div>
 
@@ -207,8 +247,8 @@ export default function Dashboard({ onNavigateTab, onSelectCampaign }) {
               {isGapReady ? '🎲 Gift Satisfied (Random Draw Active)' : `⏳ Cooldown (${nextGiftInSeconds}s left)`}
             </div>
             <div style={{ fontSize: '0.7rem', color: isGapReady ? '#10B981' : '#64748B', marginTop: '2px' }}>
-              {isGapReady 
-                ? 'Randomly draws each spin; only available gifts win' 
+              {isGapReady
+                ? 'Randomly draws each spin; only available gifts win'
                 : (secondsSinceLastWin !== null ? `Last win was ${secondsSinceLastWin}s ago` : 'First prize ready')}
             </div>
           </div>
@@ -229,9 +269,14 @@ export default function Dashboard({ onNavigateTab, onSelectCampaign }) {
         {/* Left: Multi-Location Status */}
         <div className="admin-card">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
-            <h3 style={{ fontFamily: 'var(--font-heading)', fontSize: '1.2rem', color: '#FFFFFF' }}>
-              Live Location Booths
-            </h3>
+            <div>
+              <h3 style={{ fontFamily: 'var(--font-heading)', fontSize: '1.2rem', color: '#FFFFFF' }}>
+                Live Location Booths
+              </h3>
+              <p style={{ fontSize: '0.75rem', color: '#94A3B8', marginTop: '2px' }}>
+                Participating retail branches for this campaign
+              </p>
+            </div>
             <button onClick={() => onNavigateTab('locations')} className="admin-btn admin-btn-gold" style={{ fontSize: '0.8rem', padding: '6px 12px' }}>
               Manage Booths
             </button>
@@ -241,6 +286,7 @@ export default function Dashboard({ onNavigateTab, onSelectCampaign }) {
             <thead>
               <tr>
                 <th>Location / Booth</th>
+                <th>Campaign Allocation</th>
                 <th>Spins</th>
                 <th>Prizes Won</th>
                 <th>Win Rate</th>
@@ -248,12 +294,26 @@ export default function Dashboard({ onNavigateTab, onSelectCampaign }) {
             </thead>
             <tbody>
               {locations.map(loc => {
+                const isAssigned = activeCampaign?.assignedLocations && activeCampaign.assignedLocations.includes(loc.id);
                 const rate = loc.spinCount > 0 ? Math.round((loc.winCount / loc.spinCount) * 100) : 0;
                 return (
-                  <tr key={loc.id}>
+                  <tr key={loc.id} style={{ opacity: isAssigned ? 1 : 0.65 }}>
                     <td>
                       <div style={{ fontWeight: '600', color: '#FFFFFF' }}>{loc.name}</div>
                       <div style={{ fontSize: '0.75rem', color: '#94A3B8' }}>{loc.city} ({loc.code})</div>
+                    </td>
+                    <td>
+                      <span style={{
+                        padding: '2px 8px',
+                        borderRadius: '4px',
+                        fontSize: '0.74rem',
+                        fontWeight: '700',
+                        background: isAssigned ? 'rgba(16, 185, 129, 0.2)' : 'rgba(255, 255, 255, 0.05)',
+                        color: isAssigned ? '#10B981' : '#94A3B8',
+                        border: `1px solid ${isAssigned ? 'rgba(16, 185, 129, 0.4)' : 'rgba(255, 255, 255, 0.1)'}`
+                      }}>
+                        {isAssigned ? '📍 Active for Campaign' : 'Not Allocated'}
+                      </span>
                     </td>
                     <td>{loc.spinCount || 0}</td>
                     <td style={{ color: '#10B981', fontWeight: '700' }}>{loc.winCount || 0}</td>
@@ -278,9 +338,14 @@ export default function Dashboard({ onNavigateTab, onSelectCampaign }) {
         {/* Right: Live Spin Winner Logs */}
         <div className="admin-card">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
-            <h3 style={{ fontFamily: 'var(--font-heading)', fontSize: '1.2rem', color: '#FFFFFF' }}>
-              Recent Spin Events
-            </h3>
+            <div>
+              <h3 style={{ fontFamily: 'var(--font-heading)', fontSize: '1.2rem', color: '#FFFFFF' }}>
+                Recent Spin Events
+              </h3>
+              <p style={{ fontSize: '0.75rem', color: '#94A3B8', marginTop: '2px' }}>
+                Live nationwide customer spin audit stream
+              </p>
+            </div>
             <button onClick={() => onNavigateTab('logs')} className="admin-btn admin-btn-primary" style={{ fontSize: '0.8rem', padding: '6px 12px' }}>
               View All Logs
             </button>
@@ -292,58 +357,61 @@ export default function Dashboard({ onNavigateTab, onSelectCampaign }) {
             </div>
           ) : (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-              {logs.map(log => (
-                <div
-                  key={log.id}
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    background: 'rgba(7, 21, 54, 0.6)',
-                    border: '1px solid rgba(255,255,255,0.06)',
-                    borderRadius: '10px',
-                    padding: '10px 14px'
-                  }}
-                >
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                    <div style={{
-                      width: '32px',
-                      height: '32px',
-                      borderRadius: '8px',
-                      background: log.isPrize ? 'rgba(255, 184, 0, 0.2)' : 'rgba(148, 163, 184, 0.1)',
+              {logs.map(log => {
+                const isForCurrentCamp = log.campaignId === activeCampaign?.id;
+                return (
+                  <div
+                    key={log.id}
+                    style={{
                       display: 'flex',
-                      justifyContent: 'center',
                       alignItems: 'center',
-                      color: log.isPrize ? '#FFB800' : '#94A3B8'
-                    }}>
-                      {log.isPrize ? <Gift size={18} /> : <Clock size={18} />}
-                    </div>
-                    <div>
-                      <div style={{ fontWeight: '600', fontSize: '0.88rem', color: log.isPrize ? '#FFB800' : '#E2E8F0' }}>
-                        {log.giftName}
+                      justifyContent: 'space-between',
+                      background: isForCurrentCamp ? 'rgba(7, 21, 54, 0.75)' : 'rgba(7, 21, 54, 0.4)',
+                      border: isForCurrentCamp ? '1px solid rgba(255, 184, 0, 0.25)' : '1px solid rgba(255,255,255,0.05)',
+                      borderRadius: '10px',
+                      padding: '10px 14px'
+                    }}
+                  >
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                      <div style={{
+                        width: '32px',
+                        height: '32px',
+                        borderRadius: '8px',
+                        background: log.isPrize ? 'rgba(255, 184, 0, 0.2)' : 'rgba(148, 163, 184, 0.1)',
+                        display: 'flex',
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                        color: log.isPrize ? '#FFB800' : '#94A3B8'
+                      }}>
+                        {log.isPrize ? <Gift size={18} /> : <Clock size={18} />}
                       </div>
-                      <div style={{ fontSize: '0.75rem', color: '#94A3B8' }}>
-                        📍 {log.locationName} • by {log.operatorName}
+                      <div>
+                        <div style={{ fontWeight: '600', fontSize: '0.88rem', color: log.isPrize ? '#FFB800' : '#E2E8F0' }}>
+                          {log.giftName}
+                        </div>
+                        <div style={{ fontSize: '0.75rem', color: '#94A3B8' }}>
+                          📍 {log.locationName} • by {log.operatorName} {log.campaignName && `• 🎁 ${log.campaignName}`}
+                        </div>
+                      </div>
+                    </div>
+                    <div style={{ textAlign: 'right' }}>
+                      <span style={{
+                        fontSize: '0.75rem',
+                        padding: '2px 8px',
+                        borderRadius: '4px',
+                        background: log.isPrize ? 'rgba(16, 185, 129, 0.2)' : 'rgba(148, 163, 184, 0.15)',
+                        color: log.isPrize ? '#10B981' : '#94A3B8',
+                        fontWeight: '700'
+                      }}>
+                        {log.isPrize ? 'WON' : 'TRY AGAIN'}
+                      </span>
+                      <div style={{ fontSize: '0.7rem', color: '#64748B', marginTop: '2px' }}>
+                        {new Date(log.timestamp).toLocaleTimeString()}
                       </div>
                     </div>
                   </div>
-                  <div style={{ textAlign: 'right' }}>
-                    <span style={{
-                      fontSize: '0.75rem',
-                      padding: '2px 8px',
-                      borderRadius: '4px',
-                      background: log.isPrize ? 'rgba(16, 185, 129, 0.2)' : 'rgba(148, 163, 184, 0.15)',
-                      color: log.isPrize ? '#10B981' : '#94A3B8',
-                      fontWeight: '700'
-                    }}>
-                      {log.isPrize ? 'WON' : 'TRY AGAIN'}
-                    </span>
-                    <div style={{ fontSize: '0.7rem', color: '#64748B', marginTop: '2px' }}>
-                      {new Date(log.timestamp).toLocaleTimeString()}
-                    </div>
-                  </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           )}
         </div>

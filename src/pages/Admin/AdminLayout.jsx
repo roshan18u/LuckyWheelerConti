@@ -29,8 +29,8 @@ export default function AdminLayout({
 
   const navItems = [
     { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
-    { id: 'campaigns', label: 'Promotion Campaigns', icon: Gift },
     { id: 'locations', label: 'Locations & Booths', icon: MapPin },
+    { id: 'campaigns', label: 'Promotion Campaigns', icon: Gift },
     { id: 'users', label: 'Users & Operators', icon: Users },
     { id: 'theme', label: 'Visuals & Branding', icon: Palette },
     { id: 'audio', label: 'Audio & SFX', icon: Volume2 },
@@ -105,10 +105,10 @@ export default function AdminLayout({
           </button>
         </div>
 
-        {/* Campaign Selection for Wheel Station */}
+        {/* Unified Active Campaign Selection */}
         <div style={{ marginBottom: '14px', background: 'rgba(0, 23, 61, 0.6)', border: '1px solid rgba(0, 80, 158, 0.4)', borderRadius: '8px', padding: '10px' }}>
-          <label style={{ display: 'block', fontSize: '0.72rem', color: '#94A3B8', marginBottom: '6px', textTransform: 'uppercase', letterSpacing: '0.5px', fontWeight: '700' }}>
-            Station Campaign
+          <label style={{ display: 'block', fontSize: '0.72rem', color: '#FFB800', marginBottom: '6px', textTransform: 'uppercase', letterSpacing: '0.5px', fontWeight: '800' }}>
+            Active Promotion Campaign
           </label>
           <select
             value={selectedCampaignId}
@@ -119,7 +119,7 @@ export default function AdminLayout({
             {campaigns && campaigns.length > 0 ? (
               campaigns.map(c => (
                 <option key={c.id} value={c.id}>
-                  {c.name} {c.status === 'active' ? '●' : '(inactive)'}
+                  {c.name} {c.status === 'active' ? '●' : `(${c.status})`}
                 </option>
               ))
             ) : (

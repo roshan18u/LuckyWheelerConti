@@ -192,23 +192,35 @@ The platform combines strict time-interval pacing with probabilistic random draw
 | Galle Mall Booth   | operator_galle     | password123 | Assigned live game station    |
 
 ================================================================================
-11. MULTI-CAMPAIGN EXECUTION & LOCATION ALLOCATION
+11. MULTI-CAMPAIGN EXECUTION, SINGLE SELECTOR & LOCATION GOVERNANCE
 ================================================================================
-1. Executing / Playing a Specific Campaign:
-   - In the Admin Panel -> Promotion Campaigns, select your campaign (e.g., "Double Money").
-   - Click the green "Launch & Execute Wheel" button in the top-right header.
-   - Alternatively, use the "Station Campaign" dropdown in the left sidebar from any
-     admin screen and click "Launch Wheel Station".
-   - The wheel slices, colors, gifts, and inventories automatically load for the
-     selected campaign.
+1. Unified Campaign Selector (Single Source of Truth):
+   - The admin sidebar features a single "Active Promotion Campaign" selector.
+   - Changing the campaign in this one place instantly synchronizes the entire
+     Operations Command Center dashboard (KPI metrics, prize inventory, and the
+     time-based distribution pacing monitor).
+   - The "Launch Wheel Station" button sits directly inline with the selected campaign,
+     guaranteeing kiosk spins match the currently inspected promotion.
 
-2. Allocating Locations to Staff Accounts:
-   - In Admin Panel -> "Users & Operator Staff", click "Add Staff Account" or click
-     the pencil Edit icon next to any existing staff member.
-   - Check the boxes for "Allocate Location(s)" to choose which store booths that
-     operator is authorized to manage.
-   - Check the boxes for "Assign Allowed Campaign(s)" to authorize specific campaigns.
-   - Deleted locations or campaigns are automatically cascade-cleaned across all accounts.
+2. Navigation Hierarchy:
+   The sidebar navigation is structured for multi-location operations:
+   - Dashboard (Live telemetry & distribution pacing)
+   - Locations & Booths (Promoted directly under Dashboard for branch management)
+   - Promotion Campaigns (Runtime duration, inventory quotas & slot configuration)
+   - Users & Operators (Staff role allocation & credential governance)
+   - Visuals & Branding (Campaign-specific stage background, logos & colors)
+   - Audio & SFX (Web Audio API synthesis & custom uploaded sound effects)
+   - Spin Logs & Audit (Full audit trail with CSV export)
+
+3. Multi-Promotion Locations & Operator Campaign Isolation:
+   - One retail booth location (e.g. One Galle Face) can run multiple promotions.
+   - In "Users & Operator Staff", administrators allocate both location(s) and
+     allowed campaign(s) to operator accounts.
+   - When an operator logs in, they ONLY see their allocated active promotions.
+     Completed and paused campaigns are strictly hidden from operators.
+   - If an operator is allocated 1 campaign, no switching dropdown is exposed.
+   - The backend enforces security: unauthorized campaigns return 403 Forbidden,
+     and paused/completed campaigns return 400 Bad Request.
 
 ================================================================================
 12. CLOUD DEPLOYMENT GUIDE (RENDER.COM & SHARED HOSTING)

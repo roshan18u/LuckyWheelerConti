@@ -6,7 +6,17 @@ A full-stack, enterprise-grade Lucky Wheel promotion and activation platform cus
 
 ## 🌟 Key Features
 
-### 1. ⚙️ Promotion Campaigns & Real-Time Inventory Control
+### 1. ⚙️ Promotion Campaigns & Single-Point Dashboard Synchronization
+* **Single Global Campaign Selector**: Change the campaign in one central location in the persistent sidebar to instantly synchronize the entire Operations Command Center (spins, prizes won, remaining stock, active booths, and the Time-Based Pacing Engine).
+* **Inline Station Launcher**: The "Launch Wheel Station" button is positioned directly inline with the selected campaign, guaranteeing the launched kiosk station always runs the intended promotion.
+* **Streamlined Navigation Order**: Intuitive menu hierarchy designed for multi-location activations:
+  1. **Dashboard**
+  2. **Locations & Booths** (promoted directly below Dashboard)
+  3. **Promotion Campaigns**
+  4. **Users & Operators**
+  5. **Visuals & Branding**
+  6. **Audio & SFX**
+  7. **Spin Logs & Audit**
 * **Multi-Campaign Architecture**: Configure and run multiple independent campaigns (e.g. *Anchor Grand Promotion 2026*, *Double Money*).
 * **Per-Campaign Visuals & Theming**: Each campaign can have its own stage background image, brand logo, center hub emblem, and wheel colors, with automatic fallback to global defaults.
 * **Slot / Segment Assignment**: Assign numerical slot positions (e.g. Slot #1, #2, #3, ...) on the wheel to each gift item.
@@ -36,13 +46,16 @@ The platform combines strict time-interval pacing with **true probabilistic rand
 
 ---
 
-### 3. 🏢 Multi-Location & Staff Role Architecture
+### 3. 🏢 Multi-Location & Staff Role Governance
 * **Nationwide Concurrent Terminals**: Run concurrent spin stations at multiple retail hubs (e.g., One Galle Face, Port City Hub, Kandy Center, Galle Mall) simultaneously.
-* **Operator Location Allocation**: Assign specific booths and campaigns to staff accounts via the admin panel.
+* **Multi-Promotion Location Support**: One physical location booth can run multiple concurrent promotions.
+* **Strict Operator Campaign Isolation**: When an administrator allocates specific campaign(s) to an operator, other campaigns at that location are hidden. Single-campaign allocations remove the selector dropdown completely to prevent unauthorized launches.
+* **Active-Only Visibility**: Operators only see active campaigns. Paused or completed campaigns are strictly excluded from the operator portal.
+* **Server-Side Security Enforcement**: The `/api/campaigns/:id/spin` endpoint enforces authentication, returning `403 Forbidden` for unallocated campaigns/locations and `400 Bad Request` for paused/completed promotions.
 * **Referential Integrity & Cascade Cleanup**: Automatically purges deleted location or campaign IDs from all staff accounts, preventing orphaned IDs.
 * **Role-Based Access**:
   * **Super Admin**: Complete campaign setup, inventory control, branding customization, user allocation, and audit logs.
-  * **Location Operators**: Sign in, access only assigned locations and campaigns, and launch the dedicated game station.
+  * **Location Operators**: Sign in, access strictly authorized active campaigns for allocated locations, and run customer spins.
 
 ---
 
