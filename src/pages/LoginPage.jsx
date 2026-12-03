@@ -28,7 +28,7 @@ export default function LoginPage({ onLoginSuccess }) {
     <div
       className="app-container"
       style={{
-        backgroundImage: 'url(/assets/stage_anchor.jpeg)',
+        backgroundImage: 'url(/assets/stage_continental_xmas.jpg)',
         justifyContent: 'center',
         alignItems: 'center'
       }}
@@ -46,15 +46,21 @@ export default function LoginPage({ onLoginSuccess }) {
       >
         <div style={{ textAlign: 'center', marginBottom: '24px' }}>
           <img
-            src="/assets/AnchorLogo.png"
-            alt="Anchor"
-            style={{ height: '75px', objectFit: 'contain', filter: 'drop-shadow(0 0 15px rgba(0, 229, 255, 0.7))' }}
+            src="/assets/ContinentalLogo.png"
+            alt="Continental"
+            style={{
+              height: '72px',
+              objectFit: 'contain',
+              background: '#FFFFFF',
+              padding: '8px 14px',
+              borderRadius: '12px'
+            }}
           />
           <h2 style={{ fontFamily: 'var(--font-heading)', fontSize: '1.8rem', color: '#FFB800', marginTop: '12px' }}>
             LUCKY WHEELER PORTAL
           </h2>
           <p style={{ color: '#94A3B8', fontSize: '0.88rem' }}>
-            Anchor Multi-Location Promotion & Activation System
+            Continental Raffle &amp; Staff Engagement System
           </p>
         </div>
 

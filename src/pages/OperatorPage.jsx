@@ -131,7 +131,7 @@ export default function OperatorPage({ user, onStartGame, onNavigateAdmin, onLog
     <div
       className="app-container"
       style={{
-        backgroundImage: 'url(/assets/stage_anchor.jpeg)',
+        backgroundImage: 'url(/assets/stage_continental_xmas.jpg)',
         overflowY: 'auto',
         justifyContent: 'flex-start',
         padding: '30px 20px'
@@ -156,7 +156,7 @@ export default function OperatorPage({ user, onStartGame, onNavigateAdmin, onLog
         padding: '14px 24px'
       }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
-          <img src="/assets/AnchorLogo.png" alt="Anchor" style={{ height: '42px', objectFit: 'contain' }} />
+          <img src="/assets/ContinentalLogo.png" alt="Continental" style={{ height: '42px', objectFit: 'contain', background: '#FFFFFF', padding: '4px 8px', borderRadius: '6px' }} />
           <div>
             <div style={{ fontSize: '0.8rem', color: '#94A3B8' }}>Logged in as:</div>
             <div style={{ fontWeight: '700', color: '#FFB800', fontSize: '1.05rem' }}>
@@ -222,7 +222,7 @@ export default function OperatorPage({ user, onStartGame, onNavigateAdmin, onLog
               </div>
 
               <p style={{ color: '#CBD5E1', fontSize: '0.92rem', marginBottom: '24px', lineHeight: 1.5 }}>
-                {activeCampaign.description || 'Exclusive customer engagement lucky wheel game station for Anchor.'}
+                {activeCampaign.description || 'Exclusive lucky wheel game station for Continental Insurance.'}
               </p>
 
               {/* Quick Metrics */}

@@ -44,7 +44,7 @@ export default function Wheel({
   enableSeparationLine = true,
   wheelArrowColor = '#E30613',
   wheelArrowGlowColor = '#00E5FF',
-  centerLogo = '/assets/AnchorLogo.png',
+  centerLogo = '/assets/ContinentalLogo.png',
   spinDurationSeconds = 5
 }) {
   const [rotationDeg, setRotationDeg] = useState(0);
@@ -416,7 +416,7 @@ export default function Wheel({
         {/* Dark Midnight Blue Core Plate */}
         <circle cx={E} cy={E} r={U - 16} fill="#001438" />
 
-        {/* Center Anchor Brand Logo */}
+        {/* Center Continental Brand Logo */}
         {centerLogo && (
           <image
             href={centerLogo}

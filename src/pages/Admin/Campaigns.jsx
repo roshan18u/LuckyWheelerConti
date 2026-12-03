@@ -55,6 +55,7 @@ export default function Campaigns({ onCampaignUpdated, onLaunchCampaign, onSelec
   const [targetParticipants, setTargetParticipants] = useState(0);
   const [excludePreviousWinners, setExcludePreviousWinners] = useState(false);
   const [excludeWeekends, setExcludeWeekends] = useState(false);
+  const [dailyStats, setDailyStats] = useState(null);
   const [copiedLink, setCopiedLink] = useState(false);
   const [sampleEpf, setSampleEpf] = useState('12345');
   const [assignedLocations, setAssignedLocations] = useState([]);
@@ -109,6 +110,7 @@ export default function Campaigns({ onCampaignUpdated, onLaunchCampaign, onSelec
     setTargetParticipants(Number(camp.targetParticipants) || 0);
     setExcludePreviousWinners(Boolean(camp.excludePreviousWinners));
     setExcludeWeekends(Boolean(camp.excludeWeekends));
+    setDailyStats(camp.dailyStats || null);
     const validLocs = (camp.assignedLocations || []).filter(id => currentLocs.some(l => l.id === id));
     setAssignedLocations(validLocs);
     // Always sort gifts by slotNumber ascending!
@@ -147,7 +149,7 @@ export default function Campaigns({ onCampaignUpdated, onLaunchCampaign, onSelec
           {
             id: `gift-${Date.now()}-1`,
             slotNumber: 1,
-            name: 'Anchor Full Cream Milk Powder 400g',
+            name: 'Continental Gift Item 1',
             color: '#003882',
             imageUrl: '',
             totalInventory: 25,
@@ -189,7 +191,7 @@ export default function Campaigns({ onCampaignUpdated, onLaunchCampaign, onSelec
     const newGift = {
       id: `gift-${Date.now()}-${Math.round(Math.random() * 1000)}`,
       slotNumber: newSlotNumber,
-      name: `Anchor Gift Item #${newSlotNumber}`,
+      name: `Continental Gift Item #${newSlotNumber}`,
       color: defaultColor,
       imageUrl: '',
       totalInventory: 20,
@@ -243,7 +245,7 @@ export default function Campaigns({ onCampaignUpdated, onLaunchCampaign, onSelec
         name,
         description,
         status,
-        durationMinutes: Number(durationMinutes),
+        durationMinutes: previewDailyMinutes * previewTotalDays,
         startTime,
         startDate,
         endDate,
@@ -315,7 +317,7 @@ export default function Campaigns({ onCampaignUpdated, onLaunchCampaign, onSelec
         name,
         description,
         status: 'active',
-        durationMinutes: Number(durationMinutes),
+        durationMinutes: previewDailyMinutes * previewTotalDays,
         startTime: startTime || new Date().toISOString(),
         startDate,
         endDate,
@@ -363,29 +365,54 @@ export default function Campaigns({ onCampaignUpdated, onLaunchCampaign, onSelec
   const activePrizes = gifts.filter(g => g.isPrize);
   const outOfStockCount = activePrizes.filter(g => (g.remainingInventory || 0) <= 0).length;
   const totalPrizeUnits = activePrizes.reduce((sum, g) => sum + (Number(g.totalInventory) || 0), 0);
-  const parsedDuration = Number(durationMinutes) || 0;
-  const calculatedGapSeconds = totalPrizeUnits > 0 ? ((parsedDuration * 60) / totalPrizeUnits).toFixed(1) : '0';
-  const calculatedGapMinutes = totalPrizeUnits > 0 ? (parsedDuration / totalPrizeUnits).toFixed(2) : '0';
+  const totalRemainingUnits = activePrizes.reduce((sum, g) => sum + (Number(g.remainingInventory) || 0), 0);
+  const totalGivenUnits = Math.max(0, totalPrizeUnits - totalRemainingUnits);
 
-  // Daily Participant & Gift Allocation Preview
+  // Daily Working Minutes & Gift Allocation Preview
   const parsedParticipants = Number(targetParticipants) || 0;
   const parsedDailySpins = Number(dailySpinLimit) > 0 ? Number(dailySpinLimit) : 3;
   let previewTotalDays = 1;
+  let previewDayIndex = 1;
   if (startDate && endDate) {
     const sD = new Date(`${startDate}T00:00:00`);
     const eD = new Date(`${endDate}T00:00:00`);
+    const nowD = new Date();
+    const todayD = new Date(nowD.getFullYear(), nowD.getMonth(), nowD.getDate());
     if (excludeWeekends) {
       let weekdays = 0;
+      let elapsedWeekdays = 0;
       const cur = new Date(sD.getTime());
       while (cur.getTime() <= eD.getTime()) {
-        if (cur.getDay() !== 0 && cur.getDay() !== 6) weekdays += 1;
+        if (cur.getDay() !== 0 && cur.getDay() !== 6) {
+          weekdays += 1;
+          if (cur.getTime() <= todayD.getTime()) elapsedWeekdays += 1;
+        }
         cur.setDate(cur.getDate() + 1);
       }
       previewTotalDays = Math.max(1, weekdays);
+      previewDayIndex = Math.max(1, Math.min(previewTotalDays, elapsedWeekdays || 1));
     } else {
       previewTotalDays = Math.max(1, Math.floor((eD.getTime() - sD.getTime()) / (24 * 60 * 60 * 1000)) + 1);
+      const completed = Math.max(0, Math.min(previewTotalDays - 1, Math.floor((todayD.getTime() - sD.getTime()) / (24 * 60 * 60 * 1000))));
+      previewDayIndex = Math.max(1, Math.min(previewTotalDays, completed + 1));
     }
   }
+
+  let previewDailyMinutes = 480;
+  if (workingHoursStart && workingHoursEnd) {
+    const [sh, sm] = workingHoursStart.split(':').map(Number);
+    const [eh, em] = workingHoursEnd.split(':').map(Number);
+    const sMin = (sh || 0) * 60 + (sm || 0);
+    const eMin = (eh || 0) * 60 + (em || 0);
+    previewDailyMinutes = eMin >= sMin ? Math.max(1, eMin - sMin) : Math.max(1, (24 * 60 - sMin) + eMin);
+  }
+
+  const prizesWonTodayLive = dailyStats?.prizesWonToday || 0;
+  const prizesWonBeforeToday = Math.max(0, totalGivenUnits - prizesWonTodayLive);
+  const targetCumToday = Math.min(totalPrizeUnits, Math.ceil((previewDayIndex / previewTotalDays) * totalPrizeUnits));
+  const previewDailyAllocated = Math.max(0, targetCumToday - prizesWonBeforeToday);
+  const previewDailyRemaining = Math.min(totalRemainingUnits, Math.max(0, previewDailyAllocated - prizesWonTodayLive));
+
   const previewDailyTargetSpins = parsedParticipants * parsedDailySpins;
   const previewAvgDailyGifts = totalPrizeUnits > 0 ? (totalPrizeUnits / previewTotalDays) : 0;
   const previewBaseWinChance = previewDailyTargetSpins > 0
@@ -399,7 +426,7 @@ export default function Campaigns({ onCampaignUpdated, onLaunchCampaign, onSelec
         <div>
           <h1 className="admin-page-title">Promotion Campaigns & Gift Inventory</h1>
           <p style={{ color: '#94A3B8', fontSize: '0.9rem' }}>
-            Define Anchor campaigns, configure game runtime (minutes), slot numbers & inventory limits
+            Define Continental raffle campaigns, schedule dates, working hours &amp; gift inventory limits
           </p>
         </div>
 
@@ -514,7 +541,7 @@ export default function Campaigns({ onCampaignUpdated, onLaunchCampaign, onSelec
               value={name}
               onChange={(e) => setName(e.target.value)}
               className="admin-input"
-              placeholder="e.g. Anchor Grand Promotion 2026"
+              placeholder="e.g. Continental X-mas Celebration 2026"
             />
           </div>
 
@@ -533,42 +560,43 @@ export default function Campaigns({ onCampaignUpdated, onLaunchCampaign, onSelec
             </select>
           </div>
 
-          {/* GAME DURATION CONFIGURATION */}
+          {/* AUTO-CALCULATED DAILY GIFT ALLOCATION & RUNTIME */}
           <div style={{ background: 'rgba(0, 56, 130, 0.25)', border: '1px solid #00509E', borderRadius: '10px', padding: '14px' }}>
-            <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.82rem', color: '#FFB800', fontWeight: '700', marginBottom: '6px' }}>
-              <Clock size={16} /> Configure Game Run Duration (Minutes)
-            </label>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <input
-                type="number"
-                min="5"
-                max="1440"
-                value={durationMinutes}
-                onChange={(e) => setDurationMinutes(e.target.value)}
-                className="admin-input"
-                style={{ fontWeight: '700', fontSize: '1.1rem', color: '#FFB800' }}
-              />
-              <span style={{ fontSize: '0.9rem', color: '#CBD5E1', flexShrink: 0 }}>Minutes</span>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.82rem', color: '#FFB800', fontWeight: '700', marginBottom: '10px' }}>
+              <Clock size={16} /> Daily Gift Allocation (Auto from Schedule)
+            </div>
+
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', marginBottom: '10px' }}>
+              <div style={{ background: 'rgba(0, 20, 50, 0.65)', border: '1px solid rgba(255, 184, 0, 0.25)', borderRadius: '8px', padding: '10px' }}>
+                <div style={{ fontSize: '0.72rem', color: '#94A3B8' }}>Daily Gift Count</div>
+                <div style={{ fontSize: '1.3rem', fontWeight: '800', color: '#FFB800' }}>
+                  {previewDailyAllocated} <span style={{ fontSize: '0.75rem', color: '#CBD5E1', fontWeight: '500' }}>today</span>
+                </div>
+              </div>
+              <div style={{ background: 'rgba(0, 20, 50, 0.65)', border: '1px solid rgba(16, 185, 129, 0.3)', borderRadius: '8px', padding: '10px' }}>
+                <div style={{ fontSize: '0.72rem', color: '#94A3B8' }}>Remaining Daily Gifts</div>
+                <div style={{ fontSize: '1.3rem', fontWeight: '800', color: previewDailyRemaining > 0 ? '#10B981' : '#EF4444' }}>
+                  {previewDailyRemaining} <span style={{ fontSize: '0.75rem', color: '#CBD5E1', fontWeight: '500' }}>left</span>
+                </div>
+              </div>
             </div>
 
             <div style={{
-              marginTop: '10px',
-              background: 'rgba(0, 20, 50, 0.6)',
-              border: '1px solid rgba(255, 184, 0, 0.2)',
+              background: 'rgba(0, 20, 50, 0.5)',
               borderRadius: '8px',
-              padding: '10px 12px'
+              padding: '8px 10px',
+              fontSize: '0.75rem',
+              color: '#CBD5E1',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '3px'
             }}>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                <span style={{ fontSize: '0.78rem', color: '#CBD5E1' }}>Calculated Gift Gap:</span>
-                <span style={{ fontSize: '0.92rem', fontWeight: '700', color: '#FFB800' }}>
-                  {calculatedGapSeconds}s <span style={{ fontSize: '0.75rem', color: '#94A3B8' }}>({calculatedGapMinutes} min)</span>
-                </span>
+              <div>
+                Daily Runtime: <strong style={{ color: '#00E5FF' }}>{previewDailyMinutes} mins</strong> ({(previewDailyMinutes / 60).toFixed(1)} hrs/day) &bull;{' '}
+                <strong style={{ color: '#FFB800' }}>{previewTotalDays}</strong> active day{previewTotalDays > 1 ? 's' : ''}
               </div>
-              <div style={{ fontSize: '0.72rem', color: '#94A3B8', marginTop: '4px' }}>
-                Formula: {parsedDuration} mins ÷ {totalPrizeUnits} total gifts = {calculatedGapSeconds}s interval.
-              </div>
-              <div style={{ fontSize: '0.72rem', color: '#10B981', marginTop: '3px', fontWeight: '500' }}>
-                ✓ Gap maintained between every win. Out-of-stock items never selected.
+              <div style={{ color: '#10B981' }}>
+                ✓ {totalPrizeUnits} total gifts &divide; {previewTotalDays} days = {previewAvgDailyGifts.toFixed(2)}/day (all gifts allocated by end of promotion)
               </div>
             </div>
           </div>
@@ -937,7 +965,7 @@ export default function Campaigns({ onCampaignUpdated, onLaunchCampaign, onSelec
                         value={gift.name}
                         onChange={(e) => handleUpdateGift(idx, 'name', e.target.value)}
                         className="admin-input"
-                        placeholder="e.g. Anchor Full Cream Milk Powder"
+                        placeholder="e.g. Continental Umbrella"
                       />
                     </td>
 

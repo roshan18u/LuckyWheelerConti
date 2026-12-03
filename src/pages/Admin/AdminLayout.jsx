@@ -56,9 +56,9 @@ export default function AdminLayout({
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
           <img
-            src="/assets/AnchorLogo.png"
-            alt="Anchor"
-            style={{ height: '30px', objectFit: 'contain' }}
+            src="/assets/ContinentalLogo.png"
+            alt="Continental"
+            style={{ height: '30px', objectFit: 'contain', background: '#FFFFFF', padding: '2px 6px', borderRadius: '6px' }}
           />
           <span style={{ fontWeight: '800', color: '#FFB800', fontSize: '0.95rem', fontFamily: 'var(--font-heading)' }}>
             LUCKY WHEELER
@@ -84,16 +84,16 @@ export default function AdminLayout({
       <aside className={`admin-sidebar ${mobileMenuOpen ? 'open' : ''}`}>
         <div className="admin-brand-header">
           <img
-            src="/assets/AnchorLogo.png"
-            alt="Anchor"
+            src="/assets/ContinentalLogo.png"
+            alt="Continental"
             className="admin-logo"
-            style={{ filter: 'drop-shadow(0 0 10px rgba(0, 229, 255, 0.6))' }}
+            style={{ background: '#FFFFFF', padding: '4px 8px', borderRadius: '8px' }}
           />
           <div style={{ flex: 1 }}>
             <div style={{ fontWeight: '800', color: '#FFB800', fontSize: '1.05rem', fontFamily: 'var(--font-heading)' }}>
               LUCKY WHEELER
             </div>
-            <div style={{ fontSize: '0.75rem', color: '#94A3B8' }}>Anchor Admin Console</div>
+            <div style={{ fontSize: '0.75rem', color: '#94A3B8' }}>Continental Admin Console</div>
           </div>
 
           <button

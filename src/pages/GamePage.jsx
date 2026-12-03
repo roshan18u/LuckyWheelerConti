@@ -4,7 +4,7 @@ import WinnerModal from '../components/WinnerModal';
 import TryAgainModal from '../components/TryAgainModal';
 import { sounds } from '../components/SoundManager';
 import { api } from '../services/api';
-import { Maximize2, Minimize2, Volume2, VolumeX, Shield, LogOut, AlertTriangle, UserCheck, Trophy, X, Gift } from 'lucide-react';
+import { Maximize2, Minimize2, Volume2, VolumeX, Shield, LogOut, AlertTriangle, UserCheck, Trophy, X, Gift, Clock, Calendar, Sparkles, RotateCcw } from 'lucide-react';
 
 export default function GamePage({
   campaignId,
@@ -45,11 +45,11 @@ export default function GamePage({
 
       if (isPublicStaffMode) {
         if (!staffEpf) {
-          setError('Staff EPF number is missing from the link. Please open this promotion from the Continental Insurance Intranet Portal.');
+          setError('Staff EPF number is missing from the link. Please open this X-mas Raffle Draw from the Continental Insurance Intranet Portal.');
           return;
         }
         if (!campaignId) {
-          setError('No active promotion campaign specified.');
+          setError('No active X-mas Raffle Draw specified.');
           return;
         }
         const pubData = await api.getPublicCampaign(campaignId, staffEpf);
@@ -266,43 +266,154 @@ export default function GamePage({
   if (loading) {
     return (
       <div className="app-container" style={{ justifyContent: 'center', alignItems: 'center' }}>
-        <h2 style={{ fontFamily: 'var(--font-heading)', color: '#FFB800' }}>LOADING ANCHOR LUCKY WHEEL...</h2>
+        <h2 style={{ fontFamily: 'var(--font-heading)', color: '#FFB800' }}>LOADING CONTINENTAL LUCKY WHEEL...</h2>
       </div>
     );
   }
 
   if (error || !campaign) {
+    const errBg = theme?.backgroundImage || '/assets/stage_continental_xmas.jpg';
+    const errLogo = theme?.logoUrl || '/assets/ContinentalLogo.png';
+    const code = scheduleStatus?.code;
+    const statusTitle = code === 'OUTSIDE_WORKING_HOURS'
+      ? 'Outside Raffle Hours'
+      : code === 'BEFORE_START_DATE'
+        ? 'X-mas Raffle Coming Soon'
+        : code === 'AFTER_END_DATE'
+          ? 'X-mas Raffle Ended'
+          : code === 'WEEKEND_EXCLUDED'
+            ? 'Weekday Raffle Hours'
+            : code === 'NOT_ACTIVE'
+              ? 'Raffle Temporarily Paused'
+              : (isPublicStaffMode ? 'Raffle Unavailable' : 'Error');
+
     return (
-      <div className="app-container" style={{ justifyContent: 'center', alignItems: 'center', padding: '24px', textAlign: 'center' }}>
-        <div style={{
-          background: 'rgba(15, 23, 42, 0.9)',
-          border: '2px solid #E61C24',
-          borderRadius: '16px',
-          padding: '32px 28px',
-          maxWidth: '520px',
-          boxShadow: '0 16px 40px rgba(0,0,0,0.5)'
-        }}>
-          <AlertTriangle size={48} color="#EF4444" style={{ marginBottom: '12px' }} />
-          <h2 style={{ color: '#FCA5A5', marginBottom: '10px', fontSize: '1.3rem' }}>
-            {isPublicStaffMode ? 'Promotion Unavailable' : 'Error'}
-          </h2>
-          <p style={{ color: '#E2E8F0', fontSize: '1rem', lineHeight: 1.5, margin: 0 }}>
-            {error || 'Campaign not found'}
-          </p>
-          {!isPublicStaffMode && (
-            <button onClick={onExit} className="admin-btn admin-btn-gold" style={{ marginTop: '20px' }}>
-              Back to Dashboard
-            </button>
+      <div
+        className="app-container"
+        style={{ backgroundImage: `url(${errBg})`, justifyContent: 'space-between', alignItems: 'center' }}
+      >
+        <div className="stage-vignette-overlay" />
+
+        <header className="game-header">
+          {!theme?.hideLogo && (
+            <div className="logo-glow-wrapper">
+              <img src={errLogo} alt="Continental Insurance" className="brand-logo-img" />
+            </div>
           )}
-        </div>
+        </header>
+
+        <main style={{ position: 'relative', zIndex: 20, flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px', width: '100%' }}>
+          <div className="winner-modal-card animate-scale-up" style={{ maxWidth: '520px', padding: '32px 28px' }}>
+            <div className="xmas-snow-layer" aria-hidden="true">
+              <span>❄️</span><span>✨</span><span>🎄</span><span>❄️</span><span>⭐</span><span>✨</span>
+            </div>
+
+            <div style={{ position: 'relative', zIndex: 2 }}>
+              <div className="celebration-badge" style={{ marginBottom: '14px' }}>
+                <Sparkles size={16} />
+                <span>{scheduleStatus?.campaignName || 'CONTINENTAL X-MAS RAFFLE'}</span>
+                <Sparkles size={16} />
+              </div>
+
+              <div style={{
+                width: '68px',
+                height: '68px',
+                borderRadius: '50%',
+                margin: '0 auto 14px auto',
+                background: 'radial-gradient(circle, rgba(255, 215, 0, 0.25) 0%, rgba(139, 0, 0, 0.65) 100%)',
+                border: '2px solid #FFD700',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                boxShadow: '0 0 24px rgba(255, 215, 0, 0.3)'
+              }}>
+                <Clock size={32} color="#FFD700" />
+              </div>
+
+              <h2 style={{
+                fontFamily: 'var(--font-heading)',
+                color: '#FFD700',
+                fontSize: '1.75rem',
+                fontWeight: '800',
+                marginBottom: '10px',
+                textShadow: '0 2px 10px rgba(0,0,0,0.6)'
+              }}>
+                {statusTitle}
+              </h2>
+
+              <p style={{ color: '#F8FAFC', fontSize: '1.02rem', lineHeight: 1.55, marginBottom: '20px' }}>
+                {error || 'Campaign not found'}
+              </p>
+
+              {(scheduleStatus?.startDate || scheduleStatus?.endDate || scheduleStatus?.workingHoursFormatted) && (
+                <div style={{
+                  background: 'rgba(0, 0, 0, 0.35)',
+                  border: '1px solid rgba(255, 215, 0, 0.45)',
+                  borderRadius: '14px',
+                  padding: '14px 16px',
+                  marginBottom: '20px',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '8px',
+                  fontSize: '0.9rem',
+                  textAlign: 'left'
+                }}>
+                  {(scheduleStatus.startDate || scheduleStatus.endDate) && (
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px' }}>
+                      <span style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#CBD5E1' }}>
+                        <Calendar size={15} color="#FFD700" /> Raffle Dates:
+                      </span>
+                      <strong style={{ color: '#FFFFFF' }}>
+                        {scheduleStatus.startDate || 'Now'} &ndash; {scheduleStatus.endDate || 'Ongoing'}
+                      </strong>
+                    </div>
+                  )}
+                  {scheduleStatus.workingHoursFormatted && (
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px' }}>
+                      <span style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#CBD5E1' }}>
+                        <Clock size={15} color="#FFD700" /> Raffle Hours:
+                      </span>
+                      <strong style={{ color: '#FFD700' }}>
+                        {scheduleStatus.workingHoursFormatted}
+                      </strong>
+                    </div>
+                  )}
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px' }}>
+                    <span style={{ color: '#CBD5E1' }}>Active Days:</span>
+                    <strong style={{ color: '#10B981' }}>
+                      {scheduleStatus.excludeWeekends ? 'Monday – Friday (Weekdays)' : 'Monday – Sunday (All Days)'}
+                    </strong>
+                  </div>
+                </div>
+              )}
+
+              <div style={{ display: 'flex', gap: '10px', justifyContent: 'center', flexWrap: 'wrap' }}>
+                <button
+                  onClick={loadData}
+                  className="claim-btn"
+                  style={{ maxWidth: '240px', padding: '12px 22px', fontSize: '1rem', gap: '8px' }}
+                >
+                  <RotateCcw size={18} /> CHECK AGAIN
+                </button>
+                {!isPublicStaffMode && (
+                  <button onClick={onExit} className="admin-btn admin-btn-gold" style={{ padding: '12px 20px' }}>
+                    Back to Dashboard
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
+        </main>
+
+        <div style={{ height: '24px' }} />
       </div>
     );
   }
 
   const isDailyLimitReached = isPublicStaffMode && staffStatus && staffStatus.spinsRemaining <= 0;
 
-  const bgImage = theme?.backgroundImage || '/assets/stage_anchor.jpeg';
-  const logoImage = theme?.logoUrl || '/assets/AnchorLogo.png';
+  const bgImage = theme?.backgroundImage || '/assets/stage_continental_xmas.jpg';
+  const logoImage = theme?.logoUrl || '/assets/ContinentalLogo.png';
   const centerLogo = theme?.centerLogoUrl || logoImage;
   
   // Sort gifts strictly by slotNumber ascending!
@@ -518,7 +629,7 @@ export default function GamePage({
                 </div>
               ) : winnersList.length === 0 ? (
                 <div style={{ textAlign: 'center', padding: '32px', color: '#94A3B8' }}>
-                  No prizes won yet for this promotion.
+                  No gifts won yet in this X-mas raffle draw.
                 </div>
               ) : (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>

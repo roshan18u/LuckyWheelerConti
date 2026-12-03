@@ -57,26 +57,51 @@ const parseTimeMinutes = (hhmm) => {
   return h * 60 + m;
 };
 
+const formatTime12h = (hhmm) => {
+  if (!hhmm || typeof hhmm !== 'string' || !hhmm.includes(':')) return hhmm || '';
+  const [hStr, mStr] = hhmm.split(':');
+  const h = Number(hStr);
+  const m = Number(mStr);
+  if (Number.isNaN(h) || Number.isNaN(m)) return hhmm;
+  const period = h >= 12 ? 'PM' : 'AM';
+  const h12 = h % 12 === 0 ? 12 : h % 12;
+  return `${h12}:${String(m).padStart(2, '0')} ${period}`;
+};
+
 // Evaluate if a promotion is currently open based on status, startDate/endDate, and daily working hours
 const evaluatePromotionSchedule = (campaign, now = new Date()) => {
   if (!campaign) {
-    return { isOpen: false, code: 'NOT_FOUND', reason: 'Promotion campaign not found.' };
+    return { isOpen: false, code: 'NOT_FOUND', reason: 'X-mas Raffle Draw not found.' };
   }
+
+  const scheduleMeta = {
+    campaignName: campaign.name || '',
+    startDate: campaign.startDate || '',
+    endDate: campaign.endDate || '',
+    workingHoursStart: campaign.workingHoursStart || '',
+    workingHoursEnd: campaign.workingHoursEnd || '',
+    workingHoursFormatted: (campaign.workingHoursStart && campaign.workingHoursEnd)
+      ? `${formatTime12h(campaign.workingHoursStart)} - ${formatTime12h(campaign.workingHoursEnd)}`
+      : '',
+    excludeWeekends: Boolean(campaign.excludeWeekends)
+  };
 
   if (campaign.status !== 'active') {
     const reason = campaign.status === 'paused'
-      ? 'This promotion is currently paused by the administrator.'
-      : 'This promotion has ended or is not active.';
-    return { isOpen: false, code: 'NOT_ACTIVE', reason };
+      ? 'This X-mas Celebration Raffle Draw is currently paused.'
+      : 'This X-mas Celebration Raffle Draw has ended or is not active.';
+    return { isOpen: false, code: 'NOT_ACTIVE', reason, ...scheduleMeta };
   }
 
   const todayStr = getLocalDateString(now);
 
   if (campaign.startDate && todayStr < campaign.startDate) {
+    const hoursNote = scheduleMeta.workingHoursFormatted ? ` (${scheduleMeta.workingHoursFormatted})` : '';
     return {
       isOpen: false,
       code: 'BEFORE_START_DATE',
-      reason: `This promotion has not started yet. It will start on ${campaign.startDate}.`
+      reason: `Our X-mas Celebration Raffle Draw has not started yet. Join us starting ${campaign.startDate}${hoursNote}!`,
+      ...scheduleMeta
     };
   }
 
@@ -84,17 +109,20 @@ const evaluatePromotionSchedule = (campaign, now = new Date()) => {
     return {
       isOpen: false,
       code: 'AFTER_END_DATE',
-      reason: `This promotion ended on ${campaign.endDate}.`
+      reason: `This X-mas Celebration Raffle Draw ended on ${campaign.endDate}. Thank you for celebrating with us!`,
+      ...scheduleMeta
     };
   }
 
   if (campaign.excludeWeekends) {
     const dayOfWeek = now.getDay(); // 0 = Sunday, 6 = Saturday
     if (dayOfWeek === 0 || dayOfWeek === 6) {
+      const hoursNote = scheduleMeta.workingHoursFormatted ? ` between ${scheduleMeta.workingHoursFormatted}` : '';
       return {
         isOpen: false,
         code: 'WEEKEND_EXCLUDED',
-        reason: 'This promotion is only active on weekdays (Monday to Friday).'
+        reason: `This X-mas Celebration Raffle Draw is open on weekdays (Monday to Friday)${hoursNote}.`,
+        ...scheduleMeta
       };
     }
   }
@@ -108,15 +136,99 @@ const evaluatePromotionSchedule = (campaign, now = new Date()) => {
       : (nowMin >= startMin || nowMin <= endMin);
 
     if (!withinHours) {
+      const daysNote = campaign.excludeWeekends ? ' (Monday to Friday)' : '';
       return {
         isOpen: false,
         code: 'OUTSIDE_WORKING_HOURS',
-        reason: `This promotion is only active during working hours (${campaign.workingHoursStart} - ${campaign.workingHoursEnd}).`
+        reason: `This X-mas Celebration Raffle Draw is open during ${scheduleMeta.workingHoursFormatted}${daysNote}.`,
+        ...scheduleMeta
       };
     }
   }
 
-  return { isOpen: true, code: 'OPEN', reason: null };
+  return { isOpen: true, code: 'OPEN', reason: null, ...scheduleMeta };
+};
+
+// Compute live daily gift allocation & runtime stats from schedule + spinLogs
+const computeCampaignDailyStats = (campaign, spinLogs = [], now = new Date()) => {
+  const gifts = (campaign.gifts || []).filter(g => g.isEnabled !== false);
+  const totalInitialPrizeUnits = gifts
+    .filter(g => g.isPrize)
+    .reduce((sum, g) => sum + (Number(g.totalInventory) || 0), 0);
+  const totalRemainingPrizeUnits = gifts
+    .filter(g => g.isPrize)
+    .reduce((sum, g) => sum + (Number(g.remainingInventory) || 0), 0);
+  const totalPrizeUnitsGiven = Math.max(0, totalInitialPrizeUnits - totalRemainingPrizeUnits);
+
+  let totalDays = 1;
+  let dayIndex = 1;
+  if (campaign.startDate && campaign.endDate) {
+    const startD = new Date(`${campaign.startDate}T00:00:00`);
+    const endD = new Date(`${campaign.endDate}T00:00:00`);
+    const todayMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
+    if (campaign.excludeWeekends) {
+      let activeTotal = 0;
+      let activeElapsed = 0;
+      const cur = new Date(startD.getTime());
+      while (cur.getTime() <= endD.getTime()) {
+        const dow = cur.getDay();
+        if (dow !== 0 && dow !== 6) {
+          activeTotal += 1;
+          if (cur.getTime() <= todayMidnight.getTime()) {
+            activeElapsed += 1;
+          }
+        }
+        cur.setDate(cur.getDate() + 1);
+      }
+      totalDays = Math.max(1, activeTotal);
+      dayIndex = Math.max(1, Math.min(totalDays, activeElapsed || 1));
+    } else {
+      totalDays = Math.max(1, Math.floor((endD.getTime() - startD.getTime()) / (24 * 60 * 60 * 1000)) + 1);
+      const completedDays = Math.max(0, Math.min(totalDays - 1, Math.floor((todayMidnight.getTime() - startD.getTime()) / (24 * 60 * 60 * 1000))));
+      dayIndex = Math.max(1, Math.min(totalDays, completedDays + 1));
+    }
+  }
+
+  let dailyMinutes = 480;
+  const startMin = parseTimeMinutes(campaign.workingHoursStart);
+  const endMin = parseTimeMinutes(campaign.workingHoursEnd);
+  if (startMin !== null && endMin !== null) {
+    dailyMinutes = endMin >= startMin
+      ? Math.max(1, endMin - startMin)
+      : Math.max(1, (24 * 60 - startMin) + endMin);
+  }
+
+  const todayStr = getLocalDateString(now);
+  const todayLogs = (spinLogs || []).filter(
+    l => l.campaignId === campaign.id && getLocalDateString(new Date(l.timestamp)) === todayStr
+  );
+  const spinsDoneToday = todayLogs.length;
+  const prizesWonToday = todayLogs.filter(l => l.isPrize).length;
+  const prizesWonBeforeToday = Math.max(0, totalPrizeUnitsGiven - prizesWonToday);
+
+  const targetCumulativeByEndOfToday = Math.min(
+    totalInitialPrizeUnits,
+    Math.ceil((dayIndex / totalDays) * totalInitialPrizeUnits)
+  );
+  const dailyAllocatedGifts = Math.max(0, targetCumulativeByEndOfToday - prizesWonBeforeToday);
+  const dailyRemainingGifts = Math.min(
+    totalRemainingPrizeUnits,
+    Math.max(0, dailyAllocatedGifts - prizesWonToday)
+  );
+
+  return {
+    totalDays,
+    dayIndex,
+    dailyMinutes,
+    totalDurationMinutes: totalDays * dailyMinutes,
+    totalInitialPrizeUnits,
+    totalRemainingPrizeUnits,
+    dailyAllocatedGifts,
+    prizesWonToday,
+    dailyRemainingGifts,
+    spinsDoneToday
+  };
 };
 
 const normalizeEpf = (epf) => (epf ? String(epf).trim().toUpperCase() : '');
@@ -264,7 +376,8 @@ app.get('/api/campaigns', (req, res) => {
   const data = sanitizeRelationalData(db.read());
   const campaigns = (data.campaigns || []).map(c => ({
     ...c,
-    gifts: sortGifts(c.gifts)
+    gifts: sortGifts(c.gifts),
+    dailyStats: computeCampaignDailyStats(c, data.spinLogs)
   }));
   res.json(campaigns);
 });
@@ -275,7 +388,8 @@ app.get('/api/campaigns/:id', (req, res) => {
   if (!campaign) return res.status(404).json({ error: 'Campaign not found' });
   res.json({
     ...campaign,
-    gifts: sortGifts(campaign.gifts)
+    gifts: sortGifts(campaign.gifts),
+    dailyStats: computeCampaignDailyStats(campaign, data.spinLogs)
   });
 });
 
@@ -283,7 +397,7 @@ app.get('/api/campaigns/:id', (req, res) => {
 app.get('/api/public/campaigns/:id', (req, res) => {
   const data = db.read();
   const campaign = data.campaigns.find(c => c.id === req.params.id);
-  if (!campaign) return res.status(404).json({ error: 'Promotion campaign not found.' });
+  if (!campaign) return res.status(404).json({ error: 'X-mas Raffle Draw not found.' });
 
   const scheduleStatus = evaluatePromotionSchedule(campaign);
   const dailyLimit = Number(campaign.dailySpinLimit) > 0 ? Number(campaign.dailySpinLimit) : 3;
@@ -292,7 +406,7 @@ app.get('/api/public/campaigns/:id', (req, res) => {
 
   if (rawEpf && !epf) {
     return res.status(400).json({
-      error: 'Invalid or unencoded Staff EPF. Please access this promotion from the Continental Insurance Intranet Portal.'
+      error: 'Invalid or unencoded Staff EPF. Please access this X-mas Raffle Draw from the Continental Insurance Intranet Portal.'
     });
   }
 
@@ -377,15 +491,23 @@ app.put('/api/campaigns/:id', (req, res) => {
     return res.status(201).json(newCampaign);
   }
 
-  data.campaigns[index] = {
+  const mergedCamp = {
     ...data.campaigns[index],
     ...req.body,
     gifts: updatedGifts.length > 0 ? updatedGifts : data.campaigns[index].gifts,
     id: req.params.id
   };
+  const stats = computeCampaignDailyStats(mergedCamp, data.spinLogs);
+  if (mergedCamp.workingHoursStart && mergedCamp.workingHoursEnd) {
+    mergedCamp.durationMinutes = stats.totalDurationMinutes;
+  }
+  data.campaigns[index] = mergedCamp;
 
   db.write(data);
-  res.json(data.campaigns[index]);
+  res.json({
+    ...data.campaigns[index],
+    dailyStats: stats
+  });
 });
 
 app.delete('/api/campaigns/:id', (req, res) => {
@@ -465,7 +587,7 @@ app.post('/api/campaigns/:id/spin', (req, res) => {
   const epf = rawEpf ? decodeEpfParam(String(rawEpf)) : '';
   if (rawEpf && !epf) {
     return res.status(400).json({
-      error: 'Invalid or unencoded Staff EPF. Please access this promotion from the Continental Insurance Intranet Portal.'
+      error: 'Invalid or unencoded Staff EPF. Please access this X-mas Raffle Draw from the Continental Insurance Intranet Portal.'
     });
   }
   const data = db.read();

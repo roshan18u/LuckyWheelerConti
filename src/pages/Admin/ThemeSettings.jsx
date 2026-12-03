@@ -23,9 +23,9 @@ export default function ThemeSettings({ initialCampaignId }) {
   const [saveSuccess, setSaveSuccess] = useState(false);
 
   // Form Fields
-  const [backgroundImage, setBackgroundImage] = useState('/assets/stage_anchor.jpeg');
-  const [logoUrl, setLogoUrl] = useState('/assets/AnchorLogo.png');
-  const [centerLogoUrl, setCenterLogoUrl] = useState('/assets/AnchorLogo.png');
+  const [backgroundImage, setBackgroundImage] = useState('/assets/stage_continental_xmas.jpg');
+  const [logoUrl, setLogoUrl] = useState('/assets/ContinentalLogo.png');
+  const [centerLogoUrl, setCenterLogoUrl] = useState('/assets/ContinentalLogo.png');
   const [primaryColor, setPrimaryColor] = useState('#003882');
   const [primaryDarkColor, setPrimaryDarkColor] = useState('#00173D');
   const [accentColor, setAccentColor] = useState('#E30613');
@@ -39,9 +39,9 @@ export default function ThemeSettings({ initialCampaignId }) {
 
   const applyThemeToForm = (data) => {
     if (!data) return;
-    setBackgroundImage(data.backgroundImage || '/assets/stage_anchor.jpeg');
-    setLogoUrl(data.logoUrl || '/assets/AnchorLogo.png');
-    setCenterLogoUrl(data.centerLogoUrl || '/assets/AnchorLogo.png');
+    setBackgroundImage(data.backgroundImage || '/assets/stage_continental_xmas.jpg');
+    setLogoUrl(data.logoUrl || '/assets/ContinentalLogo.png');
+    setCenterLogoUrl(data.centerLogoUrl || '/assets/ContinentalLogo.png');
     setPrimaryColor(data.primaryColor || '#003882');
     setPrimaryDarkColor(data.primaryDarkColor || '#00173D');
     setAccentColor(data.accentColor || '#E30613');
@@ -283,7 +283,7 @@ export default function ThemeSettings({ initialCampaignId }) {
                 alignItems: 'center',
                 gap: '6px'
               }}>
-                {isCustomForSelected ? '🎨 Custom Visuals Active' : '✨ Automatically Using Default Anchor Branding'}
+                {isCustomForSelected ? '🎨 Custom Visuals Active' : '✨ Automatically Using Default Continental Branding'}
               </span>
             )}
           </div>
@@ -302,7 +302,7 @@ export default function ThemeSettings({ initialCampaignId }) {
                     fontSize: '0.8rem',
                     fontWeight: '700'
                   }}
-                  title="Copy standard Anchor master default stage & logos into this campaign"
+                  title="Copy standard Continental master default stage & logos into this campaign"
                 >
                   <RotateCcw size={14} /> Reset Form to Default
                 </button>
@@ -372,7 +372,7 @@ export default function ThemeSettings({ initialCampaignId }) {
                   <button
                     type="button"
                     onClick={() => {
-                      setBackgroundImage('/assets/stage_anchor.jpeg');
+                      setBackgroundImage('/assets/stage_continental_xmas.jpg');
                       if (selectedCampaignId !== 'global') setIsCustomForSelected(true);
                     }}
                     className="admin-btn"
@@ -437,13 +437,13 @@ export default function ThemeSettings({ initialCampaignId }) {
                   <button
                     type="button"
                     onClick={() => {
-                      setLogoUrl('/assets/AnchorLogo.png');
+                      setLogoUrl('/assets/ContinentalLogo.png');
                       if (selectedCampaignId !== 'global') setIsCustomForSelected(true);
                     }}
                     className="admin-btn"
                     style={{ fontSize: '0.8rem', padding: '6px 12px', background: 'rgba(255,255,255,0.08)', color: '#CBD5E1' }}
                   >
-                    Reset to Anchor Logo
+                    Reset to Continental Logo
                   </button>
                 </div>
               </div>
@@ -502,7 +502,7 @@ export default function ThemeSettings({ initialCampaignId }) {
                   <button
                     type="button"
                     onClick={() => {
-                      setCenterLogoUrl('/assets/AnchorLogo.png');
+                      setCenterLogoUrl('/assets/ContinentalLogo.png');
                       if (selectedCampaignId !== 'global') setIsCustomForSelected(true);
                     }}
                     className="admin-btn"
@@ -720,7 +720,7 @@ export default function ThemeSettings({ initialCampaignId }) {
               </div>
 
               <div style={{ position: 'relative', zIndex: 2, textAlign: 'center', fontSize: '0.72rem', color: '#CBD5E1', background: 'rgba(0, 23, 61, 0.7)', padding: '4px 10px', borderRadius: '6px' }}>
-                {activeGifts.length} Slots • {selectedCampaignId === 'global' ? 'Default Anchor Slices' : `${currentCamp?.name} Slices`}
+                {activeGifts.length} Slots • {selectedCampaignId === 'global' ? 'Default Continental Slices' : `${currentCamp?.name} Slices`}
               </div>
             </div>
           </div>

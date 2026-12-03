@@ -1,8 +1,8 @@
 {
   "theme": {
     "backgroundImage": "/assets/stage_continental_xmas.jpg",
-    "logoUrl": "/assets/AnchorLogo.png",
-    "centerLogoUrl": "/assets/AnchorLogo.png",
+    "logoUrl": "/assets/ContinentalLogo.png",
+    "centerLogoUrl": "/assets/ContinentalLogo.png",
     "primaryColor": "#003882",
     "primaryDarkColor": "#00173D",
     "secondaryColor": "#00509E",
@@ -84,10 +84,10 @@
       "status": "active",
       "durationMinutes": 120,
       "startTime": "2026-12-03T05:21:47.920Z",
-      "startDate": "2026-12-03",
-      "endDate": "2026-12-25",
-      "workingHoursStart": "08:30",
-      "workingHoursEnd": "17:00",
+      "startDate": "2026-12-07",
+      "endDate": "2026-12-23",
+      "workingHoursStart": "09:00",
+      "workingHoursEnd": "14:00",
       "dailySpinLimit": 2,
       "assignedLocations": [
         "loc-1796304313778"
@@ -209,7 +209,8 @@
       },
       "spinDurationSeconds": 10,
       "targetParticipants": 400,
-      "excludePreviousWinners": true
+      "excludePreviousWinners": true,
+      "excludeWeekends": true
     }
   ],
   "spinLogs": [

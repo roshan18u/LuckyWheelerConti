@@ -6,12 +6,12 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const DB_FILE = path.join(__dirname, 'data.json');
 
-// Initial seed data for Anchor brand
+// Initial seed data for Continental brand
 const initialData = {
   theme: {
-    backgroundImage: '/assets/stage_anchor.jpeg',
-    logoUrl: '/assets/AnchorLogo.png',
-    centerLogoUrl: '/assets/AnchorLogo.png',
+    backgroundImage: '/assets/stage_continental_xmas.jpg',
+    logoUrl: '/assets/ContinentalLogo.png',
+    centerLogoUrl: '/assets/ContinentalLogo.png',
     primaryColor: '#003882',
     primaryDarkColor: '#00173D',
     secondaryColor: '#00509E',
@@ -62,8 +62,8 @@ const initialData = {
   campaigns: [
     {
       id: 'camp-anchor-fest-2026',
-      name: 'Anchor Grand Promotion 2026',
-      description: 'Anchor customer spin & win promotion activation across retail hubs.',
+      name: 'Continental X-mas Celebration 2026',
+      description: 'Continental Insurance staff spin & win raffle.',
       status: 'active',
       durationMinutes: 180,
       startTime: new Date().toISOString(),
