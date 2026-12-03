@@ -88,6 +88,17 @@ const evaluatePromotionSchedule = (campaign, now = new Date()) => {
     };
   }
 
+  if (campaign.excludeWeekends) {
+    const dayOfWeek = now.getDay(); // 0 = Sunday, 6 = Saturday
+    if (dayOfWeek === 0 || dayOfWeek === 6) {
+      return {
+        isOpen: false,
+        code: 'WEEKEND_EXCLUDED',
+        reason: 'This promotion is only active on weekdays (Monday to Friday).'
+      };
+    }
+  }
+
   const startMin = parseTimeMinutes(campaign.workingHoursStart);
   const endMin = parseTimeMinutes(campaign.workingHoursEnd);
   if (startMin !== null && endMin !== null) {
@@ -326,6 +337,10 @@ app.post('/api/campaigns', (req, res) => {
     workingHoursStart: req.body.workingHoursStart || '08:30',
     workingHoursEnd: req.body.workingHoursEnd || '17:00',
     dailySpinLimit: Number(req.body.dailySpinLimit) > 0 ? Number(req.body.dailySpinLimit) : 3,
+    spinDurationSeconds: Number(req.body.spinDurationSeconds) > 0 ? Number(req.body.spinDurationSeconds) : 5,
+    targetParticipants: Number(req.body.targetParticipants) || 0,
+    excludePreviousWinners: Boolean(req.body.excludePreviousWinners),
+    excludeWeekends: Boolean(req.body.excludeWeekends),
     assignedLocations: req.body.assignedLocations || [],
     totalSpins: 0,
     totalPrizesWon: 0,
@@ -520,7 +535,19 @@ app.post('/api/campaigns/:id/spin', (req, res) => {
   }
 
   try {
-    const outcome = determineSpinOutcome(campaign, location.id, operator);
+    const campLogs = (data.spinLogs || []).filter(l => l.campaignId === campaign.id);
+    const todayLogs = campLogs.filter(l => getLocalDateString(new Date(l.timestamp)) === todayStr);
+    const spinsDoneToday = todayLogs.length;
+    const prizesWonToday = todayLogs.filter(l => l.isPrize).length;
+    const hasWonPreviously = epf
+      ? campLogs.some(l => l.isPrize && normalizeEpf(l.epf) === epf)
+      : false;
+
+    const outcome = determineSpinOutcome(campaign, location.id, operator, {
+      spinsDoneToday,
+      prizesWonToday,
+      hasWonPreviously
+    });
 
     if (outcome.isPrize) {
       const giftToUpdate = campaign.gifts.find(g => g.id === outcome.selectedGift.id);
@@ -794,6 +821,25 @@ app.post('/api/upload', upload.single('file'), (req, res) => {
 // ==========================================
 // 8. AUDIT LOGS API
 // ==========================================
+app.get('/api/campaigns/:id/winners', (req, res) => {
+  const data = db.read();
+  const limit = Number(req.query.limit) || 100;
+  const winners = (data.spinLogs || [])
+    .filter(l => l.campaignId === req.params.id && l.isPrize)
+    .slice(0, limit)
+    .map(l => ({
+      id: l.id,
+      epf: l.epf || '',
+      operatorName: l.operatorName || '',
+      locationName: l.locationName || '',
+      giftName: l.giftName,
+      giftImage: l.giftImage || '',
+      slotNumber: l.slotNumber,
+      timestamp: l.timestamp
+    }));
+  res.json(winners);
+});
+
 app.get('/api/logs', (req, res) => {
   const data = db.read();
   const { campaignId, locationId, limit = 100 } = req.query;

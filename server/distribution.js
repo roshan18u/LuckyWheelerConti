@@ -12,7 +12,7 @@
  *    Prizes can NEVER be depleted early.
  * 4. Zero-Inventory Guard: Any gift with remainingInventory <= 0 can NEVER be selected.
  */
-export function determineSpinOutcome(campaign, locationId, operatorUser) {
+export function determineSpinOutcome(campaign, locationId, operatorUser, context = {}) {
   // Always sort gifts strictly by slotNumber ascending
   const rawGifts = campaign.gifts || [];
   const gifts = [...rawGifts].sort((a, b) => (Number(a.slotNumber) || 0) - (Number(b.slotNumber) || 0));
@@ -23,6 +23,151 @@ export function determineSpinOutcome(campaign, locationId, operatorUser) {
 
   if (activeGifts.length === 0) {
     throw new Error('No active segments configured in this campaign.');
+  }
+
+  // Helper to return a non-prize outcome
+  const buildNonPrize = (reason, extraPacing = {}) => {
+    const fallback = nonPrizes.length > 0
+      ? nonPrizes[Math.floor(Math.random() * nonPrizes.length)]
+      : activeGifts[0];
+    const idx = gifts.findIndex(g => g.id === fallback.id);
+    return {
+      selectedGift: fallback,
+      index: idx,
+      slotNumber: fallback.slotNumber,
+      isPrize: false,
+      reason,
+      pacingInfo: extraPacing
+    };
+  };
+
+  // Guard 0: Exclude previous winners if configured
+  if (campaign.excludePreviousWinners && context.hasWonPreviously) {
+    return buildNonPrize('Previous winners are excluded from winning another prize in this campaign.', {
+      status: 'excluded_previous_winner'
+    });
+  }
+
+  // Guard A: Are all prizes depleted (0 inventory)?
+  if (eligiblePrizes.length === 0) {
+    return buildNonPrize('All prize inventory depleted (0 remaining stock)', {
+      status: 'out_of_stock'
+    });
+  }
+
+  // =========================================================================
+  // MODE 1: TARGET PARTICIPANTS DYNAMIC DAILY PACING (when targetParticipants > 0)
+  // =========================================================================
+  const targetParticipants = Number(campaign.targetParticipants) || 0;
+  if (targetParticipants > 0) {
+    const totalInitialPrizeUnits = activeGifts
+      .filter(g => g.isPrize)
+      .reduce((sum, g) => sum + (Number(g.totalInventory) || 0), 0);
+    const totalRemainingPrizeUnits = activeGifts
+      .filter(g => g.isPrize)
+      .reduce((sum, g) => sum + (Number(g.remainingInventory) || 0), 0);
+    const totalPrizeUnitsGiven = Math.max(0, totalInitialPrizeUnits - totalRemainingPrizeUnits);
+
+    let totalDays = 1;
+    let dayIndex = 1;
+    if (campaign.startDate && campaign.endDate) {
+      const startD = new Date(`${campaign.startDate}T00:00:00`);
+      const endD = new Date(`${campaign.endDate}T00:00:00`);
+      const nowDate = new Date();
+      const todayMidnight = new Date(nowDate.getFullYear(), nowDate.getMonth(), nowDate.getDate());
+
+      if (campaign.excludeWeekends) {
+        let activeTotal = 0;
+        let activeElapsed = 0;
+        const cur = new Date(startD.getTime());
+        while (cur.getTime() <= endD.getTime()) {
+          const dow = cur.getDay();
+          if (dow !== 0 && dow !== 6) {
+            activeTotal += 1;
+            if (cur.getTime() <= todayMidnight.getTime()) {
+              activeElapsed += 1;
+            }
+          }
+          cur.setDate(cur.getDate() + 1);
+        }
+        totalDays = Math.max(1, activeTotal);
+        dayIndex = Math.max(1, Math.min(totalDays, activeElapsed || 1));
+      } else {
+        totalDays = Math.max(1, Math.floor((endD.getTime() - startD.getTime()) / (24 * 60 * 60 * 1000)) + 1);
+        const completedDays = Math.max(0, Math.min(totalDays - 1, Math.floor((todayMidnight.getTime() - startD.getTime()) / (24 * 60 * 60 * 1000))));
+        dayIndex = Math.max(1, Math.min(totalDays, completedDays + 1));
+      }
+    }
+
+    const prizesWonToday = Math.max(0, Number(context.prizesWonToday) || 0);
+    const prizesWonBeforeToday = Math.max(0, totalPrizeUnitsGiven - prizesWonToday);
+    const targetCumulativeByEndOfToday = Math.min(
+      totalInitialPrizeUnits,
+      Math.ceil((dayIndex / totalDays) * totalInitialPrizeUnits)
+    );
+    const dailyAllocatedGifts = Math.max(0, targetCumulativeByEndOfToday - prizesWonBeforeToday);
+    const dailyRemainingGifts = Math.min(
+      totalRemainingPrizeUnits,
+      Math.max(0, dailyAllocatedGifts - prizesWonToday)
+    );
+
+    const dailySpinLimit = Number(campaign.dailySpinLimit) > 0 ? Number(campaign.dailySpinLimit) : 3;
+    const dailyTargetSpins = targetParticipants * dailySpinLimit;
+    const spinsDoneToday = Math.max(0, Number(context.spinsDoneToday) || 0);
+    const dailyPendingSpins = Math.max(1, dailyTargetSpins - spinsDoneToday);
+
+    const winProbability = dailyRemainingGifts > 0
+      ? Math.min(1.0, dailyRemainingGifts / dailyPendingSpins)
+      : 0;
+
+    const dynamicPacingInfo = {
+      mode: 'participant_dynamic',
+      targetParticipants,
+      dailySpinLimit,
+      dailyTargetSpins,
+      spinsDoneToday,
+      dailyPendingSpins,
+      totalDays,
+      dayIndex,
+      dailyAllocatedGifts,
+      prizesWonToday,
+      dailyRemainingGifts,
+      winProbabilityPercent: Math.round(winProbability * 10000) / 100
+    };
+
+    if (dailyRemainingGifts <= 0) {
+      return buildNonPrize(
+        `Daily gift allocation satisfied (${prizesWonToday}/${dailyAllocatedGifts} gifts awarded today).`,
+        { ...dynamicPacingInfo, status: 'daily_gift_quota_satisfied' }
+      );
+    }
+
+    if (Math.random() >= winProbability) {
+      return buildNonPrize(
+        `Spin did not match dynamic gift criteria (${dynamicPacingInfo.winProbabilityPercent}% chance; ${dailyRemainingGifts} gifts left / ${dailyPendingSpins} pending spins).`,
+        { ...dynamicPacingInfo, status: 'dynamic_criteria_try_again' }
+      );
+    }
+
+    // Won! Pick from eligible prizes respecting slices
+    const prizePool = [];
+    for (const seg of eligiblePrizes) {
+      const slices = Math.max(1, Number(seg.slices) || 1);
+      for (let i = 0; i < slices; i++) {
+        prizePool.push(seg);
+      }
+    }
+    const chosenPrize = prizePool[Math.floor(Math.random() * prizePool.length)];
+    const prizeIdx = gifts.findIndex(g => g.id === chosenPrize.id);
+
+    return {
+      selectedGift: chosenPrize,
+      index: prizeIdx,
+      slotNumber: chosenPrize.slotNumber,
+      isPrize: true,
+      reason: `Winner selected via dynamic participant pacing (${dynamicPacingInfo.winProbabilityPercent}% chance; ${dailyRemainingGifts} gifts / ${dailyPendingSpins} pending spins).`,
+      pacingInfo: { ...dynamicPacingInfo, status: 'prize_won' }
+    };
   }
 
   // 1. Calculate Campaign Duration & Inventory

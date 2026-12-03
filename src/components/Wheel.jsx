@@ -44,7 +44,8 @@ export default function Wheel({
   enableSeparationLine = true,
   wheelArrowColor = '#E30613',
   wheelArrowGlowColor = '#00E5FF',
-  centerLogo = '/assets/AnchorLogo.png'
+  centerLogo = '/assets/AnchorLogo.png',
+  spinDurationSeconds = 5
 }) {
   const [rotationDeg, setRotationDeg] = useState(0);
   const [isRotating, setIsRotating] = useState(false);
@@ -92,8 +93,9 @@ export default function Wheel({
     let delta = (targetAngle - currentAngle) % 360;
     if (delta < 0) delta += 360;
     
-    // Add 8 full revolutions (2880 deg) + forward delta
-    const fullSpins = 8 * 360;
+    const durationSec = Math.max(1, Number(spinDurationSeconds) || 5);
+    // Scale revolutions with spin duration so speed feels natural
+    const fullSpins = Math.max(3, Math.round(durationSec * 1.6)) * 360;
     const nextRotation = rotationRef.current + fullSpins + delta;
     
     rotationRef.current = nextRotation;
@@ -104,7 +106,7 @@ export default function Wheel({
     spinTimeoutRef.current = setTimeout(() => {
       setIsRotating(false);
       onStopSpinning(prizes[targetIdx]);
-    }, 5000);
+    }, durationSec * 1000);
   };
 
   const N = Math.max(1, prizes.length);
@@ -119,7 +121,7 @@ export default function Wheel({
         position: 'absolute',
         inset: 0,
         transform: `rotate(${rotationDeg}deg)`,
-        transition: isRotating ? 'transform 5s cubic-bezier(0.32, 0, 0.15, 1)' : 'none',
+        transition: isRotating ? `transform ${Math.max(1, Number(spinDurationSeconds) || 5)}s cubic-bezier(0.32, 0, 0.15, 1)` : 'none',
         width: '100%',
         height: '100%'
       }}>

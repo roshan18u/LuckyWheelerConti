@@ -4,7 +4,7 @@ import WinnerModal from '../components/WinnerModal';
 import TryAgainModal from '../components/TryAgainModal';
 import { sounds } from '../components/SoundManager';
 import { api } from '../services/api';
-import { Maximize2, Minimize2, Volume2, VolumeX, Shield, LogOut, AlertTriangle, UserCheck } from 'lucide-react';
+import { Maximize2, Minimize2, Volume2, VolumeX, Shield, LogOut, AlertTriangle, UserCheck, Trophy, X, Gift } from 'lucide-react';
 
 export default function GamePage({
   campaignId,
@@ -28,6 +28,9 @@ export default function GamePage({
   const [currentWinner, setCurrentWinner] = useState(null);
   const [showWinnerModal, setShowWinnerModal] = useState(false);
   const [showTryAgainModal, setShowTryAgainModal] = useState(false);
+  const [showWinnersModal, setShowWinnersModal] = useState(false);
+  const [winnersList, setWinnersList] = useState([]);
+  const [winnersLoading, setWinnersLoading] = useState(false);
   
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [isMuted, setIsMuted] = useState(false);
@@ -139,6 +142,24 @@ export default function GamePage({
     return () => document.removeEventListener('fullscreenchange', handleFs);
   }, []);
 
+  // In public intranet link mode, enter fullscreen automatically if allowed,
+  // or on the first user tap/click (browsers require a user gesture for Fullscreen API).
+  useEffect(() => {
+    if (!isPublicStaffMode) return;
+    if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+      document.documentElement.requestFullscreen().catch(() => {});
+    }
+    const enterFullscreenOnFirstInteraction = () => {
+      if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      }
+    };
+    document.addEventListener('pointerdown', enterFullscreenOnFirstInteraction, { once: true });
+    return () => {
+      document.removeEventListener('pointerdown', enterFullscreenOnFirstInteraction);
+    };
+  }, [isPublicStaffMode]);
+
   const toggleFullscreen = () => {
     if (!document.fullscreenElement) {
       document.documentElement.requestFullscreen().catch(err => {
@@ -155,10 +176,25 @@ export default function GamePage({
     sounds.setMuted(next);
   };
 
+  const handleOpenWinners = async (e) => {
+    if (e) e.stopPropagation();
+    if (!campaign?.id) return;
+    setShowWinnersModal(true);
+    setWinnersLoading(true);
+    try {
+      const data = await api.getCampaignWinners(campaign.id);
+      setWinnersList(Array.isArray(data) ? data : []);
+    } catch (err) {
+      console.error('Failed to load winners:', err);
+    } finally {
+      setWinnersLoading(false);
+    }
+  };
+
   // Trigger Spin Action - Request outcome FIRST, then animate to exact slot!
   const handleSpinClick = async (e) => {
     if (e) e.stopPropagation();
-    if (isSpinning || showWinnerModal || showTryAgainModal) return;
+    if (isSpinning || showWinnerModal || showTryAgainModal || showWinnersModal) return;
 
     if (isPublicStaffMode && staffStatus && staffStatus.spinsRemaining <= 0) {
       setSpinError(`Daily spin limit reached! Staff EPF ${staffStatus.epf} has already used all ${staffStatus.dailyLimit} daily spins for today. Please try again tomorrow.`);
@@ -277,7 +313,7 @@ export default function GamePage({
       className="app-container"
       style={{ backgroundImage: `url(${bgImage})` }}
       onClick={() => {
-        if (!isSpinning && !showWinnerModal && !showTryAgainModal && !isDailyLimitReached) {
+        if (!isSpinning && !showWinnerModal && !showTryAgainModal && !showWinnersModal && !isDailyLimitReached) {
           handleSpinClick();
         }
       }}
@@ -333,6 +369,7 @@ export default function GamePage({
           wheelArrowColor={theme?.wheelArrowColor}
           wheelArrowGlowColor={theme?.wheelArrowGlowColor}
           centerLogo={centerLogo}
+          spinDurationSeconds={Number(campaign?.spinDurationSeconds) || 5}
         />
       </main>
 
@@ -370,6 +407,10 @@ export default function GamePage({
 
       {/* Bottom Floating Controls */}
       <div className="controls-floating-panel" onClick={(e) => e.stopPropagation()}>
+        <button onClick={handleOpenWinners} className="icon-circle-btn" title="Winner List">
+          <Trophy size={20} color="#FFB800" />
+        </button>
+
         <button onClick={toggleMute} className="icon-circle-btn" title={isMuted ? 'Unmute' : 'Mute'}>
           {isMuted ? <VolumeX size={20} /> : <Volume2 size={20} />}
         </button>
@@ -406,6 +447,121 @@ export default function GamePage({
         onClose={() => setShowTryAgainModal(false)}
         title={currentWinner?.selectedGift?.name || "SO CLOSE!"}
       />
+
+      {/* Winners List Modal */}
+      {showWinnersModal && (
+        <div
+          onClick={(e) => {
+            e.stopPropagation();
+            setShowWinnersModal(false);
+          }}
+          style={{
+            position: 'fixed',
+            inset: 0,
+            zIndex: 100,
+            background: 'rgba(0, 10, 30, 0.78)',
+            backdropFilter: 'blur(6px)',
+            display: 'flex',
+            justifyContent: 'center',
+            alignItems: 'center',
+            padding: '16px'
+          }}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            style={{
+              width: '100%',
+              maxWidth: '620px',
+              maxHeight: '80vh',
+              background: 'linear-gradient(180deg, #001F4D 0%, #001230 100%)',
+              border: '2px solid #FFB800',
+              borderRadius: '18px',
+              boxShadow: '0 24px 60px rgba(0, 0, 0, 0.65)',
+              display: 'flex',
+              flexDirection: 'column',
+              overflow: 'hidden'
+            }}
+          >
+            <div style={{
+              padding: '16px 20px',
+              borderBottom: '1px solid rgba(255, 184, 0, 0.25)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between'
+            }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                <Trophy size={22} color="#FFB800" />
+                <h3 style={{ margin: 0, color: '#FFB800', fontSize: '1.15rem', fontFamily: 'var(--font-heading)' }}>
+                  Winner List ({winnersList.length})
+                </h3>
+              </div>
+              <button
+                onClick={() => setShowWinnersModal(false)}
+                style={{
+                  background: 'rgba(255,255,255,0.08)',
+                  border: '1px solid rgba(255,255,255,0.2)',
+                  borderRadius: '8px',
+                  color: '#FFFFFF',
+                  padding: '6px',
+                  cursor: 'pointer',
+                  display: 'flex'
+                }}
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            <div style={{ padding: '14px 20px', overflowY: 'auto', flex: 1 }}>
+              {winnersLoading ? (
+                <div style={{ textAlign: 'center', padding: '32px', color: '#FFB800' }}>
+                  Loading winners...
+                </div>
+              ) : winnersList.length === 0 ? (
+                <div style={{ textAlign: 'center', padding: '32px', color: '#94A3B8' }}>
+                  No prizes won yet for this promotion.
+                </div>
+              ) : (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                  {winnersList.map((w, idx) => (
+                    <div
+                      key={w.id || idx}
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        gap: '12px',
+                        padding: '10px 14px',
+                        background: 'rgba(255, 255, 255, 0.05)',
+                        border: '1px solid rgba(255, 255, 255, 0.1)',
+                        borderRadius: '10px'
+                      }}
+                    >
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0 }}>
+                        {w.giftImage ? (
+                          <img src={w.giftImage} alt="" style={{ width: '36px', height: '36px', objectFit: 'contain', borderRadius: '6px' }} />
+                        ) : (
+                          <Gift size={24} color="#FFB800" />
+                        )}
+                        <div style={{ minWidth: 0 }}>
+                          <div style={{ fontWeight: '700', color: '#FFB800', fontSize: '0.95rem' }}>
+                            {w.giftName}
+                          </div>
+                          <div style={{ fontSize: '0.8rem', color: '#CBD5E1' }}>
+                            {w.epf ? `EPF: ${w.epf}` : (w.operatorName || w.locationName || 'Staff')}
+                          </div>
+                        </div>
+                      </div>
+                      <div style={{ fontSize: '0.75rem', color: '#94A3B8', textAlign: 'right', flexShrink: 0 }}>
+                        {new Date(w.timestamp).toLocaleString()}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

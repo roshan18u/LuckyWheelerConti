@@ -115,6 +115,7 @@ export const api = {
   },
 
   // Audit Logs
+  getCampaignWinners: (campaignId) => request(`/campaigns/${campaignId}/winners`),
   getLogs: (params = {}) => {
     const query = new URLSearchParams(params).toString();
     return request(`/logs?${query}`);

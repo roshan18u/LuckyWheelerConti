@@ -1,6 +1,6 @@
 {
   "theme": {
-    "backgroundImage": "/assets/stage_anchor.jpeg",
+    "backgroundImage": "/assets/stage_continental_xmas.jpg",
     "logoUrl": "/assets/AnchorLogo.png",
     "centerLogoUrl": "/assets/AnchorLogo.png",
     "primaryColor": "#003882",
@@ -15,7 +15,7 @@
     "segmentStrokeWidth": 3,
     "enableSeparationLine": true,
     "hideLogo": false,
-    "spinAudioUrl": "",
+    "spinAudioUrl": "/uploads/1796280328159-94949331.mp3",
     "wonAudioUrl": "",
     "loseAudioUrl": ""
   },
@@ -27,7 +27,7 @@
       "name": "System Administrator",
       "role": "admin",
       "assignedLocations": [
-        "loc-1795427025952"
+        "loc-1796304313778"
       ],
       "assignedCampaigns": []
     },
@@ -38,11 +38,9 @@
       "name": "Saman Kumara (Port City Hub)",
       "role": "operator",
       "assignedLocations": [
-        "loc-1795427025952"
+        "loc-1796304313778"
       ],
-      "assignedCampaigns": [
-        "camp-1795426874082"
-      ]
+      "assignedCampaigns": []
     },
     {
       "id": "usr-op-kandy",
@@ -51,7 +49,7 @@
       "name": "Nalaka Bandara (Outlet Center)",
       "role": "operator",
       "assignedLocations": [
-        "loc-1795427025952"
+        "loc-1796304313778"
       ],
       "assignedCampaigns": []
     },
@@ -62,273 +60,23 @@
       "name": "Dilshan Silva (Mall Outlet)",
       "role": "operator",
       "assignedLocations": [
-        "loc-1795427025952"
+        "loc-1796304313778"
       ],
       "assignedCampaigns": []
     }
   ],
   "locations": [
     {
-      "id": "loc-1795427025952",
-      "name": "One Galle Face",
-      "code": "OGF1",
-      "city": "Colombo",
-      "assignedCampaignId": "camp-1795426874082",
-      "spinCount": 22,
-      "winCount": 5
+      "id": "loc-1796304313778",
+      "name": "CPC ",
+      "code": "cpc01",
+      "city": "Kohuwala",
+      "assignedCampaignId": "camp-1796275307971",
+      "spinCount": 0,
+      "winCount": 0
     }
   ],
   "campaigns": [
-    {
-      "id": "camp-1795423383282",
-      "name": "Double Money",
-      "description": "Anchor customer spin & win promotion activation",
-      "status": "active",
-      "durationMinutes": 120,
-      "startTime": "2026-11-24T03:08:02.532Z",
-      "assignedLocations": [
-        "loc-1795427025952"
-      ],
-      "totalSpins": 2,
-      "totalPrizesWon": 1,
-      "gifts": [
-        {
-          "id": "gift-1795423383295-1",
-          "slotNumber": 1,
-          "name": "x 1",
-          "color": "#003882",
-          "imageUrl": "/uploads/1795424495797-250590149.jpg",
-          "totalInventory": 25,
-          "remainingInventory": 25,
-          "isPrize": true,
-          "slices": 1,
-          "isEnabled": true
-        },
-        {
-          "id": "gift-1795423383295-2",
-          "slotNumber": 2,
-          "name": "x 0.5",
-          "color": "#00173D",
-          "imageUrl": "/uploads/1795424500438-367234957.jpg",
-          "totalInventory": 20,
-          "remainingInventory": 20,
-          "isPrize": true,
-          "slices": 1,
-          "isEnabled": true
-        },
-        {
-          "id": "gift-1795423485732-373",
-          "slotNumber": 3,
-          "name": "x 1",
-          "color": "#FFB800",
-          "imageUrl": "/uploads/1795424504200-77714092.jpg",
-          "totalInventory": 20,
-          "remainingInventory": 20,
-          "isPrize": true,
-          "slices": 1,
-          "isEnabled": true
-        },
-        {
-          "id": "gift-1795423527458-531",
-          "slotNumber": 4,
-          "name": "x 2",
-          "color": "#00509E",
-          "imageUrl": "/uploads/1795424509750-512757517.jpg",
-          "totalInventory": 20,
-          "remainingInventory": 20,
-          "isPrize": true,
-          "slices": 1,
-          "isEnabled": true
-        },
-        {
-          "id": "gift-1795423548586-735",
-          "slotNumber": 5,
-          "name": "x 0.5",
-          "color": "#00838F",
-          "imageUrl": "/uploads/1795424514172-203661042.jpg",
-          "totalInventory": 50,
-          "remainingInventory": 50,
-          "isPrize": true,
-          "slices": 1,
-          "isEnabled": true
-        },
-        {
-          "id": "gift-1795423561172-652",
-          "slotNumber": 6,
-          "name": "x 1",
-          "color": "#00173D",
-          "imageUrl": "/uploads/1795424517107-712154627.jpg",
-          "totalInventory": 20,
-          "remainingInventory": 20,
-          "isPrize": true,
-          "slices": 1,
-          "isEnabled": true
-        },
-        {
-          "id": "gift-1795423569497-852",
-          "slotNumber": 7,
-          "name": "x 0.5",
-          "color": "#FF6B00",
-          "imageUrl": "/uploads/1795424520766-74295827.jpg",
-          "totalInventory": 20,
-          "remainingInventory": 20,
-          "isPrize": true,
-          "slices": 1,
-          "isEnabled": true
-        },
-        {
-          "id": "gift-1795423586996-765",
-          "slotNumber": 8,
-          "name": "x 3",
-          "color": "#002F6C",
-          "imageUrl": "/uploads/1795424524350-606519609.jpg",
-          "totalInventory": 2,
-          "remainingInventory": 1,
-          "isPrize": true,
-          "slices": 1,
-          "isEnabled": true
-        },
-        {
-          "id": "gift-1795424393225-81",
-          "slotNumber": 9,
-          "name": "0.25",
-          "color": "#003882",
-          "imageUrl": "/uploads/1795424529395-620730768.jpg",
-          "totalInventory": 20,
-          "remainingInventory": 20,
-          "isPrize": true,
-          "slices": 1,
-          "isEnabled": true
-        },
-        {
-          "id": "gift-1795424405715-197",
-          "slotNumber": 10,
-          "name": "Try Again",
-          "color": "#E30613",
-          "imageUrl": "/uploads/1795424566034-388200808.jpg",
-          "totalInventory": 20,
-          "remainingInventory": 20,
-          "isPrize": false,
-          "slices": 1,
-          "isEnabled": true
-        }
-      ],
-      "lastPrizeWonTime": "2026-11-24T03:08:22.375Z",
-      "nextPrizeEligibleTime": "2026-11-24T03:08:51.275Z"
-    },
-    {
-      "id": "camp-1795426874082",
-      "name": "New Anchor Promotion Campaign 2026",
-      "description": "Anchor customer spin & win promotion activation",
-      "status": "active",
-      "durationMinutes": 120,
-      "startTime": "2026-11-24T08:15:41.551Z",
-      "assignedLocations": [
-        "loc-1795427025952"
-      ],
-      "totalSpins": 1,
-      "totalPrizesWon": 1,
-      "gifts": [
-        {
-          "id": "gift-1795426874078-1",
-          "slotNumber": 1,
-          "name": "Anchor umbrella",
-          "color": "#003882",
-          "imageUrl": "/uploads/1795426906808-917790741.png",
-          "totalInventory": 25,
-          "remainingInventory": 25,
-          "isPrize": true,
-          "slices": 1,
-          "isEnabled": true
-        },
-        {
-          "id": "gift-1795426874078-2",
-          "slotNumber": 2,
-          "name": "Better Luck Next Time",
-          "color": "#00173D",
-          "imageUrl": "",
-          "totalInventory": 9999,
-          "remainingInventory": 9999,
-          "isPrize": false,
-          "slices": 1,
-          "isEnabled": true
-        },
-        {
-          "id": "gift-1795426911994-620",
-          "slotNumber": 3,
-          "name": "Anchor t shirt ",
-          "color": "#FFB800",
-          "imageUrl": "/uploads/1795426928939-476580981.png",
-          "totalInventory": 20,
-          "remainingInventory": 20,
-          "isPrize": true,
-          "slices": 1,
-          "isEnabled": true
-        },
-        {
-          "id": "gift-1795426932591-516",
-          "slotNumber": 4,
-          "name": "Try Again",
-          "color": "#00509E",
-          "imageUrl": "",
-          "totalInventory": 20,
-          "remainingInventory": 20,
-          "isPrize": false,
-          "slices": 1,
-          "isEnabled": true
-        },
-        {
-          "id": "gift-1795426940871-921",
-          "slotNumber": 5,
-          "name": "Anchor cap",
-          "color": "#00838F",
-          "imageUrl": "/uploads/1795426957982-464011776.png",
-          "totalInventory": 20,
-          "remainingInventory": 19,
-          "isPrize": true,
-          "slices": 1,
-          "isEnabled": true
-        },
-        {
-          "id": "gift-1795426961430-539",
-          "slotNumber": 6,
-          "name": "Better Luck Next Time",
-          "color": "#00173D",
-          "imageUrl": "",
-          "totalInventory": 20,
-          "remainingInventory": 20,
-          "isPrize": false,
-          "slices": 1,
-          "isEnabled": true
-        },
-        {
-          "id": "gift-1795426962434-581",
-          "slotNumber": 7,
-          "name": "Anchor mug",
-          "color": "#FF6B00",
-          "imageUrl": "/uploads/1795426989934-557160557.png",
-          "totalInventory": 20,
-          "remainingInventory": 20,
-          "isPrize": true,
-          "slices": 1,
-          "isEnabled": true
-        },
-        {
-          "id": "gift-1795426962896-103",
-          "slotNumber": 8,
-          "name": "Try Again",
-          "color": "#002F6C",
-          "imageUrl": "",
-          "totalInventory": 20,
-          "remainingInventory": 20,
-          "isPrize": false,
-          "slices": 1,
-          "isEnabled": true
-        }
-      ],
-      "lastPrizeWonTime": "2026-11-24T13:30:26.384Z",
-      "nextPrizeEligibleTime": "2026-11-24T13:31:34.879Z"
-    },
     {
       "id": "camp-1796275307971",
       "name": "Continental X-mas Celebration 2026",
@@ -340,11 +88,11 @@
       "endDate": "2026-12-25",
       "workingHoursStart": "08:30",
       "workingHoursEnd": "17:00",
-      "dailySpinLimit": 3,
+      "dailySpinLimit": 2,
       "assignedLocations": [
-        "loc-1795427025952"
+        "loc-1796304313778"
       ],
-      "totalSpins": 3,
+      "totalSpins": 18,
       "totalPrizesWon": 0,
       "gifts": [
         {
@@ -353,8 +101,8 @@
           "name": "Ritzbury chocolate fingers",
           "color": "#003882",
           "imageUrl": "/uploads/1796275547631-506268603.png",
-          "totalInventory": 10,
-          "remainingInventory": 10,
+          "totalInventory": 60,
+          "remainingInventory": 60,
           "isPrize": true,
           "slices": 1,
           "isEnabled": true
@@ -443,10 +191,283 @@
           "slices": 1,
           "isEnabled": true
         }
-      ]
+      ],
+      "theme": {
+        "backgroundImage": "/assets/stage_continental_xmas.jpg",
+        "logoUrl": "/uploads/1796278960378-90593723.webp",
+        "centerLogoUrl": "/uploads/1796279100904-920115222.png",
+        "primaryColor": "#003882",
+        "primaryDarkColor": "#00173D",
+        "accentColor": "#E30613",
+        "wheelBorderColor": "#FFB800",
+        "wheelArrowColor": "#E30613",
+        "logoGlowColor": "#00E5FF",
+        "segmentStrokeColor": "#FFFFFF",
+        "segmentStrokeWidth": 3,
+        "enableSeparationLine": true,
+        "hideLogo": false
+      },
+      "spinDurationSeconds": 10,
+      "targetParticipants": 400,
+      "excludePreviousWinners": true
     }
   ],
   "spinLogs": [
+    {
+      "id": "spin-1796289133704-910",
+      "campaignId": "camp-1796275307971",
+      "campaignName": "Continental X-mas Celebration 2026",
+      "locationId": "intranet",
+      "locationName": "Intranet Portal",
+      "operatorId": "epf-CI2315",
+      "operatorName": "Staff EPF: CI2315",
+      "epf": "CI2315",
+      "giftId": "gift-1796275388418-483",
+      "giftName": "Try Again",
+      "giftImage": "",
+      "isPrize": false,
+      "slotNumber": 3,
+      "timestamp": "2026-12-03T09:12:13.704Z",
+      "remainingAfter": 20
+    },
+    {
+      "id": "spin-1796289115954-230",
+      "campaignId": "camp-1796275307971",
+      "campaignName": "Continental X-mas Celebration 2026",
+      "locationId": "intranet",
+      "locationName": "Intranet Portal",
+      "operatorId": "epf-CI2315",
+      "operatorName": "Staff EPF: CI2315",
+      "epf": "CI2315",
+      "giftId": "gift-1796275389535-489",
+      "giftName": "Try Again",
+      "giftImage": "",
+      "isPrize": false,
+      "slotNumber": 7,
+      "timestamp": "2026-12-03T09:11:55.954Z",
+      "remainingAfter": 20
+    },
+    {
+      "id": "spin-1796289038031-73",
+      "campaignId": "camp-1796275307971",
+      "campaignName": "Continental X-mas Celebration 2026",
+      "locationId": "intranet",
+      "locationName": "Intranet Portal",
+      "operatorId": "epf-CI2315",
+      "operatorName": "Staff EPF: CI2315",
+      "epf": "CI2315",
+      "giftId": "gift-1796275307920-2",
+      "giftName": "Better Luck Next Time",
+      "giftImage": "",
+      "isPrize": false,
+      "slotNumber": 2,
+      "timestamp": "2026-12-03T09:10:38.031Z",
+      "remainingAfter": 9999
+    },
+    {
+      "id": "spin-1796280764007-39",
+      "campaignId": "camp-1796275307971",
+      "campaignName": "Continental X-mas Celebration 2026",
+      "locationId": "intranet",
+      "locationName": "Intranet Portal",
+      "operatorId": "epf-CI2797",
+      "operatorName": "Staff EPF: CI2797",
+      "epf": "CI2797",
+      "giftId": "gift-1796275413741-254",
+      "giftName": "Better Luck Next Time",
+      "giftImage": "",
+      "isPrize": false,
+      "slotNumber": 8,
+      "timestamp": "2026-12-03T06:52:44.007Z",
+      "remainingAfter": 20
+    },
+    {
+      "id": "spin-1796280752681-157",
+      "campaignId": "camp-1796275307971",
+      "campaignName": "Continental X-mas Celebration 2026",
+      "locationId": "intranet",
+      "locationName": "Intranet Portal",
+      "operatorId": "epf-CI2797",
+      "operatorName": "Staff EPF: CI2797",
+      "epf": "CI2797",
+      "giftId": "gift-1796275388913-972",
+      "giftName": "Better Luck Next Time",
+      "giftImage": "",
+      "isPrize": false,
+      "slotNumber": 4,
+      "timestamp": "2026-12-03T06:52:32.682Z",
+      "remainingAfter": 20
+    },
+    {
+      "id": "spin-1796280744263-78",
+      "campaignId": "camp-1796275307971",
+      "campaignName": "Continental X-mas Celebration 2026",
+      "locationId": "intranet",
+      "locationName": "Intranet Portal",
+      "operatorId": "epf-CI2797",
+      "operatorName": "Staff EPF: CI2797",
+      "epf": "CI2797",
+      "giftId": "gift-1796275389535-489",
+      "giftName": "Try Again",
+      "giftImage": "",
+      "isPrize": false,
+      "slotNumber": 7,
+      "timestamp": "2026-12-03T06:52:24.263Z",
+      "remainingAfter": 20
+    },
+    {
+      "id": "spin-1796280508677-394",
+      "campaignId": "camp-1796275307971",
+      "campaignName": "Continental X-mas Celebration 2026",
+      "locationId": "intranet",
+      "locationName": "Intranet Portal",
+      "operatorId": "epf-CI2614",
+      "operatorName": "Staff EPF: CI2614",
+      "epf": "CI2614",
+      "giftId": "gift-1796275388418-483",
+      "giftName": "Try Again",
+      "giftImage": "",
+      "isPrize": false,
+      "slotNumber": 3,
+      "timestamp": "2026-12-03T06:48:28.677Z",
+      "remainingAfter": 20
+    },
+    {
+      "id": "spin-1796280500375-660",
+      "campaignId": "camp-1796275307971",
+      "campaignName": "Continental X-mas Celebration 2026",
+      "locationId": "intranet",
+      "locationName": "Intranet Portal",
+      "operatorId": "epf-CI2614",
+      "operatorName": "Staff EPF: CI2614",
+      "epf": "CI2614",
+      "giftId": "gift-1796275388913-972",
+      "giftName": "Better Luck Next Time",
+      "giftImage": "",
+      "isPrize": false,
+      "slotNumber": 4,
+      "timestamp": "2026-12-03T06:48:20.375Z",
+      "remainingAfter": 20
+    },
+    {
+      "id": "spin-1796280492052-453",
+      "campaignId": "camp-1796275307971",
+      "campaignName": "Continental X-mas Celebration 2026",
+      "locationId": "intranet",
+      "locationName": "Intranet Portal",
+      "operatorId": "epf-CI2614",
+      "operatorName": "Staff EPF: CI2614",
+      "epf": "CI2614",
+      "giftId": "gift-1796275388418-483",
+      "giftName": "Try Again",
+      "giftImage": "",
+      "isPrize": false,
+      "slotNumber": 3,
+      "timestamp": "2026-12-03T06:48:12.052Z",
+      "remainingAfter": 20
+    },
+    {
+      "id": "spin-1796280001396-13",
+      "campaignId": "camp-1796275307971",
+      "campaignName": "Continental X-mas Celebration 2026",
+      "locationId": "intranet",
+      "locationName": "Intranet Portal",
+      "operatorId": "epf-CI1954",
+      "operatorName": "Staff EPF: CI1954",
+      "epf": "CI1954",
+      "giftId": "gift-1796275388418-483",
+      "giftName": "Try Again",
+      "giftImage": "",
+      "isPrize": false,
+      "slotNumber": 3,
+      "timestamp": "2026-12-03T06:40:01.396Z",
+      "remainingAfter": 20
+    },
+    {
+      "id": "spin-1796279992786-927",
+      "campaignId": "camp-1796275307971",
+      "campaignName": "Continental X-mas Celebration 2026",
+      "locationId": "intranet",
+      "locationName": "Intranet Portal",
+      "operatorId": "epf-CI1954",
+      "operatorName": "Staff EPF: CI1954",
+      "epf": "CI1954",
+      "giftId": "gift-1796275389535-489",
+      "giftName": "Try Again",
+      "giftImage": "",
+      "isPrize": false,
+      "slotNumber": 7,
+      "timestamp": "2026-12-03T06:39:52.786Z",
+      "remainingAfter": 20
+    },
+    {
+      "id": "spin-1796279965738-511",
+      "campaignId": "camp-1796275307971",
+      "campaignName": "Continental X-mas Celebration 2026",
+      "locationId": "intranet",
+      "locationName": "Intranet Portal",
+      "operatorId": "epf-CI1954",
+      "operatorName": "Staff EPF: CI1954",
+      "epf": "CI1954",
+      "giftId": "gift-1796275389304-212",
+      "giftName": "Try Again",
+      "giftImage": "",
+      "isPrize": false,
+      "slotNumber": 6,
+      "timestamp": "2026-12-03T06:39:25.738Z",
+      "remainingAfter": 20
+    },
+    {
+      "id": "spin-1796279589765-18",
+      "campaignId": "camp-1796275307971",
+      "campaignName": "Continental X-mas Celebration 2026",
+      "locationId": "loc-1795427025952",
+      "locationName": "One Galle Face",
+      "operatorId": "usr-admin",
+      "operatorName": "System Administrator",
+      "epf": "",
+      "giftId": "gift-1796275413741-254",
+      "giftName": "Better Luck Next Time",
+      "giftImage": "",
+      "isPrize": false,
+      "slotNumber": 8,
+      "timestamp": "2026-12-03T06:33:09.765Z",
+      "remainingAfter": 20
+    },
+    {
+      "id": "spin-1796279402753-951",
+      "campaignId": "camp-1796275307971",
+      "campaignName": "Continental X-mas Celebration 2026",
+      "locationId": "loc-1795427025952",
+      "locationName": "One Galle Face",
+      "operatorId": "usr-admin",
+      "operatorName": "System Administrator",
+      "epf": "",
+      "giftId": "gift-1796275388913-972",
+      "giftName": "Better Luck Next Time",
+      "giftImage": "",
+      "isPrize": false,
+      "slotNumber": 4,
+      "timestamp": "2026-12-03T06:30:02.753Z",
+      "remainingAfter": 20
+    },
+    {
+      "id": "spin-1796279114906-248",
+      "campaignId": "camp-1796275307971",
+      "campaignName": "Continental X-mas Celebration 2026",
+      "locationId": "loc-1795427025952",
+      "locationName": "One Galle Face",
+      "operatorId": "usr-admin",
+      "operatorName": "System Administrator",
+      "epf": "",
+      "giftId": "gift-1796275389535-489",
+      "giftName": "Try Again",
+      "giftImage": "",
+      "isPrize": false,
+      "slotNumber": 7,
+      "timestamp": "2026-12-03T06:25:14.906Z",
+      "remainingAfter": 20
+    },
     {
       "id": "spin-1796275652570-39",
       "campaignId": "camp-1796275307971",
@@ -4550,7 +4571,11 @@
   "dailyEpfSpins": {
     "2026-12-03": {
       "camp-1796275307971": {
-        "12345": 3
+        "12345": 3,
+        "CI1954": 3,
+        "CI2614": 3,
+        "CI2797": 3,
+        "CI2315": 3
       }
     }
   }

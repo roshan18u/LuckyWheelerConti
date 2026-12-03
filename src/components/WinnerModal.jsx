@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import confetti from 'canvas-confetti';
-import { X, Gift } from 'lucide-react';
+import { X, Gift, Sparkles } from 'lucide-react';
 
 export default function WinnerModal({
   isOpen,
@@ -31,9 +31,9 @@ export default function WinnerModal({
       });
     }, 1000);
 
-    // Celebratory brand confetti
+    // Celebratory Christmas confetti (Red, Pine Green, Gold, Snow White)
     const end = Date.now() + 3 * 1000;
-    const colors = ['#003882', '#FFB800', '#E30613', '#FFFFFF'];
+    const colors = ['#E30613', '#10B981', '#FFD700', '#FFFFFF'];
 
     (function frame() {
       confetti({
@@ -63,20 +63,26 @@ export default function WinnerModal({
 
   return (
     <div className="modal-backdrop" onClick={onClose}>
-      <div className="winner-modal-card animate-scale-up" onClick={(e) => e.stopPropagation()}>
+      <div className="winner-modal-card xmas-winner-card animate-scale-up" onClick={(e) => e.stopPropagation()}>
+        <div className="xmas-snow-layer" aria-hidden="true">
+          <span>❄️</span><span>✨</span><span>🎄</span><span>❄️</span><span>⭐</span><span>✨</span>
+        </div>
+
         <button onClick={onClose} className="modal-close-btn" title="Close">
           <X size={20} />
         </button>
 
-        <div className="modal-content-inner">
-          <div className="celebration-badge">
-            <span>PRIZE WINNER</span>
+        <div className="modal-content-inner" style={{ position: 'relative', zIndex: 2 }}>
+          <div className="celebration-badge xmas-badge">
+            <Sparkles size={16} />
+            <span>MERRY X-MAS WINNER</span>
+            <Sparkles size={16} />
           </div>
 
           <h1 className="winner-headline">CONGRATULATIONS!</h1>
-          <p className="winner-subhead">You've won an official Anchor promotional gift</p>
+          <p className="winner-subhead">You&apos;ve won a Continental Insurance Christmas Gift</p>
 
-          <div className="gift-display-container">
+          <div className="gift-display-container xmas-gift-box">
             {prizeImage ? (
               <img
                 src={prizeImage}
@@ -85,7 +91,7 @@ export default function WinnerModal({
               />
             ) : (
               <div className="gift-icon-placeholder">
-                <Gift size={64} color="#FFB800" />
+                <Gift size={64} color="#FFD700" />
               </div>
             )}
             <div className="gift-title-badge">
@@ -95,8 +101,8 @@ export default function WinnerModal({
           </div>
 
           <div style={{ display: 'flex', justifyContent: 'center', width: '100%', marginTop: '4px' }}>
-            <button onClick={onClose} className="claim-btn">
-              COLLECT PRIZE ({countdown}s)
+            <button onClick={onClose} className="claim-btn xmas-claim-btn">
+              COLLECT X-MAS GIFT ({countdown}s)
             </button>
           </div>
         </div>

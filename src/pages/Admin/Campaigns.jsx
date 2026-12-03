@@ -51,6 +51,10 @@ export default function Campaigns({ onCampaignUpdated, onLaunchCampaign, onSelec
   const [workingHoursStart, setWorkingHoursStart] = useState('08:30');
   const [workingHoursEnd, setWorkingHoursEnd] = useState('17:00');
   const [dailySpinLimit, setDailySpinLimit] = useState(3);
+  const [spinDurationSeconds, setSpinDurationSeconds] = useState(5);
+  const [targetParticipants, setTargetParticipants] = useState(0);
+  const [excludePreviousWinners, setExcludePreviousWinners] = useState(false);
+  const [excludeWeekends, setExcludeWeekends] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
   const [sampleEpf, setSampleEpf] = useState('12345');
   const [assignedLocations, setAssignedLocations] = useState([]);
@@ -101,6 +105,10 @@ export default function Campaigns({ onCampaignUpdated, onLaunchCampaign, onSelec
     setWorkingHoursStart(camp.workingHoursStart || '08:30');
     setWorkingHoursEnd(camp.workingHoursEnd || '17:00');
     setDailySpinLimit(Number(camp.dailySpinLimit) > 0 ? Number(camp.dailySpinLimit) : 3);
+    setSpinDurationSeconds(Number(camp.spinDurationSeconds) > 0 ? Number(camp.spinDurationSeconds) : 5);
+    setTargetParticipants(Number(camp.targetParticipants) || 0);
+    setExcludePreviousWinners(Boolean(camp.excludePreviousWinners));
+    setExcludeWeekends(Boolean(camp.excludeWeekends));
     const validLocs = (camp.assignedLocations || []).filter(id => currentLocs.some(l => l.id === id));
     setAssignedLocations(validLocs);
     // Always sort gifts by slotNumber ascending!
@@ -130,6 +138,10 @@ export default function Campaigns({ onCampaignUpdated, onLaunchCampaign, onSelec
         workingHoursStart: '08:30',
         workingHoursEnd: '17:00',
         dailySpinLimit: 3,
+        spinDurationSeconds: 5,
+        targetParticipants: 0,
+        excludePreviousWinners: false,
+        excludeWeekends: false,
         assignedLocations: locations.map(l => l.id),
         gifts: [
           {
@@ -238,6 +250,10 @@ export default function Campaigns({ onCampaignUpdated, onLaunchCampaign, onSelec
         workingHoursStart,
         workingHoursEnd,
         dailySpinLimit: Number(dailySpinLimit) > 0 ? Number(dailySpinLimit) : 3,
+        spinDurationSeconds: Number(spinDurationSeconds) > 0 ? Number(spinDurationSeconds) : 5,
+        targetParticipants: Number(targetParticipants) || 0,
+        excludePreviousWinners: Boolean(excludePreviousWinners),
+        excludeWeekends: Boolean(excludeWeekends),
         assignedLocations,
         gifts: sortedGifts
       };
@@ -306,6 +322,10 @@ export default function Campaigns({ onCampaignUpdated, onLaunchCampaign, onSelec
         workingHoursStart,
         workingHoursEnd,
         dailySpinLimit: Number(dailySpinLimit) > 0 ? Number(dailySpinLimit) : 3,
+        spinDurationSeconds: Number(spinDurationSeconds) > 0 ? Number(spinDurationSeconds) : 5,
+        targetParticipants: Number(targetParticipants) || 0,
+        excludePreviousWinners: Boolean(excludePreviousWinners),
+        excludeWeekends: Boolean(excludeWeekends),
         assignedLocations,
         gifts: sortedGifts
       });
@@ -346,6 +366,31 @@ export default function Campaigns({ onCampaignUpdated, onLaunchCampaign, onSelec
   const parsedDuration = Number(durationMinutes) || 0;
   const calculatedGapSeconds = totalPrizeUnits > 0 ? ((parsedDuration * 60) / totalPrizeUnits).toFixed(1) : '0';
   const calculatedGapMinutes = totalPrizeUnits > 0 ? (parsedDuration / totalPrizeUnits).toFixed(2) : '0';
+
+  // Daily Participant & Gift Allocation Preview
+  const parsedParticipants = Number(targetParticipants) || 0;
+  const parsedDailySpins = Number(dailySpinLimit) > 0 ? Number(dailySpinLimit) : 3;
+  let previewTotalDays = 1;
+  if (startDate && endDate) {
+    const sD = new Date(`${startDate}T00:00:00`);
+    const eD = new Date(`${endDate}T00:00:00`);
+    if (excludeWeekends) {
+      let weekdays = 0;
+      const cur = new Date(sD.getTime());
+      while (cur.getTime() <= eD.getTime()) {
+        if (cur.getDay() !== 0 && cur.getDay() !== 6) weekdays += 1;
+        cur.setDate(cur.getDate() + 1);
+      }
+      previewTotalDays = Math.max(1, weekdays);
+    } else {
+      previewTotalDays = Math.max(1, Math.floor((eD.getTime() - sD.getTime()) / (24 * 60 * 60 * 1000)) + 1);
+    }
+  }
+  const previewDailyTargetSpins = parsedParticipants * parsedDailySpins;
+  const previewAvgDailyGifts = totalPrizeUnits > 0 ? (totalPrizeUnits / previewTotalDays) : 0;
+  const previewBaseWinChance = previewDailyTargetSpins > 0
+    ? Math.min(100, (previewAvgDailyGifts / previewDailyTargetSpins) * 100).toFixed(2)
+    : '0';
 
   return (
     <div>
@@ -650,7 +695,96 @@ export default function Campaigns({ onCampaignUpdated, onLaunchCampaign, onSelec
               style={{ fontWeight: '700', color: '#FFB800' }}
             />
           </div>
+
+          <div>
+            <label style={{ display: 'block', fontSize: '0.8rem', color: '#CBD5E1', marginBottom: '6px' }}>
+              Wheel Spin Duration (Seconds)
+            </label>
+            <input
+              type="number"
+              min="1"
+              max="30"
+              value={spinDurationSeconds}
+              onChange={(e) => setSpinDurationSeconds(e.target.value)}
+              className="admin-input"
+              style={{ fontWeight: '700', color: '#00E5FF' }}
+            />
+          </div>
+
+          <div>
+            <label style={{ display: 'block', fontSize: '0.8rem', color: '#CBD5E1', marginBottom: '6px' }}>
+              Target Total Participants
+            </label>
+            <input
+              type="number"
+              min="0"
+              max="100000"
+              value={targetParticipants}
+              onChange={(e) => setTargetParticipants(e.target.value)}
+              className="admin-input"
+              placeholder="e.g. 200 (0 = time-gap mode)"
+              style={{ fontWeight: '700', color: '#10B981' }}
+            />
+          </div>
+
+          <div>
+            <label style={{ display: 'block', fontSize: '0.8rem', color: '#CBD5E1', marginBottom: '6px' }}>
+              Previous Winners Eligibility
+            </label>
+            <select
+              value={excludePreviousWinners ? 'exclude' : 'include'}
+              onChange={(e) => setExcludePreviousWinners(e.target.value === 'exclude')}
+              className="admin-select"
+            >
+              <option value="include">Include Winners (Can win again)</option>
+              <option value="exclude">Exclude Previous Winners (1 prize per staff)</option>
+            </select>
+          </div>
+
+          <div>
+            <label style={{ display: 'block', fontSize: '0.8rem', color: '#CBD5E1', marginBottom: '6px' }}>
+              Weekend Schedule (Sat &amp; Sun)
+            </label>
+            <select
+              value={excludeWeekends ? 'exclude' : 'include'}
+              onChange={(e) => setExcludeWeekends(e.target.value === 'exclude')}
+              className="admin-select"
+            >
+              <option value="include">Include Weekends (Mon–Sun)</option>
+              <option value="exclude">Exclude Weekends (Mon–Fri only)</option>
+            </select>
+          </div>
         </div>
+
+        {/* Dynamic Participant Gift Pacing Summary */}
+        {parsedParticipants > 0 && (
+          <div style={{
+            background: 'rgba(16, 185, 129, 0.1)',
+            border: '1px solid rgba(16, 185, 129, 0.35)',
+            borderRadius: '10px',
+            padding: '12px 16px',
+            marginBottom: '18px',
+            display: 'flex',
+            flexWrap: 'wrap',
+            gap: '20px',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            fontSize: '0.84rem'
+          }}>
+            <div>
+              <strong style={{ color: '#10B981' }}>Dynamic Daily Pacing Active:</strong>{' '}
+              <span style={{ color: '#E2E8F0' }}>
+                {previewTotalDays} day{previewTotalDays > 1 ? 's' : ''} &bull;{' '}
+                <strong style={{ color: '#FFB800' }}>{previewDailyTargetSpins}</strong> expected spins/day ({parsedParticipants} staff &times; {parsedDailySpins} spins) &bull;{' '}
+                <strong style={{ color: '#00E5FF' }}>{previewAvgDailyGifts.toFixed(2)}</strong> avg gifts/day ({Math.ceil(previewAvgDailyGifts)} allocated/day)
+              </span>
+            </div>
+            <div style={{ color: '#94A3B8' }}>
+              Base win chance: <strong style={{ color: '#10B981' }}>{previewBaseWinChance}%</strong>{' '}
+              <span style={{ fontSize: '0.75rem' }}>(auto-adjusts each spin as pending spins &amp; remaining daily gifts change)</span>
+            </div>
+          </div>
+        )}
 
         {/* Public Intranet Link Box */}
         <div style={{

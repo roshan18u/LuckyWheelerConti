@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { RotateCcw } from 'lucide-react';
+import { Snowflake, Sparkles } from 'lucide-react';
 
 export default function TryAgainModal({
   isOpen,
@@ -35,18 +35,28 @@ export default function TryAgainModal({
 
   return (
     <div className="modal-backdrop" onClick={onClose}>
-      <div className="tryagain-modal-card animate-scale-up" onClick={(e) => e.stopPropagation()}>
-        <div className="tryagain-content-inner">
-          <div className="tryagain-medallion">
-            <RotateCcw size={38} color="#FFB800" />
+      <div className="tryagain-modal-card xmas-tryagain-card animate-scale-up" onClick={(e) => e.stopPropagation()}>
+        <div className="xmas-snow-layer" aria-hidden="true">
+          <span>❄️</span><span>🎄</span><span>✨</span><span>❄️</span><span>⭐</span>
+        </div>
+
+        <div className="tryagain-content-inner" style={{ position: 'relative', zIndex: 2 }}>
+          <div className="tryagain-medallion xmas-tryagain-medallion">
+            <Snowflake size={38} color="#FFD700" />
+          </div>
+
+          <div className="xmas-season-pill">
+            <Sparkles size={14} /> SEASON&apos;S GREETINGS <Sparkles size={14} />
           </div>
 
           <h2 className="tryagain-headline">{title}</h2>
           <p className="tryagain-subhead">{message}</p>
-          <p className="tryagain-encourage">Thank you for participating in the Anchor promotion.</p>
+          <p className="tryagain-encourage">
+            Wishing you a Merry Christmas from Continental Insurance!
+          </p>
 
           <div style={{ display: 'flex', justifyContent: 'center', width: '100%', marginTop: '8px' }}>
-            <button onClick={onClose} className="spin-again-btn">
+            <button onClick={onClose} className="spin-again-btn xmas-spin-again-btn">
               CONTINUE ({countdown}s)
             </button>
           </div>
