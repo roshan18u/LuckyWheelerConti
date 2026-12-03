@@ -67,6 +67,11 @@ const initialData = {
       status: 'active',
       durationMinutes: 180,
       startTime: new Date().toISOString(),
+      startDate: '',
+      endDate: '',
+      workingHoursStart: '08:30',
+      workingHoursEnd: '17:00',
+      dailySpinLimit: 3,
       assignedLocations: ['loc-1795358570791'],
       totalSpins: 0,
       totalPrizesWon: 0,
@@ -170,7 +175,8 @@ const initialData = {
       ]
     }
   ],
-  spinLogs: []
+  spinLogs: [],
+  dailyEpfSpins: {}
 };
 
 class JSONDatabase {

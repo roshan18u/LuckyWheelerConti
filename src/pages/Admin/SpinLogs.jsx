@@ -44,11 +44,12 @@ export default function SpinLogs() {
       return;
     }
 
-    const headers = ['Timestamp', 'Campaign', 'Location', 'Operator', 'Gift Outcome', 'Is Prize', 'Slot #', 'Remaining After'];
+    const headers = ['Timestamp', 'Campaign', 'Location', 'Staff EPF', 'Operator', 'Gift Outcome', 'Is Prize', 'Slot #', 'Remaining After'];
     const rows = logs.map(l => [
       new Date(l.timestamp).toLocaleString(),
       `"${l.campaignName || l.campaignId}"`,
       `"${l.locationName || l.locationId}"`,
+      `"${l.epf || '-'}"`,
       `"${l.operatorName || l.operatorId}"`,
       `"${l.giftName}"`,
       l.isPrize ? 'YES' : 'NO',
@@ -138,6 +139,7 @@ export default function SpinLogs() {
               <tr>
                 <th>Timestamp</th>
                 <th>Location / Booth</th>
+                <th>Staff EPF</th>
                 <th>Operator</th>
                 <th>Outcome / Gift</th>
                 <th>Slot #</th>
@@ -153,6 +155,11 @@ export default function SpinLogs() {
                   </td>
                   <td>
                     <div style={{ fontWeight: '600', color: '#FFFFFF' }}>{log.locationName || log.locationId}</div>
+                  </td>
+                  <td>
+                    <span style={{ color: log.epf ? '#00E5FF' : '#64748B', fontWeight: log.epf ? '700' : '400' }}>
+                      {log.epf || '-'}
+                    </span>
                   </td>
                   <td>
                     <span style={{ color: '#CBD5E1' }}>{log.operatorName || log.operatorId}</span>

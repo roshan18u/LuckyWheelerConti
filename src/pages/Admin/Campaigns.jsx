@@ -13,7 +13,12 @@ import {
   CheckCircle2,
   Image as ImageIcon,
   Play,
-  Palette
+  Palette,
+  Calendar,
+  Link2,
+  Copy,
+  ExternalLink,
+  Check
 } from 'lucide-react';
 
 const PRESET_COLORS = [
@@ -41,6 +46,13 @@ export default function Campaigns({ onCampaignUpdated, onLaunchCampaign, onSelec
   const [status, setStatus] = useState('active');
   const [durationMinutes, setDurationMinutes] = useState(120);
   const [startTime, setStartTime] = useState('');
+  const [startDate, setStartDate] = useState('');
+  const [endDate, setEndDate] = useState('');
+  const [workingHoursStart, setWorkingHoursStart] = useState('08:30');
+  const [workingHoursEnd, setWorkingHoursEnd] = useState('17:00');
+  const [dailySpinLimit, setDailySpinLimit] = useState(3);
+  const [copiedLink, setCopiedLink] = useState(false);
+  const [sampleEpf, setSampleEpf] = useState('12345');
   const [assignedLocations, setAssignedLocations] = useState([]);
   const [gifts, setGifts] = useState([]);
 
@@ -84,6 +96,11 @@ export default function Campaigns({ onCampaignUpdated, onLaunchCampaign, onSelec
     setStatus(camp.status || 'active');
     setDurationMinutes(camp.durationMinutes || 120);
     setStartTime(camp.startTime || new Date().toISOString());
+    setStartDate(camp.startDate || '');
+    setEndDate(camp.endDate || '');
+    setWorkingHoursStart(camp.workingHoursStart || '08:30');
+    setWorkingHoursEnd(camp.workingHoursEnd || '17:00');
+    setDailySpinLimit(Number(camp.dailySpinLimit) > 0 ? Number(camp.dailySpinLimit) : 3);
     const validLocs = (camp.assignedLocations || []).filter(id => currentLocs.some(l => l.id === id));
     setAssignedLocations(validLocs);
     // Always sort gifts by slotNumber ascending!
@@ -103,11 +120,16 @@ export default function Campaigns({ onCampaignUpdated, onLaunchCampaign, onSelec
     setSaving(true);
     try {
       const newCampData = {
-        name: `New Anchor Promotion Campaign ${campaigns.length + 1}`,
-        description: 'Anchor customer spin & win promotion activation',
+        name: `Continental X-mas Promotion ${campaigns.length + 1}`,
+        description: 'Continental Insurance staff spin & win promotion',
         status: 'active',
         durationMinutes: 120,
         startTime: new Date().toISOString(),
+        startDate: new Date().toISOString().slice(0, 10),
+        endDate: '',
+        workingHoursStart: '08:30',
+        workingHoursEnd: '17:00',
+        dailySpinLimit: 3,
         assignedLocations: locations.map(l => l.id),
         gifts: [
           {
@@ -211,6 +233,11 @@ export default function Campaigns({ onCampaignUpdated, onLaunchCampaign, onSelec
         status,
         durationMinutes: Number(durationMinutes),
         startTime,
+        startDate,
+        endDate,
+        workingHoursStart,
+        workingHoursEnd,
+        dailySpinLimit: Number(dailySpinLimit) > 0 ? Number(dailySpinLimit) : 3,
         assignedLocations,
         gifts: sortedGifts
       };
@@ -263,6 +290,52 @@ export default function Campaigns({ onCampaignUpdated, onLaunchCampaign, onSelec
     }
   };
 
+  const handleStartPromotion = async () => {
+    try {
+      setSaving(true);
+      // Save current schedule/gift settings first, then start promotion
+      const sortedGifts = [...gifts].sort((a, b) => (Number(a.slotNumber) || 0) - (Number(b.slotNumber) || 0));
+      await api.updateCampaign(selectedId, {
+        name,
+        description,
+        status: 'active',
+        durationMinutes: Number(durationMinutes),
+        startTime: startTime || new Date().toISOString(),
+        startDate,
+        endDate,
+        workingHoursStart,
+        workingHoursEnd,
+        dailySpinLimit: Number(dailySpinLimit) > 0 ? Number(dailySpinLimit) : 3,
+        assignedLocations,
+        gifts: sortedGifts
+      });
+      const started = await api.startCampaign(selectedId);
+      setStatus('active');
+      setCampaigns(prev => prev.map(c => c.id === selectedId ? started : c));
+      setSaveSuccess(true);
+      setTimeout(() => setSaveSuccess(false), 3000);
+      if (onCampaignUpdated) onCampaignUpdated();
+    } catch (err) {
+      alert(`Failed to start promotion: ${err.message}`);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const publicPromotionLink = typeof window !== 'undefined'
+    ? `${window.location.origin}/?campaignId=${selectedId}&epf=`
+    : `/?campaignId=${selectedId}&epf=`;
+
+  const handleCopyLink = async () => {
+    try {
+      await navigator.clipboard.writeText(publicPromotionLink);
+      setCopiedLink(true);
+      setTimeout(() => setCopiedLink(false), 2500);
+    } catch (err) {
+      alert(`Copy this link: ${publicPromotionLink}`);
+    }
+  };
+
   if (loading) {
     return <div style={{ color: '#FFB800', padding: '40px' }}>Loading Campaigns...</div>;
   }
@@ -286,6 +359,26 @@ export default function Campaigns({ onCampaignUpdated, onLaunchCampaign, onSelec
         </div>
 
         <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
+          <button
+            onClick={handleStartPromotion}
+            disabled={saving}
+            className="admin-btn"
+            style={{
+              background: status === 'active'
+                ? 'rgba(16, 185, 129, 0.2)'
+                : 'linear-gradient(135deg, #FFB800 0%, #D97706 100%)',
+              color: status === 'active' ? '#10B981' : '#00173D',
+              border: `1px solid ${status === 'active' ? '#10B981' : '#FFB800'}`,
+              fontWeight: '800',
+              padding: '8px 16px',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '8px'
+            }}
+            title="Activate and start this promotion schedule"
+          >
+            <CheckCircle2 size={16} /> {status === 'active' ? 'Promotion Started (Active)' : 'Start Promotion'}
+          </button>
           <button
             onClick={() => onLaunchCampaign && onLaunchCampaign(selectedId, assignedLocations[0] || 'Main Station')}
             className="admin-btn"
@@ -474,6 +567,156 @@ export default function Campaigns({ onCampaignUpdated, onLaunchCampaign, onSelec
                 </label>
               );
             })}
+          </div>
+        </div>
+      </div>
+
+      {/* Promotion Schedule & Intranet Staff Link */}
+      <div className="admin-card" style={{ border: '1px solid rgba(255, 184, 0, 0.35)' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', flexWrap: 'wrap', gap: '10px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+            <Calendar size={20} color="#FFB800" />
+            <div>
+              <h2 style={{ fontSize: '1.05rem', fontWeight: '700', color: '#FFB800', margin: 0 }}>
+                X-mas Promotion Schedule & Intranet Public Link
+              </h2>
+              <p style={{ fontSize: '0.8rem', color: '#94A3B8', margin: '2px 0 0 0' }}>
+                Promotion automatically opens &amp; closes between the allocated dates and daily working hours.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))', gap: '16px', marginBottom: '20px' }}>
+          <div>
+            <label style={{ display: 'block', fontSize: '0.8rem', color: '#CBD5E1', marginBottom: '6px' }}>
+              Promotion Start Date
+            </label>
+            <input
+              type="date"
+              value={startDate}
+              onChange={(e) => setStartDate(e.target.value)}
+              className="admin-input"
+            />
+          </div>
+
+          <div>
+            <label style={{ display: 'block', fontSize: '0.8rem', color: '#CBD5E1', marginBottom: '6px' }}>
+              Promotion End Date
+            </label>
+            <input
+              type="date"
+              value={endDate}
+              onChange={(e) => setEndDate(e.target.value)}
+              className="admin-input"
+            />
+          </div>
+
+          <div>
+            <label style={{ display: 'block', fontSize: '0.8rem', color: '#CBD5E1', marginBottom: '6px' }}>
+              Working Hours Start
+            </label>
+            <input
+              type="time"
+              value={workingHoursStart}
+              onChange={(e) => setWorkingHoursStart(e.target.value)}
+              className="admin-input"
+            />
+          </div>
+
+          <div>
+            <label style={{ display: 'block', fontSize: '0.8rem', color: '#CBD5E1', marginBottom: '6px' }}>
+              Working Hours End
+            </label>
+            <input
+              type="time"
+              value={workingHoursEnd}
+              onChange={(e) => setWorkingHoursEnd(e.target.value)}
+              className="admin-input"
+            />
+          </div>
+
+          <div>
+            <label style={{ display: 'block', fontSize: '0.8rem', color: '#CBD5E1', marginBottom: '6px' }}>
+              Daily Spins Per Staff (EPF)
+            </label>
+            <input
+              type="number"
+              min="1"
+              max="50"
+              value={dailySpinLimit}
+              onChange={(e) => setDailySpinLimit(e.target.value)}
+              className="admin-input"
+              style={{ fontWeight: '700', color: '#FFB800' }}
+            />
+          </div>
+        </div>
+
+        {/* Public Intranet Link Box */}
+        <div style={{
+          background: 'rgba(0, 23, 61, 0.75)',
+          border: '1px solid rgba(0, 229, 255, 0.25)',
+          borderRadius: '10px',
+          padding: '14px 16px'
+        }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px', color: '#00E5FF', fontWeight: '700', fontSize: '0.88rem' }}>
+            <Link2 size={16} />
+            <span>Public Intranet Portal Link (Append Staff EPF at the end)</span>
+          </div>
+
+          <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', alignItems: 'center' }}>
+            <input
+              type="text"
+              readOnly
+              value={publicPromotionLink}
+              onClick={(e) => e.target.select()}
+              className="admin-input"
+              style={{ flex: 1, minWidth: '260px', fontFamily: 'monospace', fontSize: '0.85rem', color: '#E2E8F0' }}
+            />
+            <button
+              type="button"
+              onClick={handleCopyLink}
+              className="admin-btn admin-btn-gold"
+              style={{ display: 'flex', alignItems: 'center', gap: '6px', flexShrink: 0 }}
+            >
+              {copiedLink ? <Check size={16} /> : <Copy size={16} />}
+              {copiedLink ? 'Copied!' : 'Copy Link'}
+            </button>
+          </div>
+
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginTop: '10px', flexWrap: 'wrap' }}>
+            <span style={{ fontSize: '0.78rem', color: '#94A3B8' }}>
+              In your intranet portal, append the <strong style={{ color: '#00E5FF' }}>Base64-encoded</strong> staff EPF after <code style={{ color: '#FFB800' }}>&amp;epf=</code> (e.g. <code style={{ color: '#CBD5E1' }}>12345</code> → <code style={{ color: '#10B981' }}>{publicPromotionLink}{btoa('12345')}</code>).
+            </span>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginLeft: 'auto' }}>
+              <input
+                type="text"
+                value={sampleEpf}
+                onChange={(e) => setSampleEpf(e.target.value)}
+                placeholder="Test EPF"
+                className="admin-input"
+                style={{ width: '110px', padding: '5px 8px', fontSize: '0.8rem' }}
+              />
+              <a
+                href={`${publicPromotionLink}${encodeURIComponent(btoa((sampleEpf || '12345').trim()))}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="admin-btn"
+                style={{
+                  background: 'rgba(0, 80, 158, 0.5)',
+                  border: '1px solid #00509E',
+                  color: '#FFFFFF',
+                  padding: '6px 12px',
+                  fontSize: '0.8rem',
+                  textDecoration: 'none',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '5px'
+                }}
+              >
+                <ExternalLink size={14} /> Test Link
+              </a>
+            </div>
           </div>
         </div>
       </div>

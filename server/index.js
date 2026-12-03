@@ -42,6 +42,122 @@ const upload = multer({ storage });
 // Helper to sort gifts by slotNumber
 const sortGifts = (gifts = []) => [...gifts].sort((a, b) => (Number(a.slotNumber) || 0) - (Number(b.slotNumber) || 0));
 
+// Local date string (YYYY-MM-DD) in server timezone
+const getLocalDateString = (date = new Date()) => {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+};
+
+const parseTimeMinutes = (hhmm) => {
+  if (!hhmm || typeof hhmm !== 'string' || !hhmm.includes(':')) return null;
+  const [h, m] = hhmm.split(':').map(Number);
+  if (Number.isNaN(h) || Number.isNaN(m)) return null;
+  return h * 60 + m;
+};
+
+// Evaluate if a promotion is currently open based on status, startDate/endDate, and daily working hours
+const evaluatePromotionSchedule = (campaign, now = new Date()) => {
+  if (!campaign) {
+    return { isOpen: false, code: 'NOT_FOUND', reason: 'Promotion campaign not found.' };
+  }
+
+  if (campaign.status !== 'active') {
+    const reason = campaign.status === 'paused'
+      ? 'This promotion is currently paused by the administrator.'
+      : 'This promotion has ended or is not active.';
+    return { isOpen: false, code: 'NOT_ACTIVE', reason };
+  }
+
+  const todayStr = getLocalDateString(now);
+
+  if (campaign.startDate && todayStr < campaign.startDate) {
+    return {
+      isOpen: false,
+      code: 'BEFORE_START_DATE',
+      reason: `This promotion has not started yet. It will start on ${campaign.startDate}.`
+    };
+  }
+
+  if (campaign.endDate && todayStr > campaign.endDate) {
+    return {
+      isOpen: false,
+      code: 'AFTER_END_DATE',
+      reason: `This promotion ended on ${campaign.endDate}.`
+    };
+  }
+
+  const startMin = parseTimeMinutes(campaign.workingHoursStart);
+  const endMin = parseTimeMinutes(campaign.workingHoursEnd);
+  if (startMin !== null && endMin !== null) {
+    const nowMin = now.getHours() * 60 + now.getMinutes();
+    const withinHours = startMin <= endMin
+      ? (nowMin >= startMin && nowMin <= endMin)
+      : (nowMin >= startMin || nowMin <= endMin);
+
+    if (!withinHours) {
+      return {
+        isOpen: false,
+        code: 'OUTSIDE_WORKING_HOURS',
+        reason: `This promotion is only active during working hours (${campaign.workingHoursStart} - ${campaign.workingHoursEnd}).`
+      };
+    }
+  }
+
+  return { isOpen: true, code: 'OPEN', reason: null };
+};
+
+const normalizeEpf = (epf) => (epf ? String(epf).trim().toUpperCase() : '');
+
+// Decode Base64 (standard or URL-safe) encoded EPF and validate it is a clean alphanumeric EPF
+const decodeEpfParam = (raw) => {
+  if (!raw || typeof raw !== 'string') return null;
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+  try {
+    // Convert URL-safe base64 to standard base64
+    let b64 = trimmed.replace(/-/g, '+').replace(/_/g, '/');
+    while (b64.length % 4 !== 0) {
+      b64 += '=';
+    }
+    if (!/^[A-Za-z0-9+/]+={0,2}$/.test(b64)) {
+      return null;
+    }
+    const decoded = Buffer.from(b64, 'base64').toString('utf8').trim();
+    // Must be a clean alphanumeric EPF (1-30 chars, e.g. 12345 or E12345)
+    if (!/^[A-Za-z0-9_-]{1,30}$/.test(decoded)) {
+      return null;
+    }
+    // Verify round-trip so plain unencoded strings cannot accidentally pass
+    const reEncoded = Buffer.from(decoded, 'utf8').toString('base64').replace(/=+$/, '');
+    const inputNoPad = b64.replace(/=+$/, '');
+    if (reEncoded !== inputNoPad) {
+      return null;
+    }
+    return normalizeEpf(decoded);
+  } catch {
+    return null;
+  }
+};
+
+const getDailyEpfSpins = (data, campaignId, epf, dateStr = getLocalDateString()) => {
+  const norm = normalizeEpf(epf);
+  if (!norm) return 0;
+  return Number(data?.dailyEpfSpins?.[dateStr]?.[campaignId]?.[norm]) || 0;
+};
+
+const incrementDailyEpfSpins = (data, campaignId, epf, dateStr = getLocalDateString()) => {
+  const norm = normalizeEpf(epf);
+  if (!norm) return 0;
+  if (!data.dailyEpfSpins) data.dailyEpfSpins = {};
+  if (!data.dailyEpfSpins[dateStr]) data.dailyEpfSpins[dateStr] = {};
+  if (!data.dailyEpfSpins[dateStr][campaignId]) data.dailyEpfSpins[dateStr][campaignId] = {};
+  const next = (Number(data.dailyEpfSpins[dateStr][campaignId][norm]) || 0) + 1;
+  data.dailyEpfSpins[dateStr][campaignId][norm] = next;
+  return next;
+};
+
 // Helper to guarantee relational data integrity across campaigns, locations, and users
 const sanitizeRelationalData = (data) => {
   if (!data) return data;
@@ -152,15 +268,64 @@ app.get('/api/campaigns/:id', (req, res) => {
   });
 });
 
+// Public endpoint for Intranet staff link (?epf=...)
+app.get('/api/public/campaigns/:id', (req, res) => {
+  const data = db.read();
+  const campaign = data.campaigns.find(c => c.id === req.params.id);
+  if (!campaign) return res.status(404).json({ error: 'Promotion campaign not found.' });
+
+  const scheduleStatus = evaluatePromotionSchedule(campaign);
+  const dailyLimit = Number(campaign.dailySpinLimit) > 0 ? Number(campaign.dailySpinLimit) : 3;
+  const rawEpf = req.query.epf;
+  const epf = rawEpf ? decodeEpfParam(String(rawEpf)) : null;
+
+  if (rawEpf && !epf) {
+    return res.status(400).json({
+      error: 'Invalid or unencoded Staff EPF. Please access this promotion from the Continental Insurance Intranet Portal.'
+    });
+  }
+
+  let staffStatus = null;
+  if (epf) {
+    const spinsUsedToday = getDailyEpfSpins(data, campaign.id, epf);
+    staffStatus = {
+      epf,
+      spinsUsedToday,
+      dailyLimit,
+      spinsRemaining: Math.max(0, dailyLimit - spinsUsedToday)
+    };
+  }
+
+  const mergedTheme = {
+    ...(data.theme || {}),
+    ...(campaign.theme || {})
+  };
+
+  res.json({
+    campaign: {
+      ...campaign,
+      gifts: sortGifts(campaign.gifts)
+    },
+    theme: mergedTheme,
+    scheduleStatus,
+    staffStatus
+  });
+});
+
 app.post('/api/campaigns', (req, res) => {
   const data = db.read();
   const newCampaign = {
     id: `camp-${Date.now()}`,
-    name: req.body.name || 'New Anchor Campaign',
+    name: req.body.name || 'New Continental Promotion',
     description: req.body.description || '',
     status: req.body.status || 'active',
     durationMinutes: Number(req.body.durationMinutes) || 120,
     startTime: req.body.startTime || new Date().toISOString(),
+    startDate: req.body.startDate || '',
+    endDate: req.body.endDate || '',
+    workingHoursStart: req.body.workingHoursStart || '08:30',
+    workingHoursEnd: req.body.workingHoursEnd || '17:00',
+    dailySpinLimit: Number(req.body.dailySpinLimit) > 0 ? Number(req.body.dailySpinLimit) : 3,
     assignedLocations: req.body.assignedLocations || [],
     totalSpins: 0,
     totalPrizesWon: 0,
@@ -260,11 +425,34 @@ app.post('/api/campaigns/:id/reset-inventory', (req, res) => {
   res.json(campaign);
 });
 
+app.post('/api/campaigns/:id/start', (req, res) => {
+  const data = db.read();
+  const campaign = data.campaigns.find(c => c.id === req.params.id);
+  if (!campaign) return res.status(404).json({ error: 'Campaign not found' });
+
+  campaign.status = 'active';
+  if (!campaign.startTime) {
+    campaign.startTime = new Date().toISOString();
+  }
+  db.write(data);
+  res.json({
+    ...campaign,
+    gifts: sortGifts(campaign.gifts),
+    scheduleStatus: evaluatePromotionSchedule(campaign)
+  });
+});
+
 // ==========================================
 // 3. MULTI-LOCATION SPIN EXECUTION
 // ==========================================
 app.post('/api/campaigns/:id/spin', (req, res) => {
-  const { locationId, operatorId } = req.body;
+  const { locationId, operatorId, epf: rawEpf } = req.body;
+  const epf = rawEpf ? decodeEpfParam(String(rawEpf)) : '';
+  if (rawEpf && !epf) {
+    return res.status(400).json({
+      error: 'Invalid or unencoded Staff EPF. Please access this promotion from the Continental Insurance Intranet Portal.'
+    });
+  }
   const data = db.read();
   const campaign = data.campaigns.find(c => c.id === req.params.id);
 
@@ -272,22 +460,43 @@ app.post('/api/campaigns/:id/spin', (req, res) => {
     return res.status(404).json({ error: 'Campaign not found' });
   }
 
-  if (campaign.status !== 'active') {
-    return res.status(400).json({ error: 'This promotion campaign is currently not active.' });
+  const scheduleStatus = evaluatePromotionSchedule(campaign);
+  if (!scheduleStatus.isOpen) {
+    return res.status(400).json({
+      error: scheduleStatus.reason,
+      scheduleStatus
+    });
+  }
+
+  const dailyLimit = Number(campaign.dailySpinLimit) > 0 ? Number(campaign.dailySpinLimit) : 3;
+  const todayStr = getLocalDateString();
+
+  if (epf) {
+    const spinsUsedToday = getDailyEpfSpins(data, campaign.id, epf, todayStr);
+    if (spinsUsedToday >= dailyLimit) {
+      return res.status(400).json({
+        error: `Daily spin limit reached! Staff EPF ${epf} has already used all ${dailyLimit} daily spins for today. Please try again tomorrow.`,
+        dailyLimitReached: true,
+        spinsUsedToday,
+        dailyLimit,
+        spinsRemaining: 0
+      });
+    }
   }
 
   // Ensure gifts are sorted by slotNumber
   campaign.gifts = sortGifts(campaign.gifts);
 
   // Match location by ID or name
-  const location = data.locations.find(l => l.id === locationId || l.name === locationId) 
-    || data.locations[0] 
+  const location = data.locations.find(l => l.id === locationId || l.name === locationId)
+    || (epf ? { name: 'Intranet Portal', id: 'intranet' } : data.locations[0])
     || { name: 'Direct Terminal', id: locationId };
-  
-  const operator = data.users.find(u => u.id === operatorId) || { name: 'Booth Operator', id: operatorId };
 
-  // Authorization check for non-admin operators
-  if (operator && operator.role !== 'admin') {
+  const operator = data.users.find(u => u.id === operatorId)
+    || (epf ? { name: `Staff EPF: ${epf}`, id: `epf-${epf}`, role: 'staff' } : { name: 'Booth Operator', id: operatorId });
+
+  // Authorization check for non-admin operators (skip for public staff EPF spins)
+  if (!epf && operator && operator.role !== 'admin') {
     // If operator has specific assigned campaigns, verify this campaign is allowed
     if (Array.isArray(operator.assignedCampaigns) && operator.assignedCampaigns.length > 0) {
       if (!operator.assignedCampaigns.includes(campaign.id)) {
@@ -303,8 +512,8 @@ app.post('/api/campaigns/:id/spin', (req, res) => {
     }
   }
 
-  // Verify campaign is active at this location
-  if (Array.isArray(campaign.assignedLocations) && campaign.assignedLocations.length > 0) {
+  // Verify campaign is active at this location (skip for intranet EPF portal spins)
+  if (!epf && Array.isArray(campaign.assignedLocations) && campaign.assignedLocations.length > 0) {
     if (!campaign.assignedLocations.includes(location.id)) {
       return res.status(400).json({ error: 'This campaign is not active at the selected location booth.' });
     }
@@ -322,12 +531,23 @@ app.post('/api/campaigns/:id/spin', (req, res) => {
         if (outcome.nextPrizeEligibleTime) {
           campaign.nextPrizeEligibleTime = outcome.nextPrizeEligibleTime;
         }
-        if (location) location.winCount = (location.winCount || 0) + 1;
+        if (location && typeof location.winCount === 'number') location.winCount = (location.winCount || 0) + 1;
       }
     }
 
     campaign.totalSpins = (campaign.totalSpins || 0) + 1;
-    if (location) location.spinCount = (location.spinCount || 0) + 1;
+    if (location && typeof location.spinCount === 'number') location.spinCount = (location.spinCount || 0) + 1;
+
+    let staffStatus = null;
+    if (epf) {
+      const updatedCount = incrementDailyEpfSpins(data, campaign.id, epf, todayStr);
+      staffStatus = {
+        epf,
+        spinsUsedToday: updatedCount,
+        dailyLimit,
+        spinsRemaining: Math.max(0, dailyLimit - updatedCount)
+      };
+    }
 
     const logEntry = {
       id: `spin-${Date.now()}-${Math.round(Math.random() * 1000)}`,
@@ -337,6 +557,7 @@ app.post('/api/campaigns/:id/spin', (req, res) => {
       locationName: location.name,
       operatorId: operator.id,
       operatorName: operator.name,
+      epf: epf || '',
       giftId: outcome.selectedGift.id,
       giftName: outcome.selectedGift.name,
       giftImage: outcome.selectedGift.imageUrl || '',
@@ -348,14 +569,16 @@ app.post('/api/campaigns/:id/spin', (req, res) => {
 
     if (!data.spinLogs) data.spinLogs = [];
     data.spinLogs.unshift(logEntry);
-    if (data.spinLogs.length > 500) data.spinLogs.pop();
+    if (data.spinLogs.length > 5000) data.spinLogs.pop();
 
     db.write(data);
 
     res.json({
       outcome,
       campaign,
-      log: logEntry
+      log: logEntry,
+      staffStatus,
+      scheduleStatus
     });
   } catch (err) {
     console.error('Spin error:', err);

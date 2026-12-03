@@ -33,6 +33,7 @@ export const api = {
   // Campaigns
   getCampaigns: () => request('/campaigns'),
   getCampaign: (id) => request(`/campaigns/${id}`),
+  getPublicCampaign: (id, epf = '') => request(`/public/campaigns/${id}${epf ? `?epf=${encodeURIComponent(epf)}` : ''}`),
   createCampaign: (data) => request('/campaigns', {
     method: 'POST',
     body: JSON.stringify(data)
@@ -40,6 +41,9 @@ export const api = {
   updateCampaign: (id, data) => request(`/campaigns/${id}`, {
     method: 'PUT',
     body: JSON.stringify(data)
+  }),
+  startCampaign: (id) => request(`/campaigns/${id}/start`, {
+    method: 'POST'
   }),
   deleteCampaign: (id) => request(`/campaigns/${id}`, {
     method: 'DELETE'

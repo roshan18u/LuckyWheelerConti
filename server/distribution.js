@@ -26,11 +26,51 @@ export function determineSpinOutcome(campaign, locationId, operatorUser) {
   }
 
   // 1. Calculate Campaign Duration & Inventory
-  const durationMinutes = Number(campaign.durationMinutes) || 120;
-  const durationMs = durationMinutes * 60 * 1000;
-  const startTime = new Date(campaign.startTime || Date.now()).getTime();
+  let durationMinutes = Number(campaign.durationMinutes) || 120;
   const now = Date.now();
-  const elapsedMs = Math.max(0, now - startTime);
+  let startTime = new Date(campaign.startTime || now).getTime();
+  let elapsedMs = Math.max(0, now - startTime);
+
+  // If promotion has scheduled startDate & endDate, pace prizes across the entire scheduled period & working hours
+  if (campaign.startDate && campaign.endDate) {
+    const startD = new Date(`${campaign.startDate}T00:00:00`);
+    const endD = new Date(`${campaign.endDate}T00:00:00`);
+    const totalDays = Math.max(1, Math.floor((endD.getTime() - startD.getTime()) / (24 * 60 * 60 * 1000)) + 1);
+
+    let dailyWorkingMinutes = 24 * 60;
+    let workStartMin = 0;
+    let workEndMin = 24 * 60;
+    if (campaign.workingHoursStart && campaign.workingHoursEnd) {
+      const [sh, sm] = campaign.workingHoursStart.split(':').map(Number);
+      const [eh, em] = campaign.workingHoursEnd.split(':').map(Number);
+      workStartMin = (sh || 0) * 60 + (sm || 0);
+      workEndMin = (eh || 0) * 60 + (em || 0);
+      dailyWorkingMinutes = workEndMin >= workStartMin
+        ? Math.max(1, workEndMin - workStartMin)
+        : Math.max(1, (24 * 60 - workStartMin) + workEndMin);
+    }
+
+    durationMinutes = totalDays * dailyWorkingMinutes;
+
+    const nowDate = new Date(now);
+    const todayMidnight = new Date(nowDate.getFullYear(), nowDate.getMonth(), nowDate.getDate()).getTime();
+    const completedDays = Math.max(0, Math.min(totalDays, Math.floor((todayMidnight - startD.getTime()) / (24 * 60 * 60 * 1000))));
+    const nowMin = nowDate.getHours() * 60 + nowDate.getMinutes();
+    let todayActiveMin = 0;
+    if (todayMidnight >= startD.getTime() && todayMidnight <= endD.getTime()) {
+      if (workEndMin >= workStartMin) {
+        todayActiveMin = Math.max(0, Math.min(dailyWorkingMinutes, nowMin - workStartMin));
+      } else {
+        todayActiveMin = nowMin >= workStartMin
+          ? nowMin - workStartMin
+          : (nowMin <= workEndMin ? (24 * 60 - workStartMin) + nowMin : dailyWorkingMinutes);
+      }
+    }
+    const elapsedWorkingMin = Math.min(durationMinutes, completedDays * dailyWorkingMinutes + todayActiveMin);
+    elapsedMs = Math.max(0, elapsedWorkingMin * 60 * 1000);
+  }
+
+  const durationMs = durationMinutes * 60 * 1000;
 
   // Total initial prize units across all prize gifts
   const totalInitialPrizeUnits = activeGifts

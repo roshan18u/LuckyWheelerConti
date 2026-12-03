@@ -4,11 +4,13 @@ import WinnerModal from '../components/WinnerModal';
 import TryAgainModal from '../components/TryAgainModal';
 import { sounds } from '../components/SoundManager';
 import { api } from '../services/api';
-import { Maximize2, Minimize2, Volume2, VolumeX, Shield, LogOut } from 'lucide-react';
+import { Maximize2, Minimize2, Volume2, VolumeX, Shield, LogOut, AlertTriangle, UserCheck } from 'lucide-react';
 
 export default function GamePage({
   campaignId,
   locationId,
+  staffEpf = '',
+  isPublicStaffMode = false,
   user,
   onExit,
   onNavigateAdmin
@@ -17,6 +19,9 @@ export default function GamePage({
   const [theme, setTheme] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [spinError, setSpinError] = useState('');
+  const [staffStatus, setStaffStatus] = useState(null);
+  const [scheduleStatus, setScheduleStatus] = useState(null);
 
   const [isSpinning, setIsSpinning] = useState(false);
   const [targetPrizeIndex, setTargetPrizeIndex] = useState(0);
@@ -32,6 +37,46 @@ export default function GamePage({
   const loadData = async () => {
     try {
       setLoading(true);
+      setError(null);
+      setSpinError('');
+
+      if (isPublicStaffMode) {
+        if (!staffEpf) {
+          setError('Staff EPF number is missing from the link. Please open this promotion from the Continental Insurance Intranet Portal.');
+          return;
+        }
+        if (!campaignId) {
+          setError('No active promotion campaign specified.');
+          return;
+        }
+        const pubData = await api.getPublicCampaign(campaignId, staffEpf);
+        const campData = pubData.campaign;
+        const effectiveTheme = pubData.theme;
+
+        setScheduleStatus(pubData.scheduleStatus);
+        setStaffStatus(pubData.staffStatus);
+
+        if (pubData.scheduleStatus && !pubData.scheduleStatus.isOpen) {
+          setError(pubData.scheduleStatus.reason);
+          setTheme(effectiveTheme);
+          return;
+        }
+
+        if (pubData.staffStatus && pubData.staffStatus.spinsRemaining <= 0) {
+          setSpinError(`Daily spin limit reached! Staff EPF ${pubData.staffStatus.epf} has already used all ${pubData.staffStatus.dailyLimit} daily spins for today. Please try again tomorrow.`);
+        }
+
+        setCampaign(campData);
+        setTheme(effectiveTheme);
+        sounds.configureCustomAudio(
+          effectiveTheme.spinAudioUrl,
+          effectiveTheme.wonAudioUrl,
+          effectiveTheme.loseAudioUrl
+        );
+        calculateRemainingTime(campData);
+        return;
+      }
+
       const [campData, globalThemeData] = await Promise.all([
         api.getCampaign(campaignId),
         api.getTheme()
@@ -86,7 +131,7 @@ export default function GamePage({
       if (campaign) calculateRemainingTime(campaign);
     }, 30000);
     return () => clearInterval(timer);
-  }, [campaignId]);
+  }, [campaignId, staffEpf]);
 
   useEffect(() => {
     const handleFs = () => setIsFullscreen(!!document.fullscreenElement);
@@ -115,14 +160,22 @@ export default function GamePage({
     if (e) e.stopPropagation();
     if (isSpinning || showWinnerModal || showTryAgainModal) return;
 
+    if (isPublicStaffMode && staffStatus && staffStatus.spinsRemaining <= 0) {
+      setSpinError(`Daily spin limit reached! Staff EPF ${staffStatus.epf} has already used all ${staffStatus.dailyLimit} daily spins for today. Please try again tomorrow.`);
+      return;
+    }
+
+    setSpinError('');
+
     try {
       // 1. Fetch outcome from server FIRST
       const res = await api.spin(campaign.id, {
         locationId: locationId || 'default',
-        operatorId: user?.id || 'guest'
+        operatorId: user?.id || 'guest',
+        epf: staffEpf || undefined
       });
 
-      const { outcome, campaign: updatedCampaign } = res;
+      const { outcome, campaign: updatedCampaign, staffStatus: updatedStaffStatus } = res;
 
       // 2. Set winner and target index
       setTargetPrizeIndex(outcome.index);
@@ -132,15 +185,25 @@ export default function GamePage({
       setIsSpinning(true);
       sounds.startSpin();
 
-      // 4. Update local campaign state
+      // 4. Update local campaign & staff status state
       if (updatedCampaign) {
         setCampaign(updatedCampaign);
       }
+      if (updatedStaffStatus) {
+        setStaffStatus(updatedStaffStatus);
+      }
     } catch (err) {
       console.error('Spin failed:', err);
-      alert(err.message || 'Error occurred while spinning');
+      setSpinError(err.message || 'Error occurred while spinning');
       setIsSpinning(false);
       sounds.stopSpin();
+      if (isPublicStaffMode && staffEpf) {
+        api.getPublicCampaign(campaignId, staffEpf)
+          .then(pub => {
+            if (pub.staffStatus) setStaffStatus(pub.staffStatus);
+          })
+          .catch(() => {});
+      }
     }
   };
 
@@ -148,6 +211,10 @@ export default function GamePage({
   const handleWheelStop = () => {
     setIsSpinning(false);
     sounds.stopSpin();
+
+    if (staffStatus && staffStatus.spinsRemaining <= 0) {
+      setSpinError(`Daily spin limit reached! Staff EPF ${staffStatus.epf} has used all ${staffStatus.dailyLimit} daily spins for today. Please try again tomorrow.`);
+    }
 
     if (!currentWinner) return;
 
@@ -170,14 +237,33 @@ export default function GamePage({
 
   if (error || !campaign) {
     return (
-      <div className="app-container" style={{ justifyContent: 'center', alignItems: 'center' }}>
-        <h2 style={{ color: '#E61C24' }}>Error: {error || 'Campaign not found'}</h2>
-        <button onClick={onExit} className="admin-btn admin-btn-gold" style={{ marginTop: '20px' }}>
-          Back to Dashboard
-        </button>
+      <div className="app-container" style={{ justifyContent: 'center', alignItems: 'center', padding: '24px', textAlign: 'center' }}>
+        <div style={{
+          background: 'rgba(15, 23, 42, 0.9)',
+          border: '2px solid #E61C24',
+          borderRadius: '16px',
+          padding: '32px 28px',
+          maxWidth: '520px',
+          boxShadow: '0 16px 40px rgba(0,0,0,0.5)'
+        }}>
+          <AlertTriangle size={48} color="#EF4444" style={{ marginBottom: '12px' }} />
+          <h2 style={{ color: '#FCA5A5', marginBottom: '10px', fontSize: '1.3rem' }}>
+            {isPublicStaffMode ? 'Promotion Unavailable' : 'Error'}
+          </h2>
+          <p style={{ color: '#E2E8F0', fontSize: '1rem', lineHeight: 1.5, margin: 0 }}>
+            {error || 'Campaign not found'}
+          </p>
+          {!isPublicStaffMode && (
+            <button onClick={onExit} className="admin-btn admin-btn-gold" style={{ marginTop: '20px' }}>
+              Back to Dashboard
+            </button>
+          )}
+        </div>
       </div>
     );
   }
+
+  const isDailyLimitReached = isPublicStaffMode && staffStatus && staffStatus.spinsRemaining <= 0;
 
   const bgImage = theme?.backgroundImage || '/assets/stage_anchor.jpeg';
   const logoImage = theme?.logoUrl || '/assets/AnchorLogo.png';
@@ -191,7 +277,7 @@ export default function GamePage({
       className="app-container"
       style={{ backgroundImage: `url(${bgImage})` }}
       onClick={() => {
-        if (!isSpinning && !showWinnerModal && !showTryAgainModal) {
+        if (!isSpinning && !showWinnerModal && !showTryAgainModal && !isDailyLimitReached) {
           handleSpinClick();
         }
       }}
@@ -202,7 +288,33 @@ export default function GamePage({
       <header className="game-header">
         {!theme?.hideLogo && (
           <div className="logo-glow-wrapper">
-            <img src={logoImage} alt="Anchor" className="brand-logo-img" />
+            <img src={logoImage} alt="Continental" className="brand-logo-img" />
+          </div>
+        )}
+        {isPublicStaffMode && staffStatus && (
+          <div style={{
+            position: 'absolute',
+            top: '16px',
+            right: '16px',
+            zIndex: 20,
+            background: 'rgba(0, 23, 61, 0.88)',
+            border: `1px solid ${staffStatus.spinsRemaining > 0 ? '#FFB800' : '#EF4444'}`,
+            borderRadius: '12px',
+            padding: '8px 14px',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '12px',
+            color: '#FFFFFF',
+            fontSize: '0.85rem',
+            boxShadow: '0 6px 20px rgba(0,0,0,0.4)'
+          }}>
+            <span style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#00E5FF', fontWeight: '700' }}>
+              <UserCheck size={16} /> EPF: {staffStatus.epf}
+            </span>
+            <span style={{ color: 'rgba(255,255,255,0.3)' }}>|</span>
+            <span style={{ fontWeight: '700', color: staffStatus.spinsRemaining > 0 ? '#FFB800' : '#FCA5A5' }}>
+              Daily Spins Left: {staffStatus.spinsRemaining} / {staffStatus.dailyLimit}
+            </span>
           </div>
         )}
       </header>
@@ -225,13 +337,34 @@ export default function GamePage({
       </main>
 
       {/* Bottom Push Button Action Bar (Always 100% visible on screen) */}
-      <footer className="spin-action-bar" onClick={(e) => e.stopPropagation()}>
+      <footer className="spin-action-bar" onClick={(e) => e.stopPropagation()} style={{ flexDirection: 'column', gap: '10px' }}>
+        {spinError && !isSpinning && !showWinnerModal && !showTryAgainModal && (
+          <div style={{
+            background: 'rgba(127, 29, 29, 0.92)',
+            border: '1px solid #EF4444',
+            color: '#FECACA',
+            padding: '10px 18px',
+            borderRadius: '10px',
+            fontSize: '0.92rem',
+            fontWeight: '600',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '8px',
+            maxWidth: '90vw',
+            textAlign: 'center',
+            boxShadow: '0 8px 24px rgba(0,0,0,0.5)'
+          }}>
+            <AlertTriangle size={18} color="#FCA5A5" style={{ flexShrink: 0 }} />
+            <span>{spinError}</span>
+          </div>
+        )}
         <button
           onClick={handleSpinClick}
-          disabled={isSpinning}
+          disabled={isSpinning || isDailyLimitReached}
           className="spin-cta-btn"
+          style={isDailyLimitReached ? { opacity: 0.5, cursor: 'not-allowed', filter: 'grayscale(0.6)' } : undefined}
         >
-          {isSpinning ? 'SPINNING...' : 'SPIN THE WHEEL'}
+          {isSpinning ? 'SPINNING...' : isDailyLimitReached ? 'DAILY LIMIT REACHED' : 'SPIN THE WHEEL'}
         </button>
       </footer>
 
@@ -245,15 +378,17 @@ export default function GamePage({
           {isFullscreen ? <Minimize2 size={20} /> : <Maximize2 size={20} />}
         </button>
 
-        {user?.role === 'admin' && (
+        {!isPublicStaffMode && user?.role === 'admin' && (
           <button onClick={onNavigateAdmin} className="icon-circle-btn" title="Admin Panel">
             <Shield size={20} color="#FFB800" />
           </button>
         )}
 
-        <button onClick={onExit} className="icon-circle-btn" title="Exit Game Station">
-          <LogOut size={20} color="#FF6B6B" />
-        </button>
+        {!isPublicStaffMode && (
+          <button onClick={onExit} className="icon-circle-btn" title="Exit Game Station">
+            <LogOut size={20} color="#FF6B6B" />
+          </button>
+        )}
       </div>
 
       {/* Celebratory Winner Modal */}

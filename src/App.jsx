@@ -22,6 +22,14 @@ export default function App() {
   const [activeCampaignId, setActiveCampaignId] = useState('');
   const [activeLocationName, setActiveLocationName] = useState('');
 
+  // Public Intranet Staff Link (?campaignId=...&epf=...)
+  const urlParams = new URLSearchParams(window.location.search);
+  const publicCampaignParam = urlParams.get('campaignId') || urlParams.get('promo') || urlParams.get('campaign') || '';
+  const publicEpfParam = (urlParams.get('epf') || urlParams.get('EPF') || urlParams.get('staffEpf') || '').trim();
+  const isPublicStaffLink = Boolean(
+    publicCampaignParam || urlParams.has('epf') || urlParams.has('EPF') || urlParams.has('staffEpf')
+  );
+
   const loadCampaigns = async () => {
     try {
       const camps = await api.getCampaigns();
@@ -85,6 +93,22 @@ export default function App() {
       setCurrentView('operator');
     }
   };
+
+  // 0. Public Intranet Staff Promotion Link (no login required)
+  if (isPublicStaffLink) {
+    const targetPublicCampaignId = publicCampaignParam || campaigns.find(c => c.status === 'active')?.id || campaigns[0]?.id || '';
+    return (
+      <GamePage
+        campaignId={targetPublicCampaignId}
+        locationId="Intranet Portal"
+        staffEpf={publicEpfParam}
+        isPublicStaffMode={true}
+        user={null}
+        onExit={() => {}}
+        onNavigateAdmin={() => {}}
+      />
+    );
+  }
 
   // 1. Unauthenticated Login Screen
   if (!user || currentView === 'login') {
