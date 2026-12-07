@@ -21,7 +21,7 @@ export default function SpinLogs() {
           campaignId: campaignFilter || undefined,
           locationId: locationFilter || undefined,
           date: dateFilter || undefined,
-          limit: 1000
+          limit: 5000
         }),
         api.getCampaigns(),
         api.getLocations()
@@ -40,33 +40,37 @@ export default function SpinLogs() {
     loadData();
   }, [campaignFilter, locationFilter, dateFilter]);
 
+  const escapeCsv = (val) => `"${String(val ?? '').replace(/"/g, '""')}"`;
+
   const handleExportCSV = () => {
-    if (logs.length === 0) {
+    if (!logs || logs.length === 0) {
       alert('No logs to export.');
       return;
     }
 
     const headers = ['Timestamp', 'Campaign', 'Location', 'Staff EPF', 'Operator', 'Gift Outcome', 'Is Prize', 'Slot #', 'Remaining After'];
     const rows = logs.map(l => [
-      new Date(l.timestamp).toLocaleString(),
-      `"${l.campaignName || l.campaignId}"`,
-      `"${l.locationName || l.locationId}"`,
-      `"${l.epf || '-'}"`,
-      `"${l.operatorName || l.operatorId}"`,
-      `"${l.giftName}"`,
-      l.isPrize ? 'YES' : 'NO',
-      l.slotNumber,
-      l.remainingAfter ?? '-'
+      escapeCsv(new Date(l.timestamp).toLocaleString()),
+      escapeCsv(l.campaignName || l.campaignId),
+      escapeCsv(l.locationName || l.locationId),
+      escapeCsv(l.epf || '-'),
+      escapeCsv(l.operatorName || l.operatorId),
+      escapeCsv(l.giftName),
+      escapeCsv(l.isPrize ? 'YES' : 'NO'),
+      escapeCsv(l.slotNumber),
+      escapeCsv(l.remainingAfter ?? '-')
     ]);
 
-    const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows.map(e => e.join(','))].join('\n');
-    const encodedUri = encodeURI(csvContent);
+    const csvString = '\uFEFF' + [headers.map(escapeCsv).join(','), ...rows.map(r => r.join(','))].join('\r\n');
+    const blob = new Blob([csvString], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
-    link.setAttribute('href', encodedUri);
-    link.setAttribute('download', `continental_spin_audit_logs_${Date.now()}.csv`);
+    link.href = url;
+    link.download = `continental_spin_audit_logs_${Date.now()}.csv`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
 
   return (
@@ -119,8 +123,9 @@ export default function SpinLogs() {
               style={{ fontSize: '0.85rem', padding: '6px 12px' }}
             >
               <option value="">All Locations / Booths</option>
+              <option value="intranet">Intranet Portal (Online Staff)</option>
               {locations.map(l => (
-                <option key={l.id} value={l.id}>{l.name} ({l.city})</option>
+                <option key={l.id} value={l.id}>{l.name}{l.city ? ` (${l.city})` : ''}</option>
               ))}
             </select>
           </div>
@@ -168,7 +173,21 @@ export default function SpinLogs() {
           <div style={{ color: '#FFB800', padding: '30px', textAlign: 'center' }}>Loading Spin Logs...</div>
         ) : logs.length === 0 ? (
           <div style={{ padding: '40px', textAlign: 'center', color: '#94A3B8' }}>
-            No spin records found for selected filters.
+            <p style={{ marginBottom: '12px' }}>No spin records found for selected filters.</p>
+            {(campaignFilter || locationFilter || dateFilter) && (
+              <button
+                type="button"
+                onClick={() => {
+                  setCampaignFilter('');
+                  setLocationFilter('');
+                  setDateFilter('');
+                }}
+                className="admin-btn admin-btn-primary"
+                style={{ fontSize: '0.85rem' }}
+              >
+                Clear All Filters
+              </button>
+            )}
           </div>
         ) : (
           <table className="admin-table">
