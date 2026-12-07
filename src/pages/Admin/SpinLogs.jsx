@@ -19,7 +19,7 @@ export default function SpinLogs() {
         api.getLogs({
           campaignId: campaignFilter || undefined,
           locationId: locationFilter || undefined,
-          limit: 200
+          limit: 1000
         }),
         api.getCampaigns(),
         api.getLocations()

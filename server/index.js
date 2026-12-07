@@ -964,10 +964,14 @@ app.get('/api/campaigns/:id/winners', (req, res) => {
 
 app.get('/api/logs', (req, res) => {
   const data = db.read();
-  const { campaignId, locationId, limit = 100 } = req.query;
+  const { campaignId, locationId, limit = 500 } = req.query;
   let logs = data.spinLogs || [];
-  if (campaignId) logs = logs.filter(l => l.campaignId === campaignId);
-  if (locationId) logs = logs.filter(l => l.locationId === locationId);
+  if (campaignId && campaignId !== 'undefined' && campaignId !== 'null') {
+    logs = logs.filter(l => l.campaignId === campaignId);
+  }
+  if (locationId && locationId !== 'undefined' && locationId !== 'null') {
+    logs = logs.filter(l => l.locationId === locationId);
+  }
   res.json(logs.slice(0, Number(limit)));
 });
 
