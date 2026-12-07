@@ -603,7 +603,7 @@ export default function GamePage({
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                 <Trophy size={22} color="#FFB800" />
                 <h3 style={{ margin: 0, color: '#FFB800', fontSize: '1.15rem', fontFamily: 'var(--font-heading)' }}>
-                  Winner List ({winnersList.length})
+                  Today&apos;s Winners ({winnersList.length})
                 </h3>
               </div>
               <button
@@ -629,7 +629,7 @@ export default function GamePage({
                 </div>
               ) : winnersList.length === 0 ? (
                 <div style={{ textAlign: 'center', padding: '32px', color: '#94A3B8' }}>
-                  No gifts won yet in this X-mas raffle draw.
+                  No gifts won yet today.
                 </div>
               ) : (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>

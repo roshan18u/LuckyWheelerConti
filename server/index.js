@@ -946,8 +946,9 @@ app.post('/api/upload', upload.single('file'), (req, res) => {
 app.get('/api/campaigns/:id/winners', (req, res) => {
   const data = db.read();
   const limit = Number(req.query.limit) || 100;
+  const todayStr = getLocalDateString(new Date());
   const winners = (data.spinLogs || [])
-    .filter(l => l.campaignId === req.params.id && l.isPrize)
+    .filter(l => l.campaignId === req.params.id && l.isPrize && getLocalDateString(new Date(l.timestamp)) === todayStr)
     .slice(0, limit)
     .map(l => ({
       id: l.id,
@@ -964,13 +965,16 @@ app.get('/api/campaigns/:id/winners', (req, res) => {
 
 app.get('/api/logs', (req, res) => {
   const data = db.read();
-  const { campaignId, locationId, limit = 500 } = req.query;
+  const { campaignId, locationId, date, limit = 500 } = req.query;
   let logs = data.spinLogs || [];
   if (campaignId && campaignId !== 'undefined' && campaignId !== 'null') {
     logs = logs.filter(l => l.campaignId === campaignId);
   }
   if (locationId && locationId !== 'undefined' && locationId !== 'null') {
     logs = logs.filter(l => l.locationId === locationId);
+  }
+  if (date && date !== 'undefined' && date !== 'null') {
+    logs = logs.filter(l => getLocalDateString(new Date(l.timestamp)) === date);
   }
   res.json(logs.slice(0, Number(limit)));
 });

@@ -11,6 +11,7 @@ export default function SpinLogs() {
   // Filters
   const [campaignFilter, setCampaignFilter] = useState('');
   const [locationFilter, setLocationFilter] = useState('');
+  const [dateFilter, setDateFilter] = useState('');
 
   const loadData = async () => {
     try {
@@ -19,6 +20,7 @@ export default function SpinLogs() {
         api.getLogs({
           campaignId: campaignFilter || undefined,
           locationId: locationFilter || undefined,
+          date: dateFilter || undefined,
           limit: 1000
         }),
         api.getCampaigns(),
@@ -36,7 +38,7 @@ export default function SpinLogs() {
 
   useEffect(() => {
     loadData();
-  }, [campaignFilter, locationFilter]);
+  }, [campaignFilter, locationFilter, dateFilter]);
 
   const handleExportCSV = () => {
     if (logs.length === 0) {
@@ -121,6 +123,41 @@ export default function SpinLogs() {
                 <option key={l.id} value={l.id}>{l.name} ({l.city})</option>
               ))}
             </select>
+          </div>
+
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <input
+              type="date"
+              value={dateFilter}
+              onChange={(e) => setDateFilter(e.target.value)}
+              className="admin-input"
+              style={{ fontSize: '0.85rem', padding: '6px 12px', width: 'auto' }}
+              title="Filter logs by date"
+            />
+            <button
+              type="button"
+              onClick={() => {
+                const now = new Date();
+                const y = now.getFullYear();
+                const m = String(now.getMonth() + 1).padStart(2, '0');
+                const d = String(now.getDate()).padStart(2, '0');
+                setDateFilter(`${y}-${m}-${d}`);
+              }}
+              className="admin-btn"
+              style={{ fontSize: '0.8rem', padding: '6px 10px', background: 'rgba(0, 80, 158, 0.45)', border: '1px solid #00509E', color: '#FFFFFF' }}
+            >
+              Today
+            </button>
+            {dateFilter && (
+              <button
+                type="button"
+                onClick={() => setDateFilter('')}
+                className="admin-btn"
+                style={{ fontSize: '0.8rem', padding: '6px 10px', background: 'rgba(255,255,255,0.08)', color: '#CBD5E1' }}
+              >
+                All Dates
+              </button>
+            )}
           </div>
         </div>
       </div>
