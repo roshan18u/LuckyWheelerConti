@@ -115,7 +115,8 @@ export const api = {
   },
 
   // Audit Logs
-  getCampaignWinners: (campaignId) => request(`/campaigns/${campaignId}/winners`),
+  getCampaignWinners: (campaignId, scope = 'today') =>
+    request(`/campaigns/${campaignId}/winners?scope=${encodeURIComponent(scope)}`),
   getLogs: (params = {}) => {
     const cleanParams = Object.fromEntries(
       Object.entries(params).filter(([, v]) => v !== undefined && v !== null && v !== '')

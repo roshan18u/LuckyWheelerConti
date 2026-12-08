@@ -29,6 +29,7 @@ export default function GamePage({
   const [showWinnerModal, setShowWinnerModal] = useState(false);
   const [showTryAgainModal, setShowTryAgainModal] = useState(false);
   const [showWinnersModal, setShowWinnersModal] = useState(false);
+  const [winnersScope, setWinnersScope] = useState('today');
   const [winnersList, setWinnersList] = useState([]);
   const [winnersLoading, setWinnersLoading] = useState(false);
   
@@ -176,19 +177,25 @@ export default function GamePage({
     sounds.setMuted(next);
   };
 
-  const handleOpenWinners = async (e) => {
-    if (e) e.stopPropagation();
+  const fetchWinners = async (scope = 'today') => {
     if (!campaign?.id) return;
-    setShowWinnersModal(true);
+    setWinnersScope(scope);
     setWinnersLoading(true);
     try {
-      const data = await api.getCampaignWinners(campaign.id);
+      const data = await api.getCampaignWinners(campaign.id, scope);
       setWinnersList(Array.isArray(data) ? data : []);
     } catch (err) {
       console.error('Failed to load winners:', err);
     } finally {
       setWinnersLoading(false);
     }
+  };
+
+  const handleOpenWinners = async (e) => {
+    if (e) e.stopPropagation();
+    if (!campaign?.id) return;
+    setShowWinnersModal(true);
+    await fetchWinners('today');
   };
 
   // Trigger Spin Action - Request outcome FIRST, then animate to exact slot!
@@ -603,7 +610,7 @@ export default function GamePage({
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                 <Trophy size={22} color="#FFB800" />
                 <h3 style={{ margin: 0, color: '#FFB800', fontSize: '1.15rem', fontFamily: 'var(--font-heading)' }}>
-                  Today&apos;s Winners ({winnersList.length})
+                  {winnersScope === 'all' ? 'All Winners' : "Today's Winners"} ({winnersList.length})
                 </h3>
               </div>
               <button
@@ -622,6 +629,48 @@ export default function GamePage({
               </button>
             </div>
 
+            <div style={{
+              padding: '10px 20px',
+              borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
+              display: 'flex',
+              gap: '8px'
+            }}>
+              <button
+                type="button"
+                onClick={() => fetchWinners('today')}
+                style={{
+                  flex: 1,
+                  padding: '8px 12px',
+                  borderRadius: '8px',
+                  border: winnersScope === 'today' ? '1px solid #FFB800' : '1px solid rgba(255,255,255,0.15)',
+                  background: winnersScope === 'today' ? 'rgba(255, 184, 0, 0.2)' : 'rgba(255,255,255,0.04)',
+                  color: winnersScope === 'today' ? '#FFB800' : '#CBD5E1',
+                  fontWeight: '700',
+                  fontSize: '0.85rem',
+                  cursor: 'pointer'
+                }}
+              >
+                Today&apos;s Winners
+              </button>
+              <button
+                type="button"
+                onClick={() => fetchWinners('all')}
+                style={{
+                  flex: 1,
+                  padding: '8px 12px',
+                  borderRadius: '8px',
+                  border: winnersScope === 'all' ? '1px solid #FFB800' : '1px solid rgba(255,255,255,0.15)',
+                  background: winnersScope === 'all' ? 'rgba(255, 184, 0, 0.2)' : 'rgba(255,255,255,0.04)',
+                  color: winnersScope === 'all' ? '#FFB800' : '#CBD5E1',
+                  fontWeight: '700',
+                  fontSize: '0.85rem',
+                  cursor: 'pointer'
+                }}
+              >
+                All Winners
+              </button>
+            </div>
+
             <div style={{ padding: '14px 20px', overflowY: 'auto', flex: 1 }}>
               {winnersLoading ? (
                 <div style={{ textAlign: 'center', padding: '32px', color: '#FFB800' }}>
@@ -629,7 +678,7 @@ export default function GamePage({
                 </div>
               ) : winnersList.length === 0 ? (
                 <div style={{ textAlign: 'center', padding: '32px', color: '#94A3B8' }}>
-                  No gifts won yet today.
+                  {winnersScope === 'all' ? 'No gifts won yet.' : 'No gifts won yet today.'}
                 </div>
               ) : (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>

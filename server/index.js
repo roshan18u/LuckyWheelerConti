@@ -945,10 +945,15 @@ app.post('/api/upload', upload.single('file'), (req, res) => {
 // ==========================================
 app.get('/api/campaigns/:id/winners', (req, res) => {
   const data = db.read();
-  const limit = Number(req.query.limit) || 100;
+  const limit = Number(req.query.limit) || 500;
+  const scope = req.query.scope === 'all' ? 'all' : 'today';
   const todayStr = getLocalDateString(new Date());
   const winners = (data.spinLogs || [])
-    .filter(l => l.campaignId === req.params.id && l.isPrize && getLocalDateString(new Date(l.timestamp)) === todayStr)
+    .filter(l => {
+      if (l.campaignId !== req.params.id || !l.isPrize) return false;
+      if (scope === 'all') return true;
+      return getLocalDateString(new Date(l.timestamp)) === todayStr;
+    })
     .slice(0, limit)
     .map(l => ({
       id: l.id,
