@@ -100,12 +100,12 @@ export function determineSpinOutcome(campaign, locationId, operatorUser, context
     }
 
     const prizesWonToday = Math.max(0, Number(context.prizesWonToday) || 0);
-    const prizesWonBeforeToday = Math.max(0, totalPrizeUnitsGiven - prizesWonToday);
-    const targetCumulativeByEndOfToday = Math.min(
-      totalInitialPrizeUnits,
-      Math.ceil((dayIndex / totalDays) * totalInitialPrizeUnits)
+    const remainingDaysIncludingToday = Math.max(1, totalDays - dayIndex + 1);
+    const remainingStockAtStartOfToday = totalRemainingPrizeUnits + prizesWonToday;
+    const dailyAllocatedGifts = Math.min(
+      remainingStockAtStartOfToday,
+      Math.ceil(remainingStockAtStartOfToday / remainingDaysIncludingToday)
     );
-    const dailyAllocatedGifts = Math.max(0, targetCumulativeByEndOfToday - prizesWonBeforeToday);
     const dailyRemainingGifts = Math.min(
       totalRemainingPrizeUnits,
       Math.max(0, dailyAllocatedGifts - prizesWonToday)

@@ -408,9 +408,12 @@ export default function Campaigns({ onCampaignUpdated, onLaunchCampaign, onSelec
   }
 
   const prizesWonTodayLive = dailyStats?.prizesWonToday || 0;
-  const prizesWonBeforeToday = Math.max(0, totalGivenUnits - prizesWonTodayLive);
-  const targetCumToday = Math.min(totalPrizeUnits, Math.ceil((previewDayIndex / previewTotalDays) * totalPrizeUnits));
-  const previewDailyAllocated = Math.max(0, targetCumToday - prizesWonBeforeToday);
+  const remainingDaysIncludingToday = Math.max(1, previewTotalDays - previewDayIndex + 1);
+  const remainingStockAtStartOfToday = totalRemainingUnits + prizesWonTodayLive;
+  const previewDailyAllocated = Math.min(
+    remainingStockAtStartOfToday,
+    Math.ceil(remainingStockAtStartOfToday / remainingDaysIncludingToday)
+  );
   const previewDailyRemaining = Math.min(totalRemainingUnits, Math.max(0, previewDailyAllocated - prizesWonTodayLive));
 
   const previewDailyTargetSpins = parsedParticipants * parsedDailySpins;

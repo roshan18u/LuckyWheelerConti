@@ -206,13 +206,13 @@ const computeCampaignDailyStats = (campaign, spinLogs = [], now = new Date()) =>
   );
   const spinsDoneToday = todayLogs.length;
   const prizesWonToday = todayLogs.filter(l => l.isPrize).length;
-  const prizesWonBeforeToday = Math.max(0, totalPrizeUnitsGiven - prizesWonToday);
+  const remainingDaysIncludingToday = Math.max(1, totalDays - dayIndex + 1);
+  const remainingStockAtStartOfToday = totalRemainingPrizeUnits + prizesWonToday;
 
-  const targetCumulativeByEndOfToday = Math.min(
-    totalInitialPrizeUnits,
-    Math.ceil((dayIndex / totalDays) * totalInitialPrizeUnits)
+  const dailyAllocatedGifts = Math.min(
+    remainingStockAtStartOfToday,
+    Math.ceil(remainingStockAtStartOfToday / remainingDaysIncludingToday)
   );
-  const dailyAllocatedGifts = Math.max(0, targetCumulativeByEndOfToday - prizesWonBeforeToday);
   const dailyRemainingGifts = Math.min(
     totalRemainingPrizeUnits,
     Math.max(0, dailyAllocatedGifts - prizesWonToday)
