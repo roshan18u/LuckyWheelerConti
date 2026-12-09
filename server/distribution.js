@@ -116,8 +116,41 @@ export function determineSpinOutcome(campaign, locationId, operatorUser, context
     const spinsDoneToday = Math.max(0, Number(context.spinsDoneToday) || 0);
     const dailyPendingSpins = Math.max(1, dailyTargetSpins - spinsDoneToday);
 
+    // End-of-day time awareness: if closing time is within 45 mins, scale effective pending spins
+    let effectivePendingSpins = dailyPendingSpins;
+    if (campaign.workingHoursStart && campaign.workingHoursEnd) {
+      const [sh, sm] = campaign.workingHoursStart.split(':').map(Number);
+      const [eh, em] = campaign.workingHoursEnd.split(':').map(Number);
+      const workStartMin = (sh || 0) * 60 + (sm || 0);
+      const workEndMin = (eh || 0) * 60 + (em || 0);
+      const totalWorkMin = workEndMin >= workStartMin
+        ? Math.max(1, workEndMin - workStartMin)
+        : Math.max(1, (24 * 60 - workStartMin) + workEndMin);
+      const nowD = new Date();
+      const nowMin = nowD.getHours() * 60 + nowD.getMinutes();
+      const remMin = workEndMin >= workStartMin
+        ? Math.max(0, workEndMin - nowMin)
+        : (nowMin <= workEndMin ? workEndMin - nowMin : (24 * 60 - nowMin) + workEndMin);
+      if (remMin > 0 && remMin <= 45) {
+        const timeCapped = Math.max(dailyRemainingGifts, Math.round(dailyTargetSpins * (remMin / totalWorkMin)));
+        effectivePendingSpins = Math.min(dailyPendingSpins, timeCapped);
+      }
+    }
+
+    const baseProb = dailyRemainingGifts > 0
+      ? Math.min(1.0, dailyRemainingGifts / Math.max(1, effectivePendingSpins))
+      : 0;
+
+    // Smooth pace-catchup boost when actual wins fall behind spin progress
+    const spinProgress = Math.min(1.0, spinsDoneToday / Math.max(1, dailyTargetSpins));
+    const expectedGiftsByNow = spinProgress * dailyAllocatedGifts;
+    const deficit = Math.max(0, expectedGiftsByNow - prizesWonToday);
+    const catchupBoost = (dailyRemainingGifts > 0 && deficit > 0.5)
+      ? (deficit / Math.max(1, dailyAllocatedGifts)) * (dailyRemainingGifts / Math.max(1, effectivePendingSpins * 0.35))
+      : 0;
+
     const winProbability = dailyRemainingGifts > 0
-      ? Math.min(1.0, dailyRemainingGifts / dailyPendingSpins)
+      ? Math.min(1.0, baseProb + catchupBoost)
       : 0;
 
     const dynamicPacingInfo = {
