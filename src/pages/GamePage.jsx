@@ -696,22 +696,61 @@ export default function GamePage({
                         borderRadius: '10px'
                       }}
                     >
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0 }}>
-                        {w.giftImage ? (
-                          <img src={w.giftImage} alt="" style={{ width: '36px', height: '36px', objectFit: 'contain', borderRadius: '6px' }} />
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0, flex: 1 }}>
+                        {w.employeePhoto ? (
+                          <img
+                            src={w.employeePhoto}
+                            alt={w.employeeName || w.epf || 'Winner'}
+                            onError={(e) => { e.currentTarget.style.display = 'none'; }}
+                            style={{
+                              width: '48px',
+                              height: '48px',
+                              borderRadius: '50%',
+                              objectFit: 'cover',
+                              border: '2px solid #FFB800',
+                              flexShrink: 0,
+                              background: '#0F172A'
+                            }}
+                          />
                         ) : (
-                          <Gift size={24} color="#FFB800" />
+                          <div style={{
+                            width: '48px',
+                            height: '48px',
+                            borderRadius: '50%',
+                            background: 'rgba(255, 184, 0, 0.15)',
+                            border: '2px solid rgba(255, 184, 0, 0.5)',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            color: '#FFB800',
+                            fontWeight: '800',
+                            fontSize: '0.95rem',
+                            flexShrink: 0
+                          }}>
+                            {(w.employeeName || w.epf || 'W').slice(0, 2).toUpperCase()}
+                          </div>
                         )}
                         <div style={{ minWidth: 0 }}>
-                          <div style={{ fontWeight: '700', color: '#FFB800', fontSize: '0.95rem' }}>
-                            {w.giftName}
+                          <div style={{ fontWeight: '700', color: '#FFFFFF', fontSize: '0.96rem', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                            {w.employeeName || (w.epf ? `EPF: ${w.epf}` : (w.operatorName || w.locationName || 'Staff'))}
                           </div>
-                          <div style={{ fontSize: '0.8rem', color: '#CBD5E1' }}>
-                            {w.epf ? `EPF: ${w.epf}` : (w.operatorName || w.locationName || 'Staff')}
+                          <div style={{ fontSize: '0.78rem', color: '#00E5FF', marginTop: '1px' }}>
+                            {w.epf ? `EPF: ${w.epf}` : ''}
+                            {(w.department || w.branch) ? ` • ${[w.department, w.branch].filter(Boolean).join(' / ')}` : ''}
+                          </div>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginTop: '4px' }}>
+                            {w.giftImage ? (
+                              <img src={w.giftImage} alt="" style={{ width: '20px', height: '20px', objectFit: 'contain', borderRadius: '4px' }} />
+                            ) : (
+                              <Gift size={14} color="#FFB800" />
+                            )}
+                            <span style={{ fontWeight: '700', color: '#FFB800', fontSize: '0.85rem' }}>
+                              {w.giftName}
+                            </span>
                           </div>
                         </div>
                       </div>
-                      <div style={{ fontSize: '0.75rem', color: '#94A3B8', textAlign: 'right', flexShrink: 0 }}>
+                      <div style={{ fontSize: '0.74rem', color: '#94A3B8', textAlign: 'right', flexShrink: 0 }}>
                         {new Date(w.timestamp).toLocaleString()}
                       </div>
                     </div>

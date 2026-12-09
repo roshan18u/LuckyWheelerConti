@@ -6,6 +6,7 @@ import multer from 'multer';
 import { fileURLToPath } from 'url';
 import { db } from './db.js';
 import { determineSpinOutcome } from './distribution.js';
+import { getEmployeeByEpf, fetchEhrmPhoto } from './ehrm.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -941,30 +942,62 @@ app.post('/api/upload', upload.single('file'), (req, res) => {
 });
 
 // ==========================================
-// 8. AUDIT LOGS API
+// 8. AUDIT LOGS & EHRM EMPLOYEE ENRICHMENT
 // ==========================================
-app.get('/api/campaigns/:id/winners', (req, res) => {
+app.get('/api/ehrm/photo', async (req, res) => {
+  try {
+    const photoUrl = req.query.url;
+    const result = await fetchEhrmPhoto(String(photoUrl || ''));
+    if (!result) {
+      return res.status(404).end();
+    }
+    res.setHeader('Content-Type', result.contentType);
+    res.setHeader('Cache-Control', 'public, max-age=86400');
+    res.send(result.buffer);
+  } catch (err) {
+    console.error('Photo proxy error:', err.message);
+    res.status(500).end();
+  }
+});
+
+app.get('/api/campaigns/:id/winners', async (req, res) => {
   const data = db.read();
   const limit = Number(req.query.limit) || 500;
   const scope = req.query.scope === 'all' ? 'all' : 'today';
   const todayStr = getLocalDateString(new Date());
-  const winners = (data.spinLogs || [])
+  const rawWinners = (data.spinLogs || [])
     .filter(l => {
       if (l.campaignId !== req.params.id || !l.isPrize) return false;
       if (scope === 'all') return true;
       return getLocalDateString(new Date(l.timestamp)) === todayStr;
     })
-    .slice(0, limit)
-    .map(l => ({
+    .slice(0, limit);
+
+  const uniqueEpfs = [...new Set(rawWinners.map(w => normalizeEpf(w.epf)).filter(Boolean))];
+  const empEntries = await Promise.all(
+    uniqueEpfs.map(async (epf) => [epf, await getEmployeeByEpf(epf)])
+  );
+  const empMap = Object.fromEntries(empEntries);
+
+  const winners = rawWinners.map(l => {
+    const normEpf = normalizeEpf(l.epf);
+    const emp = normEpf ? empMap[normEpf] : null;
+    return {
       id: l.id,
       epf: l.epf || '',
+      employeeName: emp?.fullName || '',
+      employeePhoto: emp?.photoUrl || '',
+      department: emp?.department || '',
+      branch: emp?.branch || '',
+      designation: emp?.designation || '',
       operatorName: l.operatorName || '',
       locationName: l.locationName || '',
       giftName: l.giftName,
       giftImage: l.giftImage || '',
       slotNumber: l.slotNumber,
       timestamp: l.timestamp
-    }));
+    };
+  });
   res.json(winners);
 });
 
