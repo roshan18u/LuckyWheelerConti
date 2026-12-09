@@ -86,6 +86,23 @@ export default function Dashboard({
   const actualPrizesGiven = totalInitialInventory - totalRemainingInventory;
   const maxAllowedPrizesSoFar = Math.min(totalInitialInventory, Math.floor(((now - startTime) / 1000) / gapSeconds));
 
+  // Participant-based dynamic pacing metrics (when targetParticipants > 0)
+  const targetParticipants = Number(activeCampaign?.targetParticipants) || 0;
+  const isParticipantMode = targetParticipants > 0;
+  const dailySpinLimit = Number(activeCampaign?.dailySpinLimit) > 0 ? Number(activeCampaign.dailySpinLimit) : 3;
+  const dailyTargetSpins = targetParticipants * dailySpinLimit;
+  const spinsDoneToday = activeCampaign?.dailyStats?.spinsDoneToday ?? 0;
+  const dailyPendingSpins = Math.max(0, dailyTargetSpins - spinsDoneToday);
+  const dailyAllocatedGifts = activeCampaign?.dailyStats?.dailyAllocatedGifts ?? 0;
+  const prizesWonToday = activeCampaign?.dailyStats?.prizesWonToday ?? 0;
+  const dailyRemainingGifts = activeCampaign?.dailyStats?.dailyRemainingGifts ?? 0;
+  const currentWinProb = (isParticipantMode && dailyRemainingGifts > 0)
+    ? Math.min(100, (dailyRemainingGifts / Math.max(1, dailyPendingSpins)) * 100).toFixed(2)
+    : '0.00';
+  const participantProgressPercent = dailyTargetSpins > 0
+    ? Math.min(100, Math.round((spinsDoneToday / dailyTargetSpins) * 100))
+    : 0;
+
   return (
     <div>
       {/* Header with Quick Action & Refresh */}
@@ -212,15 +229,26 @@ export default function Dashboard({
         {/* Progress bar */}
         <div style={{ marginBottom: '16px' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.85rem', color: '#CBD5E1', marginBottom: '6px' }}>
-            <span>
-              Elapsed Time: <strong>{elapsedMinutes} mins</strong> / Configured Total: <strong>{totalDurationMinutes} mins</strong>
-            </span>
-            <span style={{ fontWeight: '700', color: '#FFB800' }}>{progressPercent}% Complete</span>
+            {isParticipantMode ? (
+              <>
+                <span>
+                  Today&apos;s Spins: <strong>{spinsDoneToday}</strong> / Target: <strong>{dailyTargetSpins}</strong> ({dailyPendingSpins} pending)
+                </span>
+                <span style={{ fontWeight: '700', color: '#FFB800' }}>{participantProgressPercent}% Complete</span>
+              </>
+            ) : (
+              <>
+                <span>
+                  Elapsed Time: <strong>{elapsedMinutes} mins</strong> / Configured Total: <strong>{totalDurationMinutes} mins</strong>
+                </span>
+                <span style={{ fontWeight: '700', color: '#FFB800' }}>{progressPercent}% Complete</span>
+              </>
+            )}
           </div>
           <div style={{ width: '100%', height: '12px', background: '#071536', borderRadius: '6px', overflow: 'hidden' }}>
             <div
               style={{
-                width: `${progressPercent}%`,
+                width: `${isParticipantMode ? participantProgressPercent : progressPercent}%`,
                 height: '100%',
                 background: 'linear-gradient(90deg, #1D48B5, #FFB800)',
                 borderRadius: '6px',
@@ -231,37 +259,71 @@ export default function Dashboard({
         </div>
 
         {/* Pacing Diagnostics Grid */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '16px', background: 'rgba(0, 20, 50, 0.6)', padding: '16px', borderRadius: '12px' }}>
-          <div>
-            <div style={{ fontSize: '0.75rem', color: '#94A3B8' }}>Strict Interval / Gap Between Gifts</div>
-            <div style={{ fontSize: '1.15rem', fontWeight: '700', color: '#FFB800' }}>
-              {gapSeconds} seconds <span style={{ fontSize: '0.8rem', color: '#CBD5E1' }}>({gapMinutes.toFixed(2)}m)</span>
+        {isParticipantMode ? (
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '16px', background: 'rgba(0, 20, 50, 0.6)', padding: '16px', borderRadius: '12px' }}>
+            <div>
+              <div style={{ fontSize: '0.75rem', color: '#94A3B8' }}>Daily Pending Spins</div>
+              <div style={{ fontSize: '1.15rem', fontWeight: '700', color: '#FFB800' }}>
+                {dailyPendingSpins} <span style={{ fontSize: '0.8rem', color: '#CBD5E1' }}>of {dailyTargetSpins} left</span>
+              </div>
+              <div style={{ fontSize: '0.7rem', color: '#64748B', marginTop: '2px' }}>
+                {targetParticipants} participants &times; {dailySpinLimit} spins/day
+              </div>
             </div>
-            <div style={{ fontSize: '0.7rem', color: '#64748B', marginTop: '2px' }}>
-              Formula: {totalDurationMinutes}m ÷ {totalPrizeInventory} gifts
+            <div>
+              <div style={{ fontSize: '0.75rem', color: '#94A3B8' }}>Auto-Adjusted Win Chance</div>
+              <div style={{ fontSize: '1.05rem', fontWeight: '700', color: dailyRemainingGifts > 0 ? '#10B981' : '#F59E0B' }}>
+                {dailyRemainingGifts > 0 ? `🎲 ${currentWinProb}% per spin` : '✅ Daily Gift Quota Satisfied'}
+              </div>
+              <div style={{ fontSize: '0.7rem', color: dailyRemainingGifts > 0 ? '#10B981' : '#94A3B8', marginTop: '2px' }}>
+                {dailyRemainingGifts > 0
+                  ? `${dailyRemainingGifts} gifts ÷ ${Math.max(1, dailyPendingSpins)} pending spins (no time cooldown)`
+                  : `All ${dailyAllocatedGifts} gifts awarded today`}
+              </div>
+            </div>
+            <div>
+              <div style={{ fontSize: '0.75rem', color: '#94A3B8' }}>Today&apos;s Gift Allocation</div>
+              <div style={{ fontSize: '1.05rem', fontWeight: '700', color: '#60A5FA' }}>
+                {prizesWonToday} / {dailyAllocatedGifts} awarded ({dailyRemainingGifts} left)
+              </div>
+              <div style={{ fontSize: '0.7rem', color: '#10B981', marginTop: '2px', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                <CheckCircle size={12} /> Day {activeCampaign?.dailyStats?.dayIndex || 1} of {activeCampaign?.dailyStats?.totalDays || 1}
+              </div>
             </div>
           </div>
-          <div>
-            <div style={{ fontSize: '0.75rem', color: '#94A3B8' }}>Current Gap Status</div>
-            <div style={{ fontSize: '1.05rem', fontWeight: '700', color: isGapReady ? '#10B981' : '#F59E0B' }}>
-              {isGapReady ? '🎲 Gift Satisfied (Random Draw Active)' : `⏳ Cooldown (${nextGiftInSeconds}s left)`}
+        ) : (
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '16px', background: 'rgba(0, 20, 50, 0.6)', padding: '16px', borderRadius: '12px' }}>
+            <div>
+              <div style={{ fontSize: '0.75rem', color: '#94A3B8' }}>Strict Interval / Gap Between Gifts</div>
+              <div style={{ fontSize: '1.15rem', fontWeight: '700', color: '#FFB800' }}>
+                {gapSeconds} seconds <span style={{ fontSize: '0.8rem', color: '#CBD5E1' }}>({gapMinutes.toFixed(2)}m)</span>
+              </div>
+              <div style={{ fontSize: '0.7rem', color: '#64748B', marginTop: '2px' }}>
+                Formula: {totalDurationMinutes}m ÷ {totalPrizeInventory} gifts
+              </div>
             </div>
-            <div style={{ fontSize: '0.7rem', color: isGapReady ? '#10B981' : '#64748B', marginTop: '2px' }}>
-              {isGapReady
-                ? 'Randomly draws each spin; only available gifts win'
-                : (secondsSinceLastWin !== null ? `Last win was ${secondsSinceLastWin}s ago` : 'First prize ready')}
+            <div>
+              <div style={{ fontSize: '0.75rem', color: '#94A3B8' }}>Current Gap Status</div>
+              <div style={{ fontSize: '1.05rem', fontWeight: '700', color: isGapReady ? '#10B981' : '#F59E0B' }}>
+                {isGapReady ? '🎲 Gift Satisfied (Random Draw Active)' : `⏳ Cooldown (${nextGiftInSeconds}s left)`}
+              </div>
+              <div style={{ fontSize: '0.7rem', color: isGapReady ? '#10B981' : '#64748B', marginTop: '2px' }}>
+                {isGapReady
+                  ? 'Randomly draws each spin; only available gifts win'
+                  : (secondsSinceLastWin !== null ? `Last win was ${secondsSinceLastWin}s ago` : 'First prize ready')}
+              </div>
+            </div>
+            <div>
+              <div style={{ fontSize: '0.75rem', color: '#94A3B8' }}>Period Protection Quota</div>
+              <div style={{ fontSize: '1.05rem', fontWeight: '700', color: '#60A5FA' }}>
+                {actualPrizesGiven} / {maxAllowedPrizesSoFar} allowed
+              </div>
+              <div style={{ fontSize: '0.7rem', color: '#10B981', marginTop: '2px', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                <CheckCircle size={12} /> Stock strictly preserved for entire period
+              </div>
             </div>
           </div>
-          <div>
-            <div style={{ fontSize: '0.75rem', color: '#94A3B8' }}>Period Protection Quota</div>
-            <div style={{ fontSize: '1.05rem', fontWeight: '700', color: '#60A5FA' }}>
-              {actualPrizesGiven} / {maxAllowedPrizesSoFar} allowed
-            </div>
-            <div style={{ fontSize: '0.7rem', color: '#10B981', marginTop: '2px', display: 'flex', alignItems: 'center', gap: '4px' }}>
-              <CheckCircle size={12} /> Stock strictly preserved for entire period
-            </div>
-          </div>
-        </div>
+        )}
       </div>
 
       {/* Two Column Layout: Multi-Location Status & Live Winner Logs */}
