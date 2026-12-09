@@ -115,8 +115,12 @@ export const api = {
   },
 
   // Audit Logs
-  getCampaignWinners: (campaignId, scope = 'today') =>
-    request(`/campaigns/${campaignId}/winners?scope=${encodeURIComponent(scope)}`),
+  getCampaignWinners: (campaignId, scope = 'today', date = '') => {
+    const params = new URLSearchParams();
+    params.set('scope', scope);
+    if (date) params.set('date', date);
+    return request(`/campaigns/${campaignId}/winners?${params.toString()}`);
+  },
   getLogs: (params = {}) => {
     const cleanParams = Object.fromEntries(
       Object.entries(params).filter(([, v]) => v !== undefined && v !== null && v !== '')

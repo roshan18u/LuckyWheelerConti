@@ -963,11 +963,17 @@ app.get('/api/ehrm/photo', async (req, res) => {
 app.get('/api/campaigns/:id/winners', async (req, res) => {
   const data = db.read();
   const limit = Number(req.query.limit) || 500;
+  const dateFilter = (req.query.date && req.query.date !== 'undefined' && req.query.date !== 'null')
+    ? String(req.query.date).trim()
+    : '';
   const scope = req.query.scope === 'all' ? 'all' : 'today';
   const todayStr = getLocalDateString(new Date());
   const rawWinners = (data.spinLogs || [])
     .filter(l => {
       if (l.campaignId !== req.params.id || !l.isPrize) return false;
+      if (dateFilter) {
+        return getLocalDateString(new Date(l.timestamp)) === dateFilter;
+      }
       if (scope === 'all') return true;
       return getLocalDateString(new Date(l.timestamp)) === todayStr;
     })

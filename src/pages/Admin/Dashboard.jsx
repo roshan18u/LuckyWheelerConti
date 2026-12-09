@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { api } from '../../services/api';
+import WinnersPosterModal from '../../components/WinnersPosterModal';
 import {
   Trophy,
   Package,
@@ -23,6 +24,7 @@ export default function Dashboard({
   const [locations, setLocations] = useState([]);
   const [logs, setLogs] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [showWinnersPoster, setShowWinnersPoster] = useState(false);
 
   const loadData = async () => {
     try {
@@ -154,13 +156,28 @@ export default function Dashboard({
           </div>
         </div>
 
-        <div className="stat-box">
+        <div
+          className="stat-box"
+          onClick={() => setShowWinnersPoster(true)}
+          role="button"
+          tabIndex={0}
+          onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') setShowWinnersPoster(true); }}
+          title="Click to view & download winner poster image for email"
+          style={{
+            cursor: 'pointer',
+            border: '1px solid rgba(16, 185, 129, 0.45)',
+            transition: 'transform 0.15s ease, border-color 0.15s ease'
+          }}
+        >
           <div className="stat-icon-wrap" style={{ background: 'rgba(16, 185, 129, 0.2)', color: '#10B981' }}>
             <Trophy size={28} />
           </div>
           <div>
             <div className="stat-value">{campaignWins}</div>
             <div className="stat-label">Prizes Awarded</div>
+            <div style={{ fontSize: '0.68rem', color: '#10B981', fontWeight: '700', marginTop: '2px' }}>
+              Click to Download Winner Poster →
+            </div>
           </div>
         </div>
 
@@ -478,6 +495,12 @@ export default function Dashboard({
           )}
         </div>
       </div>
+
+      <WinnersPosterModal
+        isOpen={showWinnersPoster}
+        onClose={() => setShowWinnersPoster(false)}
+        campaign={activeCampaign}
+      />
     </div>
   );
 }
