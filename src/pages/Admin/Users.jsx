@@ -2,7 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { api } from '../../services/api';
 import { Users as UsersIcon, Plus, Trash2, Edit2, Shield, MapPin, Gift, CheckSquare, Square } from 'lucide-react';
 
-export default function Users() {
+export default function Users({ currentUser }) {
+  const isHrUser = currentUser?.role === 'HR_USER';
   const [users, setUsers] = useState([]);
   const [locations, setLocations] = useState([]);
   const [campaigns, setCampaigns] = useState([]);
@@ -26,7 +27,10 @@ export default function Users() {
         api.getLocations(),
         api.getCampaigns()
       ]);
-      setUsers(u);
+      const filteredUsers = isHrUser && currentUser?.id
+        ? (u || []).filter(item => item.id === currentUser.id)
+        : (u || []);
+      setUsers(filteredUsers);
       setLocations(l);
       setCampaigns(c);
     } catch (err) {
@@ -144,15 +148,19 @@ export default function Users() {
     <div>
       <div className="admin-page-header">
         <div>
-          <h1 className="admin-page-title">Users & Operator Staff</h1>
+          <h1 className="admin-page-title">{isHrUser ? 'My HR User Account' : 'Users & Operator Staff'}</h1>
           <p style={{ color: '#94A3B8', fontSize: '0.9rem' }}>
-            Configure location operators, access credentials & allocate booth locations & campaigns
+            {isHrUser
+              ? 'View and update your HR User login credentials and profile details'
+              : 'Configure location operators, access credentials & allocate booth locations & campaigns'}
           </p>
         </div>
 
-        <button onClick={openAddModal} className="admin-btn admin-btn-gold">
-          <Plus size={16} /> Add Staff Account
-        </button>
+        {!isHrUser && (
+          <button onClick={openAddModal} className="admin-btn admin-btn-gold">
+            <Plus size={16} /> Add Staff Account
+          </button>
+        )}
       </div>
 
       <div className="admin-card">
@@ -183,10 +191,14 @@ export default function Users() {
                     borderRadius: '999px',
                     fontSize: '0.75rem',
                     fontWeight: '700',
-                    background: u.role === 'admin' ? 'rgba(255, 184, 0, 0.2)' : 'rgba(59, 130, 246, 0.2)',
-                    color: u.role === 'admin' ? '#FFB800' : '#60A5FA'
+                    background: u.role === 'admin'
+                      ? 'rgba(255, 184, 0, 0.2)'
+                      : u.role === 'HR_USER'
+                        ? 'rgba(16, 185, 129, 0.2)'
+                        : 'rgba(59, 130, 246, 0.2)',
+                    color: u.role === 'admin' ? '#FFB800' : u.role === 'HR_USER' ? '#10B981' : '#60A5FA'
                   }}>
-                    {u.role === 'admin' ? '👑 Administrator' : '📍 Location Operator'}
+                    {u.role === 'admin' ? '👑 Administrator' : u.role === 'HR_USER' ? '🛡️ HR_USER' : '📍 Location Operator'}
                   </span>
                 </td>
                 <td>
@@ -265,7 +277,7 @@ export default function Users() {
                     >
                       <Edit2 size={14} />
                     </button>
-                    {u.role !== 'admin' && (
+                    {!isHrUser && u.role !== 'admin' && (
                       <button
                         onClick={() => handleDelete(u.id)}
                         className="admin-btn admin-btn-danger"
@@ -333,17 +345,22 @@ export default function Users() {
                   />
                 </div>
 
-                <div>
-                  <label style={{ display: 'block', fontSize: '0.8rem', color: '#CBD5E1', marginBottom: '4px' }}>Role</label>
-                  <select value={role} onChange={(e) => setRole(e.target.value)} className="admin-select">
-                    <option value="operator">Location Operator (Runs customer spins at booth)</option>
-                    <option value="admin">Administrator (Full system management)</option>
-                  </select>
-                </div>
+                {!isHrUser && (
+                  <div>
+                    <label style={{ display: 'block', fontSize: '0.8rem', color: '#CBD5E1', marginBottom: '4px' }}>Role</label>
+                    <select value={role} onChange={(e) => setRole(e.target.value)} className="admin-select">
+                      <option value="operator">Location Operator (Runs customer spins at booth)</option>
+                      <option value="HR_USER">HR User (Dashboard, Spin Logs &amp; Own Profile)</option>
+                      <option value="admin">Administrator (Full system management)</option>
+                    </select>
+                  </div>
+                )}
               </div>
 
-              {/* Allocate Locations Section */}
-              <div style={{
+              {/* Allocate Locations & Assign Campaigns (hidden for HR_USER) */}
+              {!isHrUser && (
+                <>
+                  <div style={{
                 background: 'rgba(0, 23, 61, 0.6)',
                 border: '1px solid rgba(0, 80, 158, 0.4)',
                 borderRadius: '8px',
@@ -486,7 +503,9 @@ export default function Users() {
                     })}
                   </div>
                 )}
-              </div>
+                  </div>
+                </>
+              )}
 
               <div style={{ display: 'flex', gap: '10px', marginTop: '8px' }}>
                 <button

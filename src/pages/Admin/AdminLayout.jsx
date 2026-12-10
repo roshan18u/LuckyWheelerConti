@@ -26,16 +26,21 @@ export default function AdminLayout({
   children
 }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const isHrUser = user?.role === 'HR_USER';
 
-  const navItems = [
+  const allNavItems = [
     { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
     { id: 'locations', label: 'Locations & Booths', icon: MapPin },
     { id: 'campaigns', label: 'Promotion Campaigns', icon: Gift },
-    { id: 'users', label: 'Users & Operators', icon: Users },
+    { id: 'users', label: isHrUser ? 'My Profile (HR User)' : 'Users & Operators', icon: Users },
     { id: 'theme', label: 'Visuals & Branding', icon: Palette },
     { id: 'audio', label: 'Audio & SFX', icon: Volume2 },
     { id: 'logs', label: 'Spin Logs & Audit', icon: FileText }
   ];
+
+  const navItems = isHrUser
+    ? allNavItems.filter(item => ['dashboard', 'users', 'logs'].includes(item.id))
+    : allNavItems;
 
   const handleNavClick = (tabId) => {
     onSelectTab(tabId);
@@ -65,13 +70,17 @@ export default function AdminLayout({
           </span>
         </div>
 
-        <button
-          onClick={() => onLaunchGame && onLaunchGame(selectedCampaignId)}
-          className="mobile-quick-launch-btn"
-          title="Launch Wheel Station"
-        >
-          <Play size={16} fill="#00173D" />
-        </button>
+        {!isHrUser && onLaunchGame ? (
+          <button
+            onClick={() => onLaunchGame(selectedCampaignId)}
+            className="mobile-quick-launch-btn"
+            title="Launch Wheel Station"
+          >
+            <Play size={16} fill="#00173D" />
+          </button>
+        ) : (
+          <div style={{ width: '32px' }} />
+        )}
       </header>
 
       {/* Backdrop Overlay for Mobile */}
@@ -128,29 +137,31 @@ export default function AdminLayout({
           </select>
         </div>
 
-        {/* Quick Launch Station button */}
-        <button
-          onClick={() => {
-            setMobileMenuOpen(false);
-            if (onLaunchGame) onLaunchGame(selectedCampaignId);
-          }}
-          className="claim-btn"
-          style={{
-            marginBottom: '20px',
-            fontSize: '0.92rem',
-            padding: '10px 14px',
-            display: 'flex',
-            justifyContent: 'center',
-            alignItems: 'center',
-            gap: '8px',
-            background: 'linear-gradient(135deg, #FFB800 0%, #FF8C00 100%)',
-            boxShadow: '0 4px 15px rgba(255, 184, 0, 0.35)'
-          }}
-          title="Launch the wheel station with the selected campaign"
-        >
-          <Play size={16} fill="#00173D" />
-          Launch Wheel Station
-        </button>
+        {/* Quick Launch Station button (hidden for HR_USER) */}
+        {!isHrUser && onLaunchGame && (
+          <button
+            onClick={() => {
+              setMobileMenuOpen(false);
+              onLaunchGame(selectedCampaignId);
+            }}
+            className="claim-btn"
+            style={{
+              marginBottom: '20px',
+              fontSize: '0.92rem',
+              padding: '10px 14px',
+              display: 'flex',
+              justifyContent: 'center',
+              alignItems: 'center',
+              gap: '8px',
+              background: 'linear-gradient(135deg, #FFB800 0%, #FF8C00 100%)',
+              boxShadow: '0 4px 15px rgba(255, 184, 0, 0.35)'
+            }}
+            title="Launch the wheel station with the selected campaign"
+          >
+            <Play size={16} fill="#00173D" />
+            Launch Wheel Station
+          </button>
+        )}
 
         {/* Navigation Items */}
         <nav style={{ flex: 1 }}>
@@ -181,7 +192,7 @@ export default function AdminLayout({
         }}>
           <div>
             <div style={{ fontWeight: '600', color: '#FFFFFF', fontSize: '0.85rem' }}>{user?.name || 'Administrator'}</div>
-            <div style={{ fontSize: '0.72rem', color: '#FFB800' }}>Super Admin</div>
+            <div style={{ fontSize: '0.72rem', color: '#FFB800' }}>{isHrUser ? 'HR User' : 'Super Admin'}</div>
           </div>
           <button
             onClick={onLogout}

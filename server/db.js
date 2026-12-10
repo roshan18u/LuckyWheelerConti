@@ -46,6 +46,15 @@ const initialData = {
       role: 'operator',
       assignedLocations: ['loc-1795358570791'],
       assignedCampaigns: ['camp-anchor-fest-2026']
+    },
+    {
+      id: 'usr-hruser',
+      username: 'hruser',
+      password: 'hradmin@139',
+      name: 'HR User',
+      role: 'HR_USER',
+      assignedLocations: [],
+      assignedCampaigns: []
     }
   ],
   locations: [

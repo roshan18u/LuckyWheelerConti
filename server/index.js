@@ -329,10 +329,36 @@ const sanitizeRelationalData = (data) => {
     });
   }
 
+  // Ensure default HR_USER account exists without overwriting existing users
+  if (!Array.isArray(data.users)) data.users = [];
+  if (!data.users.some(u => u.username === 'hruser' || u.id === 'usr-hruser')) {
+    data.users.push({
+      id: 'usr-hruser',
+      username: 'hruser',
+      password: 'hradmin@139',
+      name: 'HR User',
+      role: 'HR_USER',
+      assignedLocations: [],
+      assignedCampaigns: []
+    });
+    modified = true;
+  }
+
   if (modified) {
     db.write(data);
   }
   return data;
+};
+
+// Helper to resolve authenticated user from Bearer token
+const getAuthUser = (req, data) => {
+  const authHeader = req.headers.authorization;
+  if (!authHeader) return null;
+  const token = authHeader.replace('Bearer ', '').trim();
+  const raw = token.replace(/^token-/, '');
+  const lastDash = raw.lastIndexOf('-');
+  const userId = lastDash !== -1 ? raw.substring(0, lastDash) : raw;
+  return (data.users || []).find(u => u.id === userId) || null;
 };
 
 // ==========================================
@@ -830,12 +856,21 @@ app.post('/api/locations/:id/reset', (req, res) => {
 // ==========================================
 app.get('/api/users', (req, res) => {
   const data = sanitizeRelationalData(db.read());
-  const safeUsers = data.users.map(({ password, ...u }) => u);
+  const authUser = getAuthUser(req, data);
+  let usersList = data.users || [];
+  if (authUser && authUser.role === 'HR_USER') {
+    usersList = usersList.filter(u => u.id === authUser.id);
+  }
+  const safeUsers = usersList.map(({ password, ...u }) => u);
   res.json(safeUsers);
 });
 
 app.post('/api/users', (req, res) => {
   const data = db.read();
+  const authUser = getAuthUser(req, data);
+  if (authUser && authUser.role === 'HR_USER') {
+    return res.status(403).json({ error: 'HR_USER is not permitted to create user accounts.' });
+  }
   const newUser = {
     id: `usr-${Date.now()}`,
     username: req.body.username,
@@ -853,13 +888,19 @@ app.post('/api/users', (req, res) => {
 
 app.put('/api/users/:id', (req, res) => {
   const data = db.read();
+  const authUser = getAuthUser(req, data);
+  if (authUser && authUser.role === 'HR_USER' && req.params.id !== authUser.id) {
+    return res.status(403).json({ error: 'HR_USER can only view and update their own account.' });
+  }
   const idx = data.users.findIndex(u => u.id === req.params.id);
   if (idx === -1) return res.status(404).json({ error: 'User not found' });
 
   const existing = data.users[idx];
+  const updatedRole = (authUser && authUser.role === 'HR_USER') ? 'HR_USER' : (req.body.role || existing.role);
   data.users[idx] = {
     ...existing,
     ...req.body,
+    role: updatedRole,
     password: req.body.password ? req.body.password : existing.password,
     id: req.params.id
   };
@@ -870,6 +911,10 @@ app.put('/api/users/:id', (req, res) => {
 
 app.delete('/api/users/:id', (req, res) => {
   const data = db.read();
+  const authUser = getAuthUser(req, data);
+  if (authUser && authUser.role === 'HR_USER') {
+    return res.status(403).json({ error: 'HR_USER is not permitted to delete user accounts.' });
+  }
   data.users = data.users.filter(u => u.id !== req.params.id);
   db.write(data);
   res.json({ success: true });

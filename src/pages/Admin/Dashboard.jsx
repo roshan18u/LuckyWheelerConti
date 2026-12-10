@@ -18,8 +18,10 @@ export default function Dashboard({
   selectedCampaignId = '',
   onSelectCampaign,
   onLaunchGame,
-  onNavigateTab
+  onNavigateTab,
+  user
 }) {
+  const isHrUser = user?.role === 'HR_USER';
   const [campaigns, setCampaigns] = useState([]);
   const [locations, setLocations] = useState([]);
   const [logs, setLogs] = useState([]);
@@ -120,24 +122,26 @@ export default function Dashboard({
         </div>
 
         <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
-          <button
-            onClick={() => onLaunchGame && onLaunchGame(activeCampaign?.id)}
-            className="admin-btn"
-            style={{
-              background: 'linear-gradient(135deg, #10B981 0%, #059669 100%)',
-              color: '#FFFFFF',
-              border: '1px solid #10B981',
-              boxShadow: '0 4px 12px rgba(16, 185, 129, 0.35)',
-              fontWeight: '700',
-              padding: '8px 16px',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '6px'
-            }}
-            title="Launch Wheel Station with currently selected campaign"
-          >
-            <Play size={16} fill="#FFFFFF" /> Launch Wheel Station
-          </button>
+          {!isHrUser && onLaunchGame && (
+            <button
+              onClick={() => onLaunchGame(activeCampaign?.id)}
+              className="admin-btn"
+              style={{
+                background: 'linear-gradient(135deg, #10B981 0%, #059669 100%)',
+                color: '#FFFFFF',
+                border: '1px solid #10B981',
+                boxShadow: '0 4px 12px rgba(16, 185, 129, 0.35)',
+                fontWeight: '700',
+                padding: '8px 16px',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '6px'
+              }}
+              title="Launch Wheel Station with currently selected campaign"
+            >
+              <Play size={16} fill="#FFFFFF" /> Launch Wheel Station
+            </button>
+          )}
           <button onClick={loadData} className="admin-btn admin-btn-primary">
             <RotateCw size={16} /> Refresh Metrics
           </button>
@@ -356,9 +360,11 @@ export default function Dashboard({
                 Participating retail branches for this campaign
               </p>
             </div>
-            <button onClick={() => onNavigateTab('locations')} className="admin-btn admin-btn-gold" style={{ fontSize: '0.8rem', padding: '6px 12px' }}>
-              Manage Booths
-            </button>
+            {!isHrUser && (
+              <button onClick={() => onNavigateTab('locations')} className="admin-btn admin-btn-gold" style={{ fontSize: '0.8rem', padding: '6px 12px' }}>
+                Manage Booths
+              </button>
+            )}
           </div>
 
           <table className="admin-table">

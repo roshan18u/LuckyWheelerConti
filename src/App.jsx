@@ -50,7 +50,7 @@ export default function App() {
       try {
         const parsed = JSON.parse(savedUser);
         setUser(parsed);
-        if (parsed.role === 'admin') {
+        if (parsed.role === 'admin' || parsed.role === 'HR_USER') {
           setCurrentView('admin');
         } else {
           setCurrentView('operator');
@@ -65,7 +65,7 @@ export default function App() {
   const handleLoginSuccess = (loggedInUser) => {
     setUser(loggedInUser);
     loadCampaigns();
-    if (loggedInUser.role === 'admin') {
+    if (loggedInUser.role === 'admin' || loggedInUser.role === 'HR_USER') {
       setCurrentView('admin');
     } else {
       setCurrentView('operator');
@@ -140,28 +140,36 @@ export default function App() {
     );
   }
 
-  // 4. Admin Management Console
+  // 4. Admin / HR_USER Management Console
   if (currentView === 'admin') {
+    const isHrUser = user?.role === 'HR_USER';
+    const hrAllowedTabs = ['dashboard', 'users', 'logs'];
+    const effectiveTab = (isHrUser && !hrAllowedTabs.includes(adminTab)) ? 'dashboard' : adminTab;
+
     return (
       <AdminLayout
-        activeTab={adminTab}
-        onSelectTab={setAdminTab}
+        activeTab={effectiveTab}
+        onSelectTab={(tab) => {
+          if (isHrUser && !hrAllowedTabs.includes(tab)) return;
+          setAdminTab(tab);
+        }}
         campaigns={campaigns}
         selectedCampaignId={activeCampaignId || campaigns[0]?.id || ''}
         onSelectCampaignId={setActiveCampaignId}
-        onLaunchGame={(campId) => handleStartGame(campId || activeCampaignId, 'Admin Station')}
+        onLaunchGame={isHrUser ? null : (campId) => handleStartGame(campId || activeCampaignId, 'Admin Station')}
         onLogout={handleLogout}
         user={user}
       >
-        {adminTab === 'dashboard' && (
+        {effectiveTab === 'dashboard' && (
           <Dashboard
             selectedCampaignId={activeCampaignId || campaigns[0]?.id || ''}
             onSelectCampaign={setActiveCampaignId}
-            onLaunchGame={(campId) => handleStartGame(campId || activeCampaignId, 'Admin Station')}
+            onLaunchGame={isHrUser ? null : (campId) => handleStartGame(campId || activeCampaignId, 'Admin Station')}
             onNavigateTab={setAdminTab}
+            user={user}
           />
         )}
-        {adminTab === 'campaigns' && (
+        {!isHrUser && effectiveTab === 'campaigns' && (
           <Campaigns
             initialCampaignId={activeCampaignId || campaigns[0]?.id}
             onSelectCampaignId={setActiveCampaignId}
@@ -170,11 +178,11 @@ export default function App() {
             onNavigateTab={setAdminTab}
           />
         )}
-        {adminTab === 'locations' && <Locations />}
-        {adminTab === 'users' && <Users />}
-        {adminTab === 'theme' && <ThemeSettings initialCampaignId={activeCampaignId} />}
-        {adminTab === 'audio' && <AudioSettings />}
-        {adminTab === 'logs' && <SpinLogs />}
+        {!isHrUser && effectiveTab === 'locations' && <Locations />}
+        {effectiveTab === 'users' && <Users currentUser={user} />}
+        {!isHrUser && effectiveTab === 'theme' && <ThemeSettings initialCampaignId={activeCampaignId} />}
+        {!isHrUser && effectiveTab === 'audio' && <AudioSettings />}
+        {effectiveTab === 'logs' && <SpinLogs />}
       </AdminLayout>
     );
   }
