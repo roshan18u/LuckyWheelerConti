@@ -588,6 +588,21 @@ app.delete('/api/campaigns/:id', (req, res) => {
     });
   }
 
+  // Cascade cleanup: remove spinLogs, campaignWinners, and dailyEpfSpins for deleted campaign
+  if (Array.isArray(data.spinLogs)) {
+    data.spinLogs = data.spinLogs.filter(l => l.campaignId !== campId);
+  }
+  if (data.campaignWinners && data.campaignWinners[campId]) {
+    delete data.campaignWinners[campId];
+  }
+  if (data.dailyEpfSpins && typeof data.dailyEpfSpins === 'object') {
+    for (const dateKey of Object.keys(data.dailyEpfSpins)) {
+      if (data.dailyEpfSpins[dateKey] && data.dailyEpfSpins[dateKey][campId]) {
+        delete data.dailyEpfSpins[dateKey][campId];
+      }
+    }
+  }
+
   db.write(data);
   res.json({ success: true });
 });
