@@ -344,6 +344,34 @@ const sanitizeRelationalData = (data) => {
     modified = true;
   }
 
+  if (!data.campaignWinners || typeof data.campaignWinners !== 'object') {
+    data.campaignWinners = {};
+    modified = true;
+  }
+
+  // Backfill campaignWinners from existing spinLogs so no historical winner is ever lost
+  if (Array.isArray(data.spinLogs)) {
+    for (const l of data.spinLogs) {
+      if (l.isPrize && l.campaignId && l.epf) {
+        const epf = String(l.epf).trim().toUpperCase();
+        if (!data.campaignWinners[l.campaignId]) data.campaignWinners[l.campaignId] = {};
+        if (!data.campaignWinners[l.campaignId][epf]) {
+          data.campaignWinners[l.campaignId][epf] = {
+            id: l.id,
+            epf,
+            operatorName: l.operatorName || '',
+            locationName: l.locationName || '',
+            giftName: l.giftName,
+            giftImage: l.giftImage || '',
+            slotNumber: l.slotNumber,
+            timestamp: l.timestamp
+          };
+          modified = true;
+        }
+      }
+    }
+  }
+
   if (modified) {
     db.write(data);
   }
@@ -689,7 +717,7 @@ app.post('/api/campaigns/:id/spin', (req, res) => {
     const spinsDoneToday = todayLogs.length;
     const prizesWonToday = todayLogs.filter(l => l.isPrize).length;
     const hasWonPreviously = epf
-      ? campLogs.some(l => l.isPrize && normalizeEpf(l.epf) === epf)
+      ? Boolean(data.campaignWinners?.[campaign.id]?.[epf]) || campLogs.some(l => l.isPrize && normalizeEpf(l.epf) === epf)
       : false;
 
     const outcome = determineSpinOutcome(campaign, location.id, operator, {
@@ -746,6 +774,23 @@ app.post('/api/campaigns/:id/spin', (req, res) => {
     if (!data.spinLogs) data.spinLogs = [];
     data.spinLogs.unshift(logEntry);
     if (data.spinLogs.length > 5000) data.spinLogs.pop();
+
+    if (outcome.isPrize && epf) {
+      if (!data.campaignWinners) data.campaignWinners = {};
+      if (!data.campaignWinners[campaign.id]) data.campaignWinners[campaign.id] = {};
+      if (!data.campaignWinners[campaign.id][epf]) {
+        data.campaignWinners[campaign.id][epf] = {
+          id: logEntry.id,
+          epf,
+          operatorName: logEntry.operatorName || '',
+          locationName: logEntry.locationName || '',
+          giftName: logEntry.giftName,
+          giftImage: logEntry.giftImage || '',
+          slotNumber: logEntry.slotNumber,
+          timestamp: logEntry.timestamp
+        };
+      }
+    }
 
     db.write(data);
 
@@ -1013,9 +1058,22 @@ app.get('/api/campaigns/:id/winners', async (req, res) => {
     : '';
   const scope = req.query.scope === 'all' ? 'all' : 'today';
   const todayStr = getLocalDateString(new Date());
-  const rawWinners = (data.spinLogs || [])
+
+  // Merge spinLogs winners with permanent campaignWinners map so evicted historical winners are preserved
+  const mergedMap = new Map();
+  const savedWinners = Object.values(data.campaignWinners?.[req.params.id] || {});
+  for (const w of savedWinners) {
+    if (w && w.id) mergedMap.set(w.id, { ...w, campaignId: req.params.id, isPrize: true });
+  }
+  for (const l of (data.spinLogs || [])) {
+    if (l.campaignId === req.params.id && l.isPrize) {
+      mergedMap.set(l.id, l);
+    }
+  }
+
+  const rawWinners = [...mergedMap.values()]
+    .sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp))
     .filter(l => {
-      if (l.campaignId !== req.params.id || !l.isPrize) return false;
       if (dateFilter) {
         return getLocalDateString(new Date(l.timestamp)) === dateFilter;
       }

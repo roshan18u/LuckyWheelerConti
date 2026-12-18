@@ -189,7 +189,8 @@ const initialData = {
     }
   ],
   spinLogs: [],
-  dailyEpfSpins: {}
+  dailyEpfSpins: {},
+  campaignWinners: {}
 };
 
 class JSONDatabase {
