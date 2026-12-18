@@ -29,7 +29,7 @@ export default function SpinLogs() {
           campaignId: campaignFilter || undefined,
           locationId: locationFilter || undefined,
           date: dateFilter || undefined,
-          limit: 5000
+          limit: 'all'
         }),
         api.getCampaigns(),
         api.getLocations()

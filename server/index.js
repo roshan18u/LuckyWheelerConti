@@ -773,7 +773,6 @@ app.post('/api/campaigns/:id/spin', (req, res) => {
 
     if (!data.spinLogs) data.spinLogs = [];
     data.spinLogs.unshift(logEntry);
-    if (data.spinLogs.length > 5000) data.spinLogs.pop();
 
     if (outcome.isPrize && epf) {
       if (!data.campaignWinners) data.campaignWinners = {};
@@ -1112,7 +1111,7 @@ app.get('/api/campaigns/:id/winners', async (req, res) => {
 
 app.get('/api/logs', (req, res) => {
   const data = db.read();
-  const { campaignId, locationId, date, limit = 500 } = req.query;
+  const { campaignId, locationId, date, limit } = req.query;
   let logs = data.spinLogs || [];
   if (campaignId && campaignId !== 'undefined' && campaignId !== 'null') {
     logs = logs.filter(l => l.campaignId === campaignId);
@@ -1123,7 +1122,10 @@ app.get('/api/logs', (req, res) => {
   if (date && date !== 'undefined' && date !== 'null') {
     logs = logs.filter(l => getLocalDateString(new Date(l.timestamp)) === date);
   }
-  res.json(logs.slice(0, Number(limit)));
+  if (limit && limit !== 'all' && limit !== '0' && !Number.isNaN(Number(limit))) {
+    logs = logs.slice(0, Number(limit));
+  }
+  res.json(logs);
 });
 
 // Production client serving
